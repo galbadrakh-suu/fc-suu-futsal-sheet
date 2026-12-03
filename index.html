@@ -210,7 +210,7 @@
             #adminModal .admin-save-bar { gap:6px; padding-left:10px; padding-right:10px; }
         }
 
-        /* V3.2: Day / Dark. All generated tabs and admin dialogs share the same palette. */
+        /* V3.3: Day / Dark. All generated tabs and admin dialogs share the same palette. */
         html[data-theme="dark"] { color-scheme: dark; }
         html[data-theme="light"] { color-scheme: light; }
         .theme-toggle {
@@ -565,7 +565,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#070c18] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V3.2</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V3.3</span>
             <button type="button" onclick="copyScoreUrl()" class="text-emerald-400 hover:text-emerald-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
@@ -901,7 +901,7 @@
     <!-- ================= APPLICATION SCRIPT (GOOGLE SHEETS + STATE ENGINE) ================= -->
     <script type="module">
         // STEP 1: Paste the stable Google Apps Script Web app URL here.
-        const API_URL = "https://script.google.com/macros/s/AKfycbyFAx2Qxxed6SmAmcz-yCnz0kFQhDgZGPrE-JBY25IZW2_Re8m1SHrOYyKyQtmVrTyM/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwO4i8xihbr5ozqvtJ1wK51RgKVPqtDfKQpv5OtsLDAXafWZhWwsgv-XujLwfRs2KR3/exec";
         const LOCAL_STORAGE_KEY = "fc_suu_sheets_state_v1";
         const SESSION_AUTH_KEY = "fc_suu_sheets_session_v1";
         const CLIENT_SESSION_ID = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
