@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
-    <meta name="fc-suu-build" content="3.2">
+    <meta name="fc-suu-build" content="4.0">
     <meta name="theme-color" content="#070c18">
 
     <!-- Theme preference: stored locally and independent of the league API. -->
@@ -20,26 +20,27 @@
                 root.classList.toggle("dark", theme === "dark");
                 const meta = document.querySelector('meta[name="theme-color"]');
                 if (meta) meta.content = theme === "dark" ? "#070c18" : "#f4f7fb";
-                const btn = document.getElementById("themeToggle");
-                if (btn) {
-                    const light = theme === "light";
-                    const label = light ? "Бараан горим (Dark)" : "Цайвар горим (Day)";
+                const light = theme === "light";
+                const label = light ? "Бараан горим (Dark)" : "Цайвар горим (Day)";
+                for (const id of ["themeToggle", "adminThemeToggle"]) {
+                    const btn = document.getElementById(id);
+                    if (!btn) continue;
                     btn.title = label;
                     btn.setAttribute("aria-label", label);
                     btn.setAttribute("aria-pressed", String(light));
-                    document.getElementById("themeToggleIcon").textContent = light ? "☾" : "☀";
-                    document.getElementById("themeToggleLabel").textContent = light ? "Dark" : "Day";
+                    btn.querySelector(".theme-icon").textContent = light ? "☾" : "☀";
+                    btn.querySelector(".theme-label").textContent = light ? "Dark" : "Day";
                 }
             }
             const preferred = () => manual || (media.matches ? "light" : "dark");
             apply(preferred());
             window.addEventListener("DOMContentLoaded", () => {
                 apply(preferred());
-                document.getElementById("themeToggle").addEventListener("click", () => {
+                ["themeToggle", "adminThemeToggle"].forEach(id => document.getElementById(id)?.addEventListener("click", () => {
                     manual = root.dataset.theme === "light" ? "dark" : "light";
                     try { localStorage.setItem(key, manual); } catch (_) {}
                     apply(manual);
-                });
+                }));
             });
             const onSystem = () => { if (!manual) apply(preferred()); };
             if (media.addEventListener) media.addEventListener("change", onSystem);
@@ -210,7 +211,7 @@
             #adminModal .admin-save-bar { gap:6px; padding-left:10px; padding-right:10px; }
         }
 
-        /* V3.4: Day / Dark. All generated tabs and admin dialogs share the same palette. */
+        /* V4.0: Day / Dark. All generated tabs and admin dialogs share the same palette. */
         html[data-theme="dark"] { color-scheme: dark; }
         html[data-theme="light"] { color-scheme: light; }
         .theme-toggle {
@@ -219,12 +220,12 @@
             border-radius: 11px; border: 1px solid #334155; background: #131d31;
             color: #e2e8f0; font: 700 11px Manrope, Inter, sans-serif; cursor: pointer;
         }
-        #themeToggleIcon { font-size: 19px; line-height: 1; }
+        .theme-icon { font-size: 19px; line-height: 1; }
         .theme-toggle:hover { background: #1c2a44; }
         .theme-toggle:focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
         @media(max-width:639px) {
             .theme-toggle { padding: 4px; min-width: 32px; min-height: 34px; }
-            #themeToggleLabel { display:none; }
+            .theme-label { display:none; }
             header > div > div:first-child { gap:4px; }
             #syncStatusBadge { padding-inline:5px; white-space:nowrap; }
         }
@@ -292,6 +293,25 @@
         html[data-theme="light"] select option { background:#fff; color:#18263c; }
         html[data-theme="light"] .shadow-lg { box-shadow:0 4px 16px rgba(29,49,76,.08) !important; }
         html[data-theme="light"] .shadow-2xl { box-shadow:0 12px 36px rgba(29,49,76,.18) !important; }
+        .stat-chip { padding:.5rem .75rem; border:1px solid #64748b44; border-radius:.75rem; font-size:.75rem; font-weight:700; }
+        .stat-chip.active { background:#05966920; color:#34d399; border-color:#05966988; }
+        html[data-theme="light"] .stat-chip.active {color:#087443;}
+        .stat-card { min-width:0; padding:.85rem; border-radius:1rem; background:#0f172a; border:1px solid #64748b30; }
+        html[data-theme="light"] .stat-card {background:#f8fafc;border-color:#dce4ee;}
+        .stat-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;}
+        .stat-table {width:100%;border-collapse:collapse;font-size:.76rem;text-align:left;}
+        .stat-table th,.stat-table td {padding:.65rem .6rem;border-bottom:1px solid #64748b30;}
+        .stat-table th {color:#94a3b8; font-size:.68rem; white-space:nowrap;}
+        html[data-theme="light"] .stat-table th {color:#53657a;}
+        .calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+        .calendar-day {min-width:0;min-height:86px;border:1px solid #64748b35;border-radius:.7rem;padding:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:.76rem;text-align:left;}
+        .calendar-day.event {background:#05966918;border-color:#05966965;cursor:pointer;}
+        .calendar-day.selected {outline:2px solid #059669;outline-offset:-2px;}
+        .calendar-tag {color:#34d399;font-size:.66rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere;}
+        html[data-theme="light"] .calendar-tag {color:#087443;}
+        .calendar-date {font-weight:800;}
+        .calendar-day.empty {border-color:transparent;}
+        @media(max-width:639px){.calendar-grid{gap:3px}.calendar-day{min-height:61px;padding:4px;font-size:.7rem}.calendar-tag{font-size:.58rem}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:.65rem}.stat-table th,.stat-table td{padding:.5rem .35rem} #adminThemeToggle {min-width:30px;padding:4px;} }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
@@ -324,8 +344,8 @@
                 <!-- Right: Static Sync Indicator + Auth Controls -->
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button type="button" id="themeToggle" class="theme-toggle" title="Цайвар горим (Day)" aria-label="Цайвар горим (Day)" aria-pressed="false">
-                        <span id="themeToggleIcon" aria-hidden="true">☀</span>
-                        <span id="themeToggleLabel">Day</span>
+                        <span id="themeToggleIcon" class="theme-icon" aria-hidden="true">☀</span>
+                        <span id="themeToggleLabel" class="theme-label">Day</span>
                     </button>
                     <!-- Connection Status Badge -->
                     <button type="button" id="syncStatusBadge" onclick="retrySheetsConnection()" title="Google Sheets холболтыг шалгах" aria-live="polite" class="select-none flex items-center gap-1 px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-display font-bold bg-amber-500/10 text-amber-400 border border-amber-500/25">
@@ -355,6 +375,8 @@
                     <span class="nav-icon">👥</span>
                     <span class="nav-label"><span class="hidden sm:inline">Багууд & Тоглогчид</span><span class="sm:hidden">Багууд</span></span>
                 </button>
+                <button type="button" onclick="switchMainTab('stats')" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span>📊</span><span>Статистик</span></button>
+                <button type="button" onclick="switchMainTab('calendar')" id="nav-calendar" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span>📅</span><span>Календарь</span></button>
             </nav>
         </div>
     </header>
@@ -529,11 +551,12 @@
                         </h3>
                         <p id="directoryCountText" class="text-xs text-slate-400"></p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <div class="relative flex-1 sm:w-52">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="directorySearchInput" oninput="renderPlayerDirectory()" placeholder="Нэр, #дугаар хайх..." class="w-full bg-[#131d31] border border-white/[0.08] rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                            <input type="text" id="directorySearchInput" oninput="renderPlayerDirectory()" placeholder="Нэр, #дугаар, баг хайх..." class="w-full bg-[#131d31] border border-white/[0.08] rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
+                        <select id="directoryTeamFilter" onchange="renderPlayerDirectory()" class="bg-[#131d31] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-slate-200 max-w-full"></select>
                         <select id="directoryPosFilter" onchange="renderPlayerDirectory()" class="bg-[#131d31] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
                             <option value="ALL">Бүх байрлал</option>
                             <option value="Хаалгач">Хаалгач</option>
@@ -560,12 +583,27 @@
                 </div>
             </div>
         </section>
+        <section id="tab-stats" class="hidden space-y-4">
+            <div><h2 class="text-xl font-display font-extrabold text-white">Лигийн статистик</h2><p class="text-xs text-slate-400 mt-1">Зөвхөн дууссан тоглолтоор автоматаар тооцно. Нэмэлт бүртгэл шаардахгүй.</p></div>
+            <div id="statsNav" class="flex flex-wrap gap-2"></div>
+            <div id="statsFilters" class="flex flex-wrap gap-2"></div>
+            <div id="statsContent" class="space-y-3"></div>
+        </section>
+        <section id="tab-calendar" class="hidden space-y-4">
+            <div><h2 class="text-xl font-display font-extrabold text-white">Тоглолтын календарь</h2><p class="text-xs text-slate-400 mt-1">Тоглолттой өдрийг сонгоод тойргийн мэдээллийг харна.</p></div>
+            <div class="fotmob-card rounded-2xl p-3 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><button class="stat-chip" onclick="changeCalendarMonth(-1)" aria-label="Өмнөх сар">‹</button><h3 id="calendarMonthLabel" class="font-display font-extrabold text-white"></h3><button class="stat-chip" onclick="changeCalendarMonth(1)" aria-label="Дараагийн сар">›</button></div>
+                <div class="flex justify-end"><button class="stat-chip" onclick="calendarToday()">Өнөөдөр</button></div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+            <div id="calendarDetails" class="space-y-3"></div>
+        </section>
     </main>
 
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#070c18] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V3.4</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.0</span>
             <button type="button" onclick="copyScoreUrl()" class="text-emerald-400 hover:text-emerald-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
@@ -688,6 +726,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="adminThemeToggle" class="theme-toggle" aria-label="Өнгөний горим солих"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Day</span></button>
                     <button type="button" onclick="copyScoreUrl()" class="px-2.5 py-1.5 rounded-xl bg-[#0f172a] border border-white/[0.08] text-slate-300 hover:text-emerald-400 text-xs font-display font-bold flex items-center gap-1" title="#score холбоос хуулах">
                         <i class="fa-solid fa-link text-[11px]"></i>
                         <span class="hidden sm:inline">#score</span>
@@ -732,12 +771,13 @@
                     <div class="fotmob-card rounded-2xl p-3.5 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div class="flex items-start gap-2.5">
                             <i class="fa-solid fa-circle-info text-emerald-400 mt-0.5"></i>
-                            <span>Тойргийн огноо (календараар), өнжих баг, тоглолтын цаг болон багуудын оноолтыг засаад доорх <strong>💾 Бүх өөрчлөлтийг хадгалах</strong> товчийг дарна уу.</span>
+                            <span>Тойргийн огноо, өнжих баг, тоглолтын төлөв, цаг болон багуудын оноолтыг засаад доорх <strong>💾 Бүх өөрчлөлтийг хадгалах</strong> товчийг дарна уу.</span>
                         </div>
                         <button type="button" id="admAddRoundBtn" onclick="addDraftRound()" class="hidden px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/35 font-display font-bold whitespace-nowrap shrink-0">
                             + Шинэ тойрог нэмэх
                         </button>
                     </div>
+                    <div id="admExtendSeason" class="hidden fotmob-card rounded-2xl p-3 text-xs space-y-2"></div>
                     <div id="admScheduleList" class="space-y-3.5"></div>
                 </div>
 
@@ -785,7 +825,8 @@
                     <div class="fotmob-card rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span id="admRosterTotalLabel" class="text-xs font-display font-bold text-slate-400"></span>
-                            <input type="text" id="admRosterFilterInput" oninput="renderDraftPlayersList()" placeholder="Тоглогч хайх..." class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white w-44">
+                            <select id="admRosterTeamFilter" onchange="renderDraftPlayersList()" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white max-w-full"></select>
+                            <input type="text" id="admRosterFilterInput" oninput="renderDraftPlayersList()" placeholder="Тоглогч, баг хайх..." class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white w-44">
                         </div>
                         <div id="admRosterItems" class="max-h-80 overflow-y-auto custom-scrollbar divide-y divide-white/[0.06]"></div>
                     </div>
@@ -997,6 +1038,12 @@
                 { round: 7, dateISO: "2027-01-14", dateLabel: "Пүрэв, 1-р сарын 14", attending: ["t1", "t3", "t4"], resting: "t2", games: [["t3", "t4", "18:00"], ["t1", "t3", "18:30"], ["t1", "t4", "19:00"]] },
                 { round: 8, dateISO: "2027-01-21", dateLabel: "Пүрэв, 1-р сарын 21", attending: ["t2", "t3", "t4"], resting: "t1", games: [["t3", "t4", "18:00"], ["t2", "t4", "18:30"], ["t2", "t3", "19:00"]] }
             ];
+            // Fresh installations use 12 rounds; existing server data is never replaced.
+            for (let i=0;i<4;i++) {
+                const src=schedulePlan[4+i];
+                const dateISO=addDaysISO(schedulePlan[7].dateISO,7*(i+1));
+                schedulePlan.push({...src, round:9+i, dateISO, dateLabel:formatISOToMongolianDate(dateISO), games:src.games.map(g=>[g[0],g[1],g[2]])});
+            }
 
             const rounds = schedulePlan.map(item => ({
                 round: item.round,
@@ -1325,9 +1372,7 @@
             const team = source.teams.find(t => t.id === teamId);
             if (!team) return;
             const caps = source.players.filter(p => p.teamId === teamId && p.isCaptain && !p.isLeft).map(p => p.name);
-            if (caps.length > 0) {
-                team.captain = caps.join(", ");
-            }
+            team.captain = caps.join(", ");
         }
 
         function stripMetaForCompare(stateObj) {
@@ -1645,7 +1690,7 @@
 
         function switchMainTab(tabId) {
             activeMainTab = tabId;
-            const tabs = ["schedule", "standings", "scorers", "teams"];
+            const tabs = ["schedule", "standings", "scorers", "teams", "stats", "calendar"];
             tabs.forEach(t => {
                 const navBtn = document.getElementById(`nav-${t}`);
                 const sec = document.getElementById(`tab-${t}`);
@@ -1656,6 +1701,8 @@
                         : "px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 text-slate-400 hover:text-white border border-transparent";
                 }
             });
+            if (tabId === "stats") renderStatistics();
+            if (tabId === "calendar") renderCalendar();
         }
 
         // 8. TAB 1: SCHEDULE TAB (Collapsed Attendance + Mobile Round Filter + Expandable Goal Sequence)
@@ -2454,7 +2501,7 @@
                                     <span class="text-2xl sm:text-3xl leading-none">${esc(t.emoji)}</span>
                                     <div>
                                         <h3 class="font-display font-extrabold text-base sm:text-lg text-white">${esc(t.name)}</h3>
-                                        <p class="text-xs text-slate-400">Ахлагч: <strong class="text-slate-200">${esc(t.captain)}</strong></p>
+                                        <p class="text-xs text-slate-400">Ахлагч: <strong class="text-slate-200">${esc(captainNames(t.id, appState) || "Сонгогдоогүй")}</strong></p>
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full bg-[#0f172a] border border-white/[0.08] text-[11px] font-mono font-semibold text-slate-300 shrink-0">
@@ -2505,11 +2552,12 @@
 
             const q = (document.getElementById("directorySearchInput")?.value || "").toLowerCase().trim();
             const posFilter = document.getElementById("directoryPosFilter")?.value || "ALL";
+            const teamFilter = populateTeamFilter("directoryTeamFilter", appState);
 
             const filtered = appState.players.filter(p => {
-                const matchesSearch = !q || p.name.toLowerCase().includes(q) || String(p.number).toLowerCase().includes(q);
+                const matchesSearch = !q || p.name.toLowerCase().includes(q) || String(p.number).toLowerCase().includes(q) || getTeamById(p.teamId).name.toLowerCase().includes(q);
                 const matchesPos = posFilter === "ALL" || p.position === posFilter;
-                return matchesSearch && matchesPos;
+                return matchesSearch && matchesPos && (teamFilter === "ALL" || p.teamId === teamFilter);
             });
 
             const activeCount = filtered.filter(p => !p.isLeft).length;
@@ -2713,7 +2761,7 @@
         function renderAdminSubTabs() {
             const isSuper = currentUser?.role === "superadmin";
             const items = [
-                { id: "match", label: "⚽ Тоглолт & Гоол" },
+                { id: "match", label: "⚽ Тоглолт & Гоолын бүртгэл" },
                 { id: "schedule", label: "📅 Хуваарь & Тойрог" }
             ];
             if (isSuper) {
@@ -2926,6 +2974,7 @@
                             <div class="team-name font-display font-extrabold text-xs sm:text-sm text-white">${esc(home.name)}</div>
                         </div>
                         <div class="flex flex-col items-center">
+                            <span class="text-[10px] font-bold text-slate-400 mb-1">НИЙТ ГООЛ</span>
                             <div id="admScoreDisplay" class="px-3 py-1.5 rounded-xl bg-[#070c18] border border-emerald-500/35 font-mono font-extrabold text-lg sm:text-2xl text-emerald-400 whitespace-nowrap">
                                 ${m.homeScore} : ${m.awayScore}
                             </div>
@@ -2936,47 +2985,9 @@
                         </div>
                     </div>
 
-                    ${m.goals.length === 0 ? `
-                        <div class="space-y-2 border-t border-white/[0.08] pt-3">
-                            <h4 class="text-xs font-display font-bold text-white">Нийт оноо (гоолын нэрс бүртгээгүй үед)</h4>
-                            <div class="grid grid-cols-2 gap-2">
-                                <label class="text-[11px] text-slate-300">${esc(home.name)}<input id="manualHomeScore" type="number" min="0" max="999" step="1" inputmode="numeric" value="${m.homeScore}" oninput="updateManualScore('homeScore',this.value)" class="manual-score-input mt-1 rounded-xl bg-[#0f172a] border border-white/[0.1] px-2 py-2 font-mono text-white"></label>
-                                <label class="text-[11px] text-slate-300">${esc(away.name)}<input id="manualAwayScore" type="number" min="0" max="999" step="1" inputmode="numeric" value="${m.awayScore}" oninput="updateManualScore('awayScore',this.value)" class="manual-score-input mt-1 rounded-xl bg-[#0f172a] border border-white/[0.1] px-2 py-2 font-mono text-white"></label>
-                            </div>
-                            <p class="text-[11px] text-slate-400">Нэрс тодорхойгүй бол нийт оноог оруулна. Дараалсан гоол бүртгэвэл оноо гоолын тооноос бодогдоно.</p>
-                        </div>` : `<p class="text-[11px] text-slate-400">Оноо нь доорх гоолын бүртгэлээс автоматаар бодогдоно. Гоол нэмэх, засах, устгах замаар өөрчилнө.</p>`}
-                    ${hasUpcomingWarning ? `
-                        <div class="rounded-xl bg-amber-500/15 border border-amber-500/35 px-3 py-2 text-xs text-amber-300 font-semibold">
-                            ⚠️ Анхаар: Төлөвийг "Товлогдсон" хэвээр хадгалбал бүртгэгдсэн гоол болон картууд цэвэрлэгдэнэ!
-                        </div>
-                    ` : ""}
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-white/[0.08] text-xs">
-                        <div>
-                            <label class="block text-[10px] font-display font-bold uppercase text-slate-400 mb-1">Төлөв</label>
-                            <select id="admMatchStatus" onchange="updateDraftMatchField('status', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-2 font-display font-bold text-white">
-                                <option value="upcoming" ${m.status === "upcoming" ? "selected" : ""}>🕒 Товлогдсон</option>
-                                <option value="live" ${m.status === "live" ? "selected" : ""}>🔴 LIVE</option>
-                                <option value="finished" ${m.status === "finished" ? "selected" : ""}>🏁 Дууссан (FT)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-display font-bold uppercase text-slate-400 mb-1">Эхлэх цаг</label>
-                            <input type="time" value="${esc(m.time)}" oninput="updateDraftMatchField('time', this.value, false)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-2 font-mono font-bold text-white text-center">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-display font-bold uppercase text-slate-400 mb-1">Эзэн баг</label>
-                            <select onchange="updateDraftMatchField('homeTeamId', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-2 font-display font-bold text-white">
-                                ${adminDraft.teams.map(t => `<option value="${t.id}" ${t.id === m.homeTeamId ? "selected" : ""}>${esc(t.emoji)} ${esc(t.name)}</option>`).join("")}
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-display font-bold uppercase text-slate-400 mb-1">Зочин баг</label>
-                            <select onchange="updateDraftMatchField('awayTeamId', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-2 font-display font-bold text-white">
-                                ${adminDraft.teams.map(t => `<option value="${t.id}" ${t.id === m.awayTeamId ? "selected" : ""}>${esc(t.emoji)} ${esc(t.name)}</option>`).join("")}
-                            </select>
-                        </div>
-                    </div>
+                    <p class="text-[11px] text-slate-400">Нийт гоолыг доорх тамирчдын гоолын бүртгэлээс автоматаар бодно. Авто гоол эсрэг багт тооцогдоно. Төлөвийг “Хуваарь & Тойрог” хэсгээс солино.</p>
+                    ${!m.goals.length && (m.homeScore || m.awayScore) ? `<p class="text-xs text-amber-300">Өмнөх хувилбарт гараар оруулсан дүнг хадгалж байна. Бүх гоолыг дарааллаар нөхөж бүртгэхэд автоматаар солигдоно.</p>` : ""}
+                    ${hasUpcomingWarning ? `<p class="text-xs text-amber-300">Товлогдсон төлөвт гоол/карт хадгалагдахгүй. Хуваарь & Тойрог хэсгээс төлөвийг шалгана уу.</p>` : ""}
                 </div>
 
                 <!-- Sequential Goal Builder (1-р гоол, 2-р гоол...) -->
@@ -2992,7 +3003,7 @@
 
                     <!-- Step 1: Choose Scoring Team -->
                     <div class="space-y-1.5">
-                        <span class="block text-[11px] font-display font-bold text-slate-300">1. Гоол авсан баг (Оноо нэмэгдэх баг):</span>
+                        <span class="block text-[11px] font-display font-bold text-slate-300">1. Гоол нэмэгдэх баг:</span>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" onclick="setGoalBuilderTeam('${home.id}')" class="py-2.5 px-3 rounded-xl font-display font-bold text-xs border transition-all flex items-center justify-center gap-2 ${
                                 goalBuilderTeamId === home.id
@@ -3086,17 +3097,6 @@
             `;
         }
 
-        function updateManualScore(field, value) {
-            const m = getDraftMatch();
-            if (!m || m.goals.length || !["homeScore","awayScore"].includes(field)) return;
-            // Empty or invalid inputs cannot be silently saved as zero.
-            const n = value === "" ? NaN : Number(value);
-            m[field] = Number.isInteger(n) && n >= 0 && n <= 999 ? n : -1;
-            if (m.status === "upcoming" && n >= 0) { m.status = "live"; const sel=document.getElementById("admMatchStatus"); if(sel)sel.value="live"; }
-            const score = document.getElementById("admScoreDisplay");
-            if (score) score.textContent = `${m.homeScore < 0 ? "–" : m.homeScore} : ${m.awayScore < 0 ? "–" : m.awayScore}`;
-            markDraftDirty(true);
-        }
         function editSequentialGoal(idx) {
             const m=getDraftMatch(), g=m?.goals[idx]; if (!g) return;
             goalEdit={matchId:m.id,goalId:g.id,playerId:g.playerId};
@@ -3230,6 +3230,7 @@
             recalcDraftMatchScore(m);
             markDraftDirty(true);
             populateAdminMatchesList(m.id);
+            renderAdminScheduleEditor();
         }
 
         function appendMatchCard() {
@@ -3251,7 +3252,8 @@
             });
 
             markDraftDirty(true);
-            renderAdminMatchEditor();
+            populateAdminMatchesList(m.id);
+            renderAdminScheduleEditor();
         }
 
         function deleteMatchCard(idx) {
@@ -3267,6 +3269,13 @@
             const container = document.getElementById("admScheduleList");
             if (!container || !adminDraft) return;
             const isSuper = currentUser?.role === "superadmin";
+            const extend = document.getElementById("admExtendSeason");
+            const plan = planSeasonExtension(adminDraft);
+            if (extend) {
+                extend.classList.toggle("hidden", !isSuper || (!plan.ok && adminDraft.rounds.length !== 8));
+                if (plan.ok) extend.innerHTML = `<p class="text-slate-300">Одоогийн 8 тойрог, оноо, тамирчдыг хэвээр хадгалж, 9–12-р тойргийг нэмнэ. Нийт 36 тоглолт. Шинэ өдрүүд: ${plan.rounds.map(r=>esc(r.dateISO)).join(", ")}.</p><button type="button" onclick="extendSeasonTo12()" class="stat-chip active">+ 12 тойрог болгох (9–12 нэмэх)</button>`;
+                else extend.innerHTML = `<p class="text-amber-300">12 тойрог болгох боломжгүй: ${esc(plan.reason)}</p>`;
+            }
 
             const teamOpts = (selId) => adminDraft.teams.map(t =>
                 `<option value="${t.id}" ${t.id === selId ? "selected" : ""}>${esc(t.emoji)} ${esc(t.name)}</option>`
@@ -3295,7 +3304,7 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <input type="date" value="${esc(r.dateISO || "")}" onchange="updateDraftRoundDateISO(${rIdx}, this.value)" title="Календараас өдөр сонгох" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-mono text-emerald-300">
-                                <input type="text" value="${esc(r.dateLabel)}" oninput="updateDraftRoundDate(${rIdx}, this.value)" placeholder="Огнооны шошго" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs font-semibold text-white w-40">
+                                <span class="px-2 py-1.5 text-xs font-semibold text-slate-200">${esc(formatISOToMongolianDate(r.dateISO) || r.dateLabel)}</span>
                                 <div class="flex items-center gap-1.5 text-xs">
                                     <span class="text-slate-400">Өнжих:</span>
                                     <select onchange="updateDraftRoundBye(${rIdx}, this.value)" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-display font-bold text-amber-400">
@@ -3335,6 +3344,7 @@
                                                 ` : ""}
                                             </div>
                                         </div>
+                                        <div class="flex items-center gap-2 px-1 text-xs"><label class="text-slate-400" for="status-${esc(m.id)}">Төлөв</label><select id="status-${esc(m.id)}" onchange="updateScheduleMatch('${m.id}', 'status', this.value)" class="flex-1 bg-[#131d31] border border-white/[0.08] rounded-lg px-2 py-1.5 text-white font-bold"><option value="upcoming" ${m.status==='upcoming'?'selected':''}>🕒 Товлогдсон</option><option value="live" ${m.status==='live'?'selected':''}>🔴 LIVE</option><option value="finished" ${m.status==='finished'?'selected':''}>🏁 Дууссан (FT)</option></select></div>
                                         ${restingConflict ? `<div class="text-[11px] text-amber-400 px-1">⚠️ Анхаар: Энэ тойрогт өнжихөөр тэмдэглэгдсэн баг тоглолтод орсон байна.</div>` : ""}
                                     </div>
                                 `;
@@ -3393,6 +3403,14 @@
                     renderAdminScheduleEditor();
                     return;
                 }
+            } else if (field === "status") {
+                if (!["upcoming","live","finished"].includes(val)) return;
+                const apply = () => { m.status=val; if(val==="upcoming"){m.goals=[];m.cards=[];m.homeScore=0;m.awayScore=0;} markDraftDirty(true); renderAdminScheduleEditor(); populateAdminMatchSelectors(m.id); };
+                if(val==="upcoming" && (m.goals.length || m.cards.length || m.homeScore || m.awayScore)) {
+                    renderAdminScheduleEditor();
+                    askConfirmation("Тоглолтыг товлогдсон төлөвт буцаах уу?", "Гоол, карт, оноог draft дээр цэвэрлэнэ. Хадгалсны дараа серверт үйлчилнэ.", "Тийм, цэвэрлэх", apply);
+                } else apply();
+                return;
             } else {
                 m[field] = val;
             }
@@ -3513,11 +3531,12 @@
                 <div class="p-3 rounded-xl bg-[#0f172a] border border-white/[0.07] space-y-2">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">${esc(t.emoji)}</span>
-                        <input type="text" value="${esc(t.name)}" oninput="updateDraftTeam(${idx}, 'name', this.value)" class="flex-1 bg-[#131d31] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-display font-bold text-white">
+                        <span class="flex-1 font-bold text-white break-words">${esc(t.name)}</span>
+                        <button type="button" onclick="editDraftTeamName(${idx})" class="stat-chip">✎ Засах</button>
                     </div>
                     <div class="flex items-center gap-2 text-xs">
                         <span class="text-slate-400">Ахлагч:</span>
-                        <input type="text" value="${esc(t.captain)}" oninput="updateDraftTeam(${idx}, 'captain', this.value)" class="flex-1 bg-[#131d31] border border-white/[0.08] rounded-lg px-2.5 py-1 text-xs text-slate-200">
+                        <span class="flex-1 text-slate-200 font-semibold break-words">${esc(captainNames(t.id, adminDraft) || "Сонгогдоогүй")}</span>
                     </div>
                 </div>
             `).join("");
@@ -3529,6 +3548,15 @@
             renderDraftPlayersList();
         }
 
+        function editDraftTeamName(idx) {
+            if (currentUser?.role !== "superadmin" || !adminDraft?.teams[idx]) return;
+            const next = window.prompt("Багийн шинэ нэр", adminDraft.teams[idx].name);
+            if (next === null) return;
+            const name = next.trim();
+            if (!name || name.length > 100) { showToast("Багийн нэр 1–100 тэмдэгт байна.", "error"); return; }
+            updateDraftTeam(idx, "name", name);
+            renderAdminRosterEditor();
+        }
         function updateDraftTeam(idx, field, val) {
             if (!adminDraft?.teams[idx]) return;
             adminDraft.teams[idx][field] = val;
@@ -3564,8 +3592,9 @@
             const leftCount = adminDraft.players.length - activeCount;
             countLabel.textContent = `Нийт ${activeCount} идэвхтэй${leftCount > 0 ? ` • ${leftCount} гарсан` : ""}`;
 
-            const list = adminDraft.players.filter(p =>
-                !q || p.name.toLowerCase().includes(q) || String(p.number).toLowerCase().includes(q)
+            const teamFilter = populateTeamFilter("admRosterTeamFilter", adminDraft);
+            const list = adminDraft.players.filter(p => (teamFilter === "ALL" || p.teamId === teamFilter) &&
+                (!q || p.name.toLowerCase().includes(q) || String(p.number).toLowerCase().includes(q) || getTeamById(p.teamId, adminDraft).name.toLowerCase().includes(q))
             );
 
             container.innerHTML = list.map(p => {
@@ -3899,6 +3928,197 @@
             }
         }
 
+        // V4.0: derived, read-only stats and calendar. No new API fields.
+        function captainNames(id, state) {return state.players.filter(p=>p.teamId===id && p.isCaptain && !p.isLeft).map(p=>p.name).join(", ");}
+        function populateTeamFilter(id, state) {
+            const el=document.getElementById(id); if(!el) return "ALL";
+            const current=el.value || "ALL";
+            el.innerHTML='<option value="ALL">Бүх баг</option>'+state.teams.map(t=>`<option value="${esc(t.id)}">${esc(t.emoji)} ${esc(t.name)}</option>`).join('');
+            el.value=state.teams.some(t=>t.id===current)?current:"ALL"; return el.value;
+        }
+        function addDaysISO(iso, n) {
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||'')) return '';
+            const d=new Date(iso+'T00:00:00Z'); if(!Number.isFinite(+d))return '';
+            d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);
+        }
+        // Never overwrite a round, change an existing kickoff, or invent a bye.
+        function planSeasonExtension(state) {
+            const rs=state.rounds.slice().sort((a,b)=>a.round-b.round), ids=state.teams.map(t=>t.id);
+            const pair=(a,b)=>[a,b].sort().join('|');
+            const fail=(reason)=>({ok:false,reason});
+            if(rs.length!==8||rs.some((r,i)=>r.round!==i+1)||state.matches.length!==24) return fail('Зөвхөн одоо байгаа 8 тойрог, 24 тоглолтын хуваарийг сунгана.');
+            const byes=Object.fromEntries(ids.map(id=>[id,0])), pairs={};
+            for(const r of rs){
+                if(!ids.includes(r.resting))return fail('Өнжих багийг шалгана уу.');byes[r.resting]++;
+                const ms=state.matches.filter(m=>m.round===r.round);
+                if(ms.length!==3||ms.some(m=>m.homeTeamId===m.awayTeamId||!ids.includes(m.homeTeamId)||!ids.includes(m.awayTeamId)||[m.homeTeamId,m.awayTeamId].includes(r.resting)))return fail('Тойргийн багийн оноолтыг шалгана уу.');
+                if(new Set(ms.map(m=>pair(m.homeTeamId,m.awayTeamId))).size!==3)return fail('Давхардсан тоглолт байна.');
+                ms.forEach(m=>{const k=pair(m.homeTeamId,m.awayTeamId);pairs[k]=(pairs[k]||0)+1;});
+            }
+            if(Object.values(byes).some(x=>x!==2)||Object.keys(pairs).length!==6||Object.values(pairs).some(x=>x!==4))return fail('Эхний 8 тойргийн өнжих баг, хослол тэнцүү биш байна.');
+            if(new Set(rs.slice(4).map(r=>r.resting)).size!==4)return fail('5–8-р тойргийн өнжих баг давхардсан байна.');
+            const last=rs[7].dateISO;
+            if(!addDaysISO(last,7)||rs.some(r=>!addDaysISO(r.dateISO,0)||r.dateISO>last))return fail('8-р тойргийн огноог шалгана уу.');
+            const rounds=[],matches=[],existingIds=new Set(state.matches.map(m=>m.id));
+            for(let i=0;i<4;i++){
+                const src=rs[4+i], round=9+i, dateISO=addDaysISO(last,7*(i+1));
+                rounds.push({round,title:`${round}-р тойрог`,dateISO,dateLabel:formatISOToMongolianDate(dateISO),attending:ids.filter(id=>id!==src.resting),resting:src.resting});
+                const ms=state.matches.filter(m=>m.round===src.round).slice().sort((a,b)=>a.time.localeCompare(b.time));
+                for(let j=0;j<ms.length;j++){
+                    const m=ms[j];let id=`r${round}_m${j+1}`;while(existingIds.has(id))id+='_new';existingIds.add(id);
+                    // Reverse listed sides to alternate home/away where possible.
+                    matches.push({id,round,homeTeamId:m.awayTeamId,awayTeamId:m.homeTeamId,time:m.time,status:'upcoming',homeScore:0,awayScore:0,goals:[],cards:[]});
+                }
+            }
+            return {ok:true,rounds,matches};
+        }
+        function extendSeasonTo12(){
+            if(currentUser?.role!=='superadmin'||!adminDraft||saving)return;
+            const plan=planSeasonExtension(adminDraft);
+            if(!plan.ok){showToast(plan.reason,'error');return;}
+            askConfirmation('12 тойрог болгох уу?', '9–12-р тойргийн 12 тоглолтыг нэмнэ. Өмнөх 8 тойрог, тоглогчид, гоол, карт хэвээр. Өдрүүд 8-р тойргоос долоо хоногоор үргэлжилж, цагийг 5–8-р тойргоос авна. Хадгалах хүртэл сервер өөрчлөгдөхгүй.', 'Нэмэх', ()=>{
+                const checked=planSeasonExtension(adminDraft); if(!checked.ok){showToast(checked.reason,'error');return;}
+                adminDraft.rounds.push(...checked.rounds);adminDraft.matches.push(...checked.matches);markDraftDirty(true);renderAdminScheduleEditor();populateAdminMatchSelectors();showToast('9–12-р тойрог нэмэгдлээ. Бүх өөрчлөлтийг хадгалах товч дарна уу.');
+            });
+        }
+        let statsView='league';
+        const statFilters={round:'ALL',team:'ALL',player:'ALL',a:'t1',b:'t2',match:'ALL'};
+        const statViewLabels=[['league','Лиг'],['round','Тойрог'],['team','Багууд'],['player','Тамирчид'],['h2h','H2H'],['match','Тоглолт'],['records','Рекорд']];
+        const sfNum=(v)=>Number.isFinite(v)?String(Math.round(v*100)/100):'—';
+        const pct=(a,b)=>b?`${sfNum(100*a/b)}%`:'—';
+        function teamText(id,state=appState){const t=state.teams.find(t=>t.id===id);return t?`${t.emoji} ${t.name}`:'—';}
+        function statMatchLabel(m,state=appState){return `${m.round}-р тойрог · ${teamText(m.homeTeamId,state)} ${m.homeScore}:${m.awayScore} ${teamText(m.awayTeamId,state)}`;}
+        function goalSequenceComplete(m){
+            return (m.goals||[]).filter(g=>g.creditedTeamId===m.homeTeamId).length===m.homeScore && (m.goals||[]).filter(g=>g.creditedTeamId===m.awayTeamId).length===m.awayScore && (m.goals||[]).every(g=>[m.homeTeamId,m.awayTeamId].includes(g.creditedTeamId));
+        }
+        function statData(state,round='ALL'){
+            const ms=state.matches.filter(m=>m.status==='finished'&&(round==='ALL'||String(m.round)===String(round))).slice().sort((a,b)=>(state.rounds.find(r=>r.round===a.round)?.dateISO||'').localeCompare(state.rounds.find(r=>r.round===b.round)?.dateISO||'')||a.time.localeCompare(b.time)||a.round-b.round||a.id.localeCompare(b.id));
+            const teams=Object.fromEntries(state.teams.map(t=>[t.id,{id:t.id,n:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,cs:0,y:0,r:0,first:0,comeback:0,leadLost:0,seq:0,form:[],scorers:new Set(),maxWin:0,maxLoss:0,winRun:0,unbeaten:0,goalRun:0,curWin:0,curUnbeaten:0,curGoal:0}]));
+            const players=Object.fromEntries(state.players.map(p=>[p.id,{id:p.id,goals:0,own:0,y:0,r:0,matches:0,brace:0,hat:0,poker:0,five:0,best:0,first:0,equal:0,lead:0,winner:0,byOpponent:{},byRound:{}}]));
+            let total=0,draws=0,own=0,y=0,r=0,complete=0,recorded=0;
+            for(const m of ms){
+                const h=teams[m.homeTeamId],a=teams[m.awayTeamId];if(!h||!a)continue;
+                const hs=m.homeScore,as=m.awayScore,goals=m.goals||[];total+=hs+as;draws+=+(hs===as);recorded+=goals.length;
+                for(const [t,gf,ga] of [[h,hs,as],[a,as,hs]]){
+                    const result=gf>ga?'W':gf===ga?'D':'L';t.n++;t.gf+=gf;t.ga+=ga;t.w+=+(result==='W');t.d+=+(result==='D');t.l+=+(result==='L');t.pts+=result==='W'?3:result==='D'?1:0;t.cs+=+(ga===0);t.form.push(result);t.maxWin=Math.max(t.maxWin,gf-ga);t.maxLoss=Math.max(t.maxLoss,ga-gf);
+                    t.curWin=result==='W'?t.curWin+1:0;t.curUnbeaten=result!=='L'?t.curUnbeaten+1:0;t.curGoal=gf>0?t.curGoal+1:0;t.winRun=Math.max(t.winRun,t.curWin);t.unbeaten=Math.max(t.unbeaten,t.curUnbeaten);t.goalRun=Math.max(t.goalRun,t.curGoal);
+                }
+                const counts={};
+                goals.forEach(g=>{
+                    const p=players[g.playerId];
+                    if(g.isOwnGoal){own++;if(p)p.own++;return;}
+                    if(!p)return;p.goals++;counts[p.id]=(counts[p.id]||0)+1;teams[g.creditedTeamId]?.scorers.add(p.id);
+                    const opp=g.creditedTeamId===m.homeTeamId?m.awayTeamId:m.homeTeamId;
+                    p.byOpponent[opp]=(p.byOpponent[opp]||0)+1;p.byRound[m.round]=(p.byRound[m.round]||0)+1;
+                });
+                Object.entries(counts).forEach(([id,n])=>{const p=players[id];p.matches++;p.best=Math.max(p.best,n);p.brace+=+(n===2);p.hat+=+(n===3);p.poker+=+(n===4);p.five+=+(n>=5);});
+                for(const c of m.cards||[]){const key=c.type==='red'?'r':'y';if(key==='r')r++;else y++;if(teams[c.teamId])teams[c.teamId][key]++;if(players[c.playerId])players[c.playerId][key]++;}
+                if(!goalSequenceComplete(m))continue;complete++;h.seq++;a.seq++;
+                let sh=0,sa=0,hTrailed=false,aTrailed=false,hLed=false,aLed=false;
+                goals.forEach((g,i)=>{
+                    const home=g.creditedTeamId===m.homeTeamId,t=home?h:a,p=g.isOwnGoal?null:players[g.playerId];
+                    const before=home?sh-sa:sa-sh;if(home)sh++;else sa++;const after=home?sh-sa:sa-sh;
+                    if(i===0){t.first++;if(p)p.first++;}
+                    if(p&&before===-1&&after===0)p.equal++;
+                    if(p&&before===0&&after===1)p.lead++;
+                    // Decisive goal: winning team's (opponent final score + 1)th goal.
+                    if(p&&((home&&hs>as&&sh===as+1)||(!home&&as>hs&&sa===hs+1)))p.winner++;
+                    if(sh<sa){hTrailed=true;aLed=true;}else if(sa<sh){aTrailed=true;hLed=true;}
+                });
+                h.comeback+=+(hs>as&&hTrailed);a.comeback+=+(as>hs&&aTrailed);
+                h.leadLost+=+(hs<=as&&hLed);a.leadLost+=+(as<=hs&&aLed);
+            }
+            return {ms,teams,players,total,draws,own,y,r,complete,recorded};
+        }
+        const statKpi=(label,value)=>`<div class="stat-card"><div class="text-[11px] text-slate-400">${esc(label)}</div><div class="text-xl sm:text-2xl font-display font-extrabold text-emerald-400 mt-1 break-words">${esc(String(value))}</div></div>`;
+        const statGrid=(pairs)=>`<div class="stat-grid">${pairs.map(([l,v])=>statKpi(l,v)).join('')}</div>`;
+        const statBox=(title,body)=>`<div class="fotmob-card rounded-2xl p-3 sm:p-5 space-y-3"><h3 class="font-display font-extrabold text-white text-sm">${esc(title)}</h3>${body}</div>`;
+        const statTable=(headers,rows)=>`<div class="overflow-x-auto"><table class="stat-table"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        function statBar(label,val,max){return `<div class="flex items-center gap-2 text-xs"><span class="w-28 sm:w-40 break-words">${esc(label)}</span><div class="flex-1 h-3 rounded-full bg-slate-700 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${max?100*val/max:0}%"></div></div><strong class="w-8 text-right font-mono">${esc(String(val))}</strong></div>`;}
+        function statSelect(key,items,label){return `<label class="flex flex-col gap-1 text-[11px] text-slate-400 min-w-0">${esc(label)}<select onchange="setStatsFilter('${key}',this.value)" class="max-w-full bg-[#131d31] border border-white/[0.1] rounded-lg px-2 py-2 text-xs text-white">${items.map(([v,l])=>`<option value="${esc(v)}" ${String(statFilters[key])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;}
+        function setStatsView(view){if(statViewLabels.some(x=>x[0]===view)){statsView=view;renderStatistics();}}
+        function setStatsFilter(key,value){if(key in statFilters){statFilters[key]=value;if(key==='a'&&value===statFilters.b)statFilters.b=appState.teams.find(t=>t.id!==value)?.id||'';if(key==='b'&&value===statFilters.a)statFilters.a=appState.teams.find(t=>t.id!==value)?.id||'';renderStatistics();}}
+        function renderStatistics(){
+            const nav=document.getElementById('statsNav'),filters=document.getElementById('statsFilters'),out=document.getElementById('statsContent');if(!nav||!out)return;
+            nav.innerHTML=statViewLabels.map(([v,l])=>`<button class="stat-chip ${statsView===v?'active':''}" onclick="setStatsView('${v}')" aria-pressed="${statsView===v}">${esc(l)}</button>`).join('');
+            const state=appState, teamOpts=state.teams.map(t=>[t.id,teamText(t.id)]), roundOpts=[['ALL','Бүх тойрог'],...state.rounds.map(r=>[String(r.round),r.title])];
+            if(!roundOpts.some(x=>x[0]===statFilters.round))statFilters.round='ALL';
+            const all=statData(state), d=statData(state,statFilters.round), teamRows=Object.values(d.teams).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+            const playerRows=Object.values(d.players).sort((a,b)=>b.goals-a.goals||b.winner-a.winner||String(state.players.find(p=>p.id===a.id)?.name).localeCompare(String(state.players.find(p=>p.id===b.id)?.name),'mn'));
+            const pname=id=>state.players.find(p=>p.id===id)?.name||'Тоглогч';
+            const pteam=id=>teamText(state.players.find(p=>p.id===id)?.teamId);
+            const note=`<p class="text-[11px] text-slate-400">Дууссан ${d.ms.length} тоглолтоос ${d.complete} тоглолтын гоолын дараалал бүрэн. Гоолын дараалалгүй үр дүнг багийн дүн, нийт гоолд тооцно; хувийн болон явцын статистик зөвхөн бүртгэлтэй гоолоор тооцогдоно. Brace/Hat-trick/Poker нь яг 2/3/4 гоол, 5+ тусдаа. Тоглогчийн бодит ирц бүртгэхгүй.</p>`;
+            const blank='<div class="fotmob-card rounded-2xl p-5 text-center text-sm text-slate-400">Одоогоор дууссан тоглолт байхгүй байна.</div>';
+            const roundFilter=statSelect('round',roundOpts,'Тойрог');
+            filters.innerHTML=statsView==='league'||statsView==='records'?'' : statsView==='h2h'?statSelect('a',teamOpts,'1-р баг')+statSelect('b',teamOpts,'2-р баг'):statsView==='match'?statSelect('match',[['ALL','Тоглолт сонгох'],...all.ms.map(m=>[m.id,statMatchLabel(m)])],'Дууссан тоглолт'):roundFilter;
+            let html='';
+            if(statsView==='league'||statsView==='round'){
+                const scope=statsView==='league'?all:d;
+                const pl=Object.values(scope.players).filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals);
+                const leader=pl.length?pl.filter(p=>p.goals===pl[0].goals).map(p=>pname(p.id)).join(', ')+' · '+pl[0].goals:'—';
+                html=statGrid([['Дууссан / Нийт',`${scope.ms.length}/${statsView==='league'?state.matches.length:state.matches.filter(m=>statFilters.round==='ALL'||String(m.round)===statFilters.round).length}`],['Нийт гоол',scope.total],['Дундаж гоол',scope.ms.length?sfNum(scope.total/scope.ms.length):'—'],['Тэнцээ',scope.draws],['Шар / Улаан',`${scope.y} / ${scope.r}`],['Авто гоол',scope.own],['Гоолтой тамирчин',pl.length],['Hat-trick',Object.values(scope.players).reduce((n,p)=>n+p.hat,0)]]);
+                const rr=state.rounds.filter(r=>statsView==='league'||statFilters.round==='ALL'||String(r.round)===statFilters.round).map(r=>({label:r.title,v:scope.ms.filter(m=>m.round===r.round).reduce((n,m)=>n+m.homeScore+m.awayScore,0),n:scope.ms.filter(m=>m.round===r.round).length}));
+                const max=Math.max(1,...rr.map(r=>r.v));
+                html+=statBox('Тойрог бүрийн нийт гоол',rr.map(r=>statBar(`${r.label} (${r.n})`,r.v,max)).join(''));
+                html+=statBox('Мэргэн бууч',`<p class="text-emerald-400 font-bold">${esc(leader)}</p>`);
+                html+=statBox('Багийн үзүүлэлт',statTable(['Баг','ТГ','Х','Т','ХГ','ОГ–АГ','Оноо'],Object.values(scope.teams).sort((a,b)=>b.pts-a.pts||b.gf-b.ga-(a.gf-a.ga)||b.gf-a.gf).map(t=>[teamText(t.id),t.n,t.w,t.d,t.l,`${t.gf}–${t.ga}`,t.pts])));
+                if(statsView==='round')html+=statBox('Тоглолтын үр дүн',scope.ms.length?scope.ms.map(m=>`<div class="stat-card text-xs">${esc(statMatchLabel(m))}</div>`).join(''):'<p class="text-slate-400 text-xs">Тоглолт дуусаагүй.</p>');
+                if(!scope.ms.length)html+=blank;
+            }else if(statsView==='team'){
+                filters.innerHTML+=statSelect('team',[['ALL','Бүх баг'],...teamOpts],'Баг');
+                const ts=teamRows.filter(t=>statFilters.team==='ALL'||t.id===statFilters.team);
+                html=statBox('Багуудын харьцуулалт',statTable(['Баг','ТГ','Х','Т','ХГ','ОГ','АГ','ГЗ','Оноо'],ts.map(t=>[teamText(t.id),t.n,t.w,t.d,t.l,t.gf,t.ga,t.gf-t.ga,t.pts])));
+                html+=ts.map(t=>statBox(teamText(t.id),statGrid([['Хожлын хувь',pct(t.w,t.n)],['Онооны хувь',pct(t.pts,t.n*3)],['Дундаж оруулсан гоол',t.n?sfNum(t.gf/t.n):'—'],['Дундаж алдсан гоол',t.n?sfNum(t.ga/t.n):'—'],['Clean sheet',t.cs],['Оноо / тоглолт',t.n?sfNum(t.pts/t.n):'—'],['Гоолтой тамирчин',t.scorers.size],['Шар / Улаан',`${t.y} / ${t.r}`],['Fair Play торгууль',t.y+3*t.r],['Дараалсан хожлын рекорд',t.winRun],['Хожигдолгүй дараалал',t.unbeaten],['Дараалсан гоолтой тоглолт',t.goalRun],['Эхэлж гоолдсон',t.first],['Comeback хожил',t.comeback],['Тэргүүлээд оноо алдсан',t.leadLost],['Явц бүрэн тоглолт',`${t.seq}/${t.n}`]])+`<p class="text-xs text-slate-400">Сүүлийн 5: ${esc(t.form.slice(-5).join(' · ')||'—')} · Хамгийн том хожлын зөрүү: ${t.maxWin} · Хожигдлын зөрүү: ${t.maxLoss}</p>`)).join('');
+            }else if(statsView==='player'){
+                filters.innerHTML+=statSelect('team',[['ALL','Бүх баг'],...teamOpts],'Баг');
+                const ps=playerRows.filter(p=>statFilters.team==='ALL'||state.players.find(x=>x.id===p.id)?.teamId===statFilters.team);
+                if(statFilters.player!=='ALL'&&!ps.some(p=>p.id===statFilters.player))statFilters.player='ALL';
+                filters.innerHTML+=statSelect('player',[['ALL','Бүх тамирчин'],...ps.map(p=>[p.id,pname(p.id)])],'Тамирчин');
+                const selected=ps.filter(p=>statFilters.player==='ALL'||p.id===statFilters.player);
+                html=statBox('Тамирчдын бүртгэгдсэн амжилт',statTable(['Тамирчин','Баг','Гоол','Гоолтой тоглолт','2','3','4','5+','Шар','Улаан','Авто'],selected.map(p=>[pname(p.id),pteam(p.id),p.goals,p.matches,p.brace,p.hat,p.poker,p.five,p.y,p.r,p.own])));
+                if(statFilters.player!=='ALL'&&selected.length){const p=selected[0],pl=state.players.find(x=>x.id===p.id),team=d.teams[pl.teamId];html+=statBox(pname(p.id)+' · '+teamText(pl.teamId),statGrid([['Нийт гоол',p.goals],['Гоолтой тоглолт',p.matches],['Нэг тоглолтын дээд гоол',p.best],['Багийн гоолд эзлэх хувь',pct(p.goals,team?.gf||0)],['Эхний гоол',p.first],['Тэнцүүлсэн гоол',p.equal],['Тэргүүлүүлсэн гоол',p.lead],['Шийдвэрлэх гоол',p.winner],['Fair Play торгууль',p.y+3*p.r]])+`<h4 class="text-xs font-bold">Өрсөлдөгч тус бүрийн эсрэг</h4>${state.teams.filter(t=>t.id!==pl.teamId).map(t=>statBar(teamText(t.id),p.byOpponent[t.id]||0,Math.max(1,...Object.values(p.byOpponent)))).join('')}<h4 class="text-xs font-bold">Тойрог тус бүр</h4>${state.rounds.filter(r=>statFilters.round==='ALL'||String(r.round)===statFilters.round).map(r=>statBar(r.title,p.byRound[r.round]||0,Math.max(1,...Object.values(p.byRound)))).join('')}`);}
+            }else if(statsView==='h2h'){
+                const a=statFilters.a,b=statFilters.b;const ms=all.ms.filter(m=>[m.homeTeamId,m.awayTeamId].includes(a)&&[m.homeTeamId,m.awayTeamId].includes(b)&&a!==b);
+                const x=statData({...state,matches:ms}),t=x.teams[a],u=x.teams[b];
+                html=statBox(teamText(a)+' vs '+teamText(b),statGrid([['Тоглосон',ms.length],['Тэнцээ',x.draws]])+statTable(['Үзүүлэлт',teamText(a),teamText(b)],[['Хожил',t.w,u.w],['Оруулсан гоол',t.gf,u.gf],['Оноо',t.pts,u.pts],['Шар карт',t.y,u.y],['Улаан карт',t.r,u.r]])+ms.map(m=>`<div class="stat-card text-xs">${esc(statMatchLabel(m))}</div>`).join(''));
+            }else if(statsView==='match'){
+                const m=all.ms.find(m=>m.id===statFilters.match);
+                if(!m)html=statBox('Тоглолтын анализ','<p class="text-xs text-slate-400">Дууссан тоглолтоо сонгоно уу.</p>');
+                else {let h=0,a=0;const seq=(m.goals||[]).map((g,i)=>{if(g.creditedTeamId===m.homeTeamId)h++;else a++;return [i+1,teamText(g.creditedTeamId),pname(g.playerId)+(g.isOwnGoal?' (авто гоол)':''),`${h}:${a}`];});html=statBox(statMatchLabel(m),statGrid([['Нийт гоол',m.homeScore+m.awayScore],['Бүртгэлтэй гоол',m.goals.length],['Шар карт',m.cards.filter(c=>c.type==='yellow').length],['Улаан карт',m.cards.filter(c=>c.type==='red').length]])+(goalSequenceComplete(m)?'':'<p class="text-xs text-amber-300">Дараалал дутуу — явцын дүнг бүрэн гэж үзэхгүй.</p>')+statTable(['№','Гоол авсан баг','Тамирчин','Явц'],seq));}
+            }else{
+                const p=Object.values(all.players),t=Object.values(all.teams),ms=all.ms;
+                const leaders=(rows,key,name)=>{const max=Math.max(0,...rows.map(x=>x[key]));return max?rows.filter(x=>x[key]===max).map(x=>name(x.id)).join(', ')+' · '+max:'—';};
+                const biggest=Math.max(0,...ms.map(m=>Math.abs(m.homeScore-m.awayScore))),most=Math.max(0,...ms.map(m=>m.homeScore+m.awayScore));
+                const records=[['Golden Boot / Мэргэн бууч',leaders(p,'goals',pname)],['Hat-trick',leaders(p,'hat',pname)],['Нэг тоглолтын дээд гоол',leaders(p,'best',pname)],['Эхний гоол',leaders(p,'first',pname)],['Шийдвэрлэх гоол',leaders(p,'winner',pname)],['Хамгийн олон гоолтой баг',leaders(t,'gf',id=>teamText(id))],['Comeback',leaders(t,'comeback',id=>teamText(id))],['Дараалсан хожил',leaders(t,'winRun',id=>teamText(id))],['Clean sheet',leaders(t,'cs',id=>teamText(id))],['Хамгийн том хожил',biggest?ms.filter(m=>Math.abs(m.homeScore-m.awayScore)===biggest).map(m=>statMatchLabel(m)).join(' · '):'—'],['Хамгийн олон гоолтой тоглолт',ms.length?ms.filter(m=>m.homeScore+m.awayScore===most).map(m=>statMatchLabel(m)).join(' · '):'—']];
+                const played=t.filter(x=>x.n>0);if(played.length){const min=Math.min(...played.map(x=>x.ga/x.n)),fair=Math.min(...played.map(x=>(x.y+3*x.r)/x.n));records.push(['Шилдэг хамгаалалт (алдсан гоол / тоглолт)',played.filter(x=>x.ga/x.n===min).map(x=>teamText(x.id)).join(', ')+' · '+sfNum(min)],['Fair Play (торгууль / тоглолт)',played.filter(x=>(x.y+3*x.r)/x.n===fair).map(x=>teamText(x.id)).join(', ')+' · '+sfNum(fair)]);}
+                html=records.map(([l,v])=>statBox(l,`<p class="font-bold text-emerald-400 break-words">${esc(v)}</p>`)).join('');
+            }
+            const notesData=statsView==='h2h'?statData({...state,matches:all.ms.filter(m=>[m.homeTeamId,m.awayTeamId].includes(statFilters.a)&&[m.homeTeamId,m.awayTeamId].includes(statFilters.b))}):statsView==='match'?statData({...state,matches:all.ms.filter(m=>m.id===statFilters.match)}):(statsView==='league'||statsView==='records')?all:d;
+            out.innerHTML=html+note.replace(`Дууссан ${d.ms.length} тоглолтоос ${d.complete}`,`Дууссан ${notesData.ms.length} тоглолтоос ${notesData.complete}`);
+        }
+        let calendarMonth='',calendarSelected='';
+        function todayISO(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Ulaanbaatar'});}
+        function calendarToday(){calendarSelected=todayISO();calendarMonth=calendarSelected.slice(0,7);renderCalendar();}
+        function changeCalendarMonth(delta){const [y,m]=(calendarMonth||todayISO().slice(0,7)).split('-').map(Number);const date=new Date(Date.UTC(y,m-1+delta,1));calendarMonth=date.toISOString().slice(0,7);calendarSelected='';renderCalendar();}
+        function selectCalendarDate(iso){calendarSelected=iso;calendarMonth=iso.slice(0,7);renderCalendar();}
+        function openCalendarRound(round){switchMainTab('schedule');selectRoundFilter(String(round));window.scrollTo({top:0,behavior:'smooth'});}
+        function renderCalendar(){
+            const grid=document.getElementById('calendarGrid'),details=document.getElementById('calendarDetails');if(!grid)return;
+            const today=todayISO();if(!calendarMonth){const first=appState.rounds.find(r=>r.dateISO>=today)||appState.rounds[0];calendarSelected=first?.dateISO||today;calendarMonth=calendarSelected.slice(0,7);}
+            const [y,m]=calendarMonth.split('-').map(Number),offset=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,last=new Date(Date.UTC(y,m,0)).getUTCDate();
+            document.getElementById('calendarMonthLabel').textContent=`${y} он · ${m}-р сар`;
+            const weekdays=['Да','Мя','Лх','Пү','Ба','Бя','Ня'];
+            const cells=weekdays.map(d=>`<div class="text-center text-[11px] text-slate-400 font-bold py-1">${d}</div>`);
+            for(let i=0;i<offset;i++)cells.push('<div class="calendar-day empty"></div>');
+            for(let day=1;day<=last;day++){
+                const iso=`${calendarMonth}-${String(day).padStart(2,'0')}`,rs=appState.rounds.filter(r=>r.dateISO===iso),ms=appState.matches.filter(m=>rs.some(r=>r.round===m.round));
+                cells.push(`<button type="button" class="calendar-day ${rs.length?'event':''} ${iso===calendarSelected?'selected':''}" onclick="selectCalendarDate('${iso}')" aria-label="${esc(iso+(rs.length?' '+rs.map(r=>r.title).join(', '):''))}" aria-pressed="${iso===calendarSelected}"><span class="calendar-date ${iso===today?'text-emerald-400':''}">${day}</span>${rs.map(r=>`<span class="calendar-tag">${r.round}-р тойрог</span>`).join('')}${ms.length?`<span class="text-[10px] text-slate-400">${ms.length} ⚽</span>`:''}</button>`);
+            }
+            grid.innerHTML=cells.join('');
+            const rs=appState.rounds.filter(r=>r.dateISO===calendarSelected);
+            details.innerHTML=rs.length?rs.map(r=>statBox(`${r.title} · ${formatISOToMongolianDate(r.dateISO)}`,`<p class="text-xs text-slate-400">Ирэх: ${esc(r.attending.map(id=>teamText(id)).join(' · '))}</p><p class="text-xs text-amber-300">Өнжих: ${esc(teamText(r.resting))}</p>${appState.matches.filter(m=>m.round===r.round).slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`<div class="stat-card text-xs flex items-center gap-2 justify-between"><span>${esc(teamText(m.homeTeamId))}</span><strong class="whitespace-nowrap font-mono text-emerald-400">${esc(m.status==='upcoming'?m.time:`${m.homeScore}:${m.awayScore}`)}</strong><span class="text-right">${esc(teamText(m.awayTeamId))}</span></div>`).join('')}<button class="stat-chip active" onclick="openCalendarRound(${r.round})">Тойргийн хуваарь нээх →</button>`)).join(''):'<p class="text-xs text-slate-400">'+(calendarSelected?'Энэ өдөр тоглолт товлоогүй.':'Тоглолттой өдрөө сонгоно уу.')+'</p>';
+        }
+
         function renderAllViews() {
             renderSettingsTexts();
             renderHeaderAuth();
@@ -3912,6 +4132,7 @@
         // Expose Global Handlers
         Object.assign(window, {
             switchMainTab,
+            setStatsView, setStatsFilter, renderStatistics, changeCalendarMonth, calendarToday, selectCalendarDate, openCalendarRound, extendSeasonTo12, editDraftTeamName,
             toggleAttendanceDrawer,
             selectRoundFilter,
             filterScheduleByTeam,
@@ -3938,7 +4159,6 @@
             setGoalBuilderOwnGoal,
             retrySheetsConnection,
             changeAdminMatch,
-            updateManualScore,
             editSequentialGoal,
             cancelGoalEdit,
             updateDraftMatchField,
