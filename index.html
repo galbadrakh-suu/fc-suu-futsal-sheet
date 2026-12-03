@@ -210,7 +210,7 @@
             #adminModal .admin-save-bar { gap:6px; padding-left:10px; padding-right:10px; }
         }
 
-        /* V3.3: Day / Dark. All generated tabs and admin dialogs share the same palette. */
+        /* V3.4: Day / Dark. All generated tabs and admin dialogs share the same palette. */
         html[data-theme="dark"] { color-scheme: dark; }
         html[data-theme="light"] { color-scheme: light; }
         .theme-toggle {
@@ -565,7 +565,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#070c18] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V3.3</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V3.4</span>
             <button type="button" onclick="copyScoreUrl()" class="text-emerald-400 hover:text-emerald-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
@@ -1266,7 +1266,7 @@
 
         // UI View States
         let activeMainTab = "schedule";
-        let selectedRoundFilter = "1"; // Default to Round 1 on load (updated to earliest live/upcoming round)
+        let selectedRoundFilter = "ALL"; // Default public schedule to all rounds on every page load.
         let selectedTeamScheduleFilter = null;
         let isAttendanceOpen = false; // MUST be collapsed by default
         let expandedMatchIds = new Set();
@@ -1286,7 +1286,6 @@
         let editorLockInterval = null;
         let pollBusy = false;
         let syncEpoch = 0;
-        let roundSelectionTouched = false;
         let pendingSave = null;
         let lastConflictSignature = "";
         let saving = false;
@@ -1300,7 +1299,6 @@
             if (upcomingMatch) return String(upcomingMatch.round);
             return stateObj.rounds?.[0] ? String(stateObj.rounds[0].round) : "1";
         }
-        selectedRoundFilter = detectInitialActiveRound(appState);
 
         // 5. UTILITY FUNCTIONS
         function esc(str) {
@@ -1455,12 +1453,11 @@
         function applyServerState(data) {
             if (!data || ![data.teams,data.players,data.rounds,data.matches].every(Array.isArray) || !Number.isInteger(data.revision) || data.revision < 1) throw new Error("Мэдээллийн сан бэлэн биш байна. setupLeague ажиллуулна уу.");
             if (synced && data.revision < appState.revision) return false;
-            const wasInitial = !synced;
             appState = normalizeState(data);
             synced = true;
             setConnectionIndicator(true);
-            if ((wasInitial && !roundSelectionTouched) || (!appState.rounds.some(r => String(r.round) === selectedRoundFilter) && selectedRoundFilter !== "ALL")) {
-                selectedRoundFilter = detectInitialActiveRound(appState);
+            if (selectedRoundFilter !== "ALL" && !appState.rounds.some(r => String(r.round) === selectedRoundFilter)) {
+                selectedRoundFilter = "ALL";
             }
             try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (_) { /* server remains authoritative */ }
             renderAllViews();
@@ -1669,7 +1666,6 @@
 
         function selectRoundFilter(roundKey) {
             const wasOpen = isAttendanceOpen;
-            roundSelectionTouched = true;
             selectedRoundFilter = String(roundKey);
             selectedTeamScheduleFilter = null;
             expandedMatchIds.clear();
@@ -1680,7 +1676,6 @@
         }
 
         function filterScheduleByTeam(teamId) {
-            roundSelectionTouched = true;
             selectedTeamScheduleFilter = teamId;
             expandedMatchIds.clear();
             selectedRoundFilter = "ALL";
