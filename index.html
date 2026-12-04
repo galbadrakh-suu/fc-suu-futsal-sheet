@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
-    <meta name="fc-suu-build" content="4.9.2">
+    <meta name="fc-suu-build" content="4.9.4">
     <!-- V4.8: default social preview. Individual articles get static Open Graph pages. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SUU FC">
@@ -413,6 +413,9 @@
         .news-admin-item{border:1px solid var(--news-border);background:var(--news-field);padding:10px;border-radius:9px;text-align:left;display:grid;gap:5px;overflow-wrap:anywhere}
         .news-admin-item span{font-size:.72rem;color:var(--news-muted)}
         .news-admin-item.selected{border-color:var(--news-accent)}
+        /* V4.9.3: match status editor, compact on mobile. */
+        .match-status-editor select {width:100%;min-width:0;min-height:44px;box-sizing:border-box;}
+        .match-status-editor label {display:block;}
         /* V4.9.2: dedicated news library, explicit edit actions, no nested scroll. */
         .news-library-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:8px;align-items:end}
         .news-library-controls label{display:grid;gap:5px;font-size:.78rem;font-weight:700;min-width:0}
@@ -920,16 +923,11 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.1</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.4</span>
                     <button type="button" onclick="copyScoreUrl()" class="text-brand-400 hover:text-brand-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
             </button>
-        </div>
-        <div class="max-w-5xl mx-auto mt-4 pt-4 border-t border-white/[0.07] text-center leading-relaxed">
-            <p class="text-slate-400"><i class="fa-solid fa-code mr-1" aria-hidden="true"></i> Designed &amp; Developed by</p>
-            <p class="text-slate-200 font-semibold mt-1">Б.Галбадрах (Raging Fire)</p>
-            <a href="mailto:glbdrkh@gmail.com" class="inline-block mt-1 text-brand-400 hover:text-brand-300 break-all underline-offset-4 hover:underline"><i class="fa-regular fa-envelope mr-1" aria-hidden="true"></i>glbdrkh@gmail.com</a>
         </div>
         <section id="analyticsNotice" hidden aria-label="Хандалтын статистикийн зөвшөөрөл">
             <div><strong>Хандалтын статистик</strong><p>Вебийн хэрэглээг Google Analytics-аар хэмжихийг зөвшөөрөх үү? Зөвшөөрөхгүй байсан ч веб хэвийн ажиллана.</p></div>
@@ -1298,6 +1296,7 @@
         const CLIENT_SESSION_ID = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const POLL_INTERVAL = 45000;
         let serverApiVersion = 0;
+        let serverMatchStatusVersion = 0;
         function apiConfigured() {
             return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);
         }
@@ -1319,6 +1318,7 @@
                 catch (_) { throw new Error("JSON хариу ирсэнгүй. Deploy → Manage deployments → Who has access: Anyone тохиргоог шалгана уу."); }
                 if (!body || typeof body.ok !== "boolean") throw new Error("Invalid API response");
                 serverApiVersion = Number(body.apiVersion || 1);
+                serverMatchStatusVersion = Number(body.matchStatusVersion || 0);
                 return body;
             } catch (err) {
                 if (err.name === "AbortError") throw new Error("Серверийн хариу удааширлаа. Дахин оролдоно уу.");
@@ -1618,7 +1618,7 @@
                         }))
                         : [];
 
-                    const status = ["upcoming", "live", "finished"].includes(m.status) ? m.status : "upcoming";
+                    const status = ["upcoming", "live", "finished", "postponed"].includes(m.status) ? m.status : "upcoming";
                     let homeScore = Number(m.homeScore || 0);
                     let awayScore = Number(m.awayScore || 0);
                     if (goals.length > 0) {
@@ -1964,6 +1964,9 @@
                 showToast("Засаж буй гоолоо эхлээд баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return;
             }
             const proposed = JSON.parse(JSON.stringify(adminDraft));
+            if (proposed.matches.some(m=>m.status==='postponed') && serverMatchStatusVersion!==1) {
+                showToast("Хойшилсон төлөвийг хадгалахад Code.gs V2.6 шаардлагатай. Одоогийн deployment-ээ шинэчилнэ үү.", "error"); return;
+            }
             if (proposed.matches.some(m => !Number.isInteger(m.homeScore) || !Number.isInteger(m.awayScore) || m.homeScore < 0 || m.awayScore < 0 || m.homeScore > 999 || m.awayScore > 999)) {
                 showToast("Оноог 0–999 хооронд бүхэл тоогоор оруулна уу.", "error"); return;
             }
@@ -1994,7 +1997,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -2133,10 +2136,11 @@
                 const live = roundMatches.some(m=>m.status === 'live');
                 const allDone = roundMatches.length > 0 && done === roundMatches.length;
                 const hasUpcoming = roundMatches.some(m=>m.status === 'upcoming');
+                const postponed = roundMatches.filter(m=>m.status === 'postponed').length;
                 const dateKnown = /^\d{4}-\d{2}-\d{2}$/.test(r.dateISO || '');
                 const overdue = !live && hasUpcoming && dateKnown && r.dateISO < today;
                 const future = !live && hasUpcoming && dateKnown && r.dateISO >= today;
-                return {round:r,matches:roundMatches,done,live,allDone,overdue,future};
+                return {round:r,matches:roundMatches,done,live,allDone,overdue,future,postponed};
             }).filter(e=>!teamFilter || e.matches.length);
             // Choose the next round from all upcoming rounds in the current view.
             const next = entries.filter(e=>e.future).sort(compareDate)[0];
@@ -2214,7 +2218,7 @@
             const info = new Map(allEntries.map(e=>[String(e.round.round),e]));
             const selected = key=>!selectedTeamScheduleFilter && String(selectedRoundFilter)===key;
             pillsBar.innerHTML = `<button type="button" class="round-all ${selected('ALL')?'round-selected':''}" onclick="selectRoundFilter('ALL')" aria-pressed="${selected('ALL')}">▦ Бүх тойрог</button>`+appState.rounds.map(r=>{
-                const key=String(r.round),e=info.get(key),status=e?.live?'LIVE':e?.allDone?'Дууссан':e?.isNext?'Дараагийн':e?.overdue?'Хүлээгдэж буй':'Тойрог';
+                const key=String(r.round),e=info.get(key),status=e?.live?'LIVE':e?.allDone?'Дууссан':e?.isNext?'Дараагийн':e?.overdue?'Хүлээгдэж буй':e?.postponed?'Хойшилсон':'Тойрог';
                 const cls=e?.live?'round-live':e?.allDone?'round-done':e?.isNext?'round-next':'';
                 return `<button type="button" class="${cls} ${selected(key)?'round-selected':''}" onclick="selectRoundFilter('${key}')" aria-pressed="${selected(key)}" aria-label="${esc(r.title)} — ${status}" title="${esc(r.title)} — ${status}"><span class="round-n">${esc(key.padStart(2,'0'))}</span><span class="round-desc">${status}</span></button>`;
             }).join('');
@@ -2240,11 +2244,11 @@
             // All rounds stay accessible, with live and next fixtures first.
             const entries = buildHomeScheduleEntries(appState.rounds, appState.matches, selectedRoundFilter, selectedTeamScheduleFilter, todayISO());
             const showGroups = selectedRoundFilter === 'ALL' || !!selectedTeamScheduleFilter;
-            const groupLabels = ['Явагдаж буй тоглолт', 'Дараагийн тоглолтууд', 'Удахгүй болох тойргууд', 'Үр дүн хүлээгдэж буй тойргууд', 'Бусад тойрог', 'Дууссан тоглолтууд'];
+            const groupLabels = ['Явагдаж буй тоглолт', 'Дараагийн тоглолтууд', 'Удахгүй болох тойргууд', 'Үр дүн хүлээгдэж буй тойргууд', 'Бусад / хойшилсон тойрог', 'Дууссан тоглолтууд'];
             cardsContainer.innerHTML = entries.map((entry,index) => {
-                const {round:r,matches:roundMatches,done,live,allDone,overdue,isNext} = entry;
+                const {round:r,matches:roundMatches,done,live,allDone,overdue,isNext,postponed} = entry;
                 const groupTitle = showGroups && (index === 0 || entries[index-1].group !== entry.group) ? `<h3 class="schedule-section-label">${groupLabels[entry.group]}</h3>` : '';
-                const stateLabel = live ? '<span class="schedule-state-label schedule-state-live">● LIVE</span>' : isNext && showGroups ? '<span class="schedule-state-label schedule-state-next">Дараагийн тойрог</span>' : allDone ? '<span class="schedule-state-label schedule-state-done">✓ Дууссан</span>' : overdue ? '<span class="schedule-state-label schedule-state-pending">Үр дүн хүлээгдэж байна</span>' : '';
+                const stateLabel = live ? '<span class="schedule-state-label schedule-state-live">● LIVE</span>' : isNext && showGroups ? '<span class="schedule-state-label schedule-state-next">Дараагийн тойрог</span>' : allDone ? '<span class="schedule-state-label schedule-state-done">✓ Дууссан</span>' : overdue ? '<span class="schedule-state-label schedule-state-pending">Үр дүн хүлээгдэж байна</span>' : postponed ? '<span class="schedule-state-label schedule-state-pending">Хойшилсон тоглолттой</span>' : '';
                 const roundClass = allDone ? 'schedule-round-finished' : (isNext && showGroups) ? 'schedule-round-next' : '';
 
                 const attendingNames = r.attending.map(tid => {
@@ -2313,6 +2317,8 @@
                         <span class="schedule-score-finished-label text-[9px] font-display font-bold uppercase mt-0.5">FT</span>
                     </div>
                 `;
+            } else if (m.status === "postponed") {
+                centerBadge = `<div class="flex flex-col items-center gap-1"><span class="schedule-state-label schedule-state-pending">Хойшилсон</span><span class="text-[10px] text-slate-400 font-mono">${esc(m.time)}</span></div>`;
             } else {
                 centerBadge = `
                     <div class="px-2.5 py-1 rounded-lg bg-[#142237] border border-white/[0.07] text-slate-300 font-mono font-semibold text-xs whitespace-nowrap">
@@ -2328,7 +2334,9 @@
                     ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-display font-bold">🔴 LIVE явагдаж байна</span>`
                     : m.status === "finished"
                         ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-white/[0.08] text-[11px] font-display font-bold">Дууссан (FT)</span>`
-                        : `<span class="px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-400 text-[11px] font-display font-bold">Товлогдсон • <span class="font-mono">${esc(m.time)}</span></span>`;
+                        : m.status === "postponed"
+                            ? `<span class="schedule-state-label schedule-state-pending">Хойшилсон</span>`
+                            : `<span class="px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-400 text-[11px] font-display font-bold">Товлогдсон • <span class="font-mono">${esc(m.time)}</span></span>`;
 
                 const editShortcut = currentUser
                     ? `<button type="button" onclick="event.stopPropagation(); openAdminForMatch('${m.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 text-[11px] font-display font-bold">
@@ -3331,7 +3339,7 @@
                     ? `[LIVE ${m.homeScore}:${m.awayScore}]`
                     : m.status === "finished"
                         ? `[FT ${m.homeScore}:${m.awayScore}]`
-                        : `[${m.time}]`;
+                        : m.status === "postponed" ? "[Хойшилсон]" : `[${m.time}]`;
                 return `<option value="${m.id}">${m.round}-р тойрог • ${esc(h.emoji)} ${esc(h.name)} vs ${esc(a.emoji)} ${esc(a.name)} ${statusTag}</option>`;
             }).join("");
 
@@ -3449,9 +3457,9 @@
                         </div>
                     </div>
 
-                    <p class="text-[11px] text-slate-400">Нийт гоолыг доорх тамирчдын гоолын бүртгэлээс автоматаар бодно. Авто гоол эсрэг багт тооцогдоно. Төлөвийг “Хуваарь & Тойрог” хэсгээс солино.</p>
+                    <p class="text-[11px] text-slate-400">Нийт гоолыг доорх тамирчдын гоолын бүртгэлээс автоматаар бодно. Авто гоол эсрэг багт тооцогдоно. Тоглолтын статусыг гоолын бүртгэлийн доор сонгоно.</p>
                     ${!m.goals.length && (m.homeScore || m.awayScore) ? `<p class="text-xs text-amber-300">Өмнөх хувилбарт гараар оруулсан дүнг хадгалж байна. Бүх гоолыг дарааллаар нөхөж бүртгэхэд автоматаар солигдоно.</p>` : ""}
-                    ${hasUpcomingWarning ? `<p class="text-xs text-amber-300">Товлогдсон төлөвт гоол/карт хадгалагдахгүй. Хуваарь & Тойрог хэсгээс төлөвийг шалгана уу.</p>` : ""}
+                    ${hasUpcomingWarning ? `<p class="text-xs text-amber-300">Товлогдсон төлөвт гоол/карт хадгалагдахгүй. Доорх тоглолтын статусыг шалгана уу.</p>` : ""}
                 </div>
 
                 <!-- Sequential Goal Builder (1-р гоол, 2-р гоол...) -->
@@ -3521,6 +3529,17 @@
                             : orderedGoalsHtml
                         }
                     </div>
+                </div>
+
+                <!-- V4.9.3: match status directly below the goal sequence. -->
+                <div class="fotmob-card rounded-2xl p-4 space-y-3 match-status-editor">
+                    <label for="admMatchStatus" class="block text-sm font-display font-extrabold text-white">Тоглолтын статус</label>
+                    <select id="admMatchStatus" onchange="setAdminMatchStatus(this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-3 text-sm font-bold text-white">
+                        ${matchStatusOptions(m)}
+                    </select>
+                    <p class="text-[11px] text-slate-400">Сонгоод доорх “Бүх өөрчлөлтийг хадгалах” товчийг дарна. Хуваарь & Тойрог хэсгийн статус мөн шинэчлэгдэнэ.</p>
+                    ${m.status==='postponed'?`<p class="text-xs text-amber-300">Хойшилсон тоглолтын гоол, карт хадгалагдана. Үр дүн болон статистикт тооцохгүй. Тоглолт үргэлжлэхэд статусыг “Явагдаж байна” болгоно.</p>`:''}
+                    ${serverMatchStatusVersion!==1?`<p class="text-xs text-amber-300">Хойшилсон статус ашиглахын тулд Code.gs V2.6-г Deploy хийнэ үү.</p>`:''}
                 </div>
 
                 <!-- Fair Play Yellow / Red Cards Section -->
@@ -3616,6 +3635,15 @@
             return true;
         }
 
+        function matchStatusOptions(m) {
+            return [['upcoming','🕒 Товлогдсон'],['live','🔴 Явагдаж байна (LIVE)'],['finished','🏁 Дууссан (FT)'],['postponed','🟠 Хойшилсон']].map(([value,label])=>`<option value="${value}" ${m.status===value?'selected':''}>${label}</option>`).join('');
+        }
+        function setAdminMatchStatus(value) {
+            const m=getDraftMatch();
+            if(!m)return;
+            if(goalEdit){showToast("Эхлээд гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.","warning");document.getElementById('admMatchStatus').value=m.status;return;}
+            updateScheduleMatch(m.id,'status',value);
+        }
         function updateDraftMatchField(field, value, shouldReRender = true) {
             const m = getDraftMatch();
             if (!m) return;
@@ -3657,6 +3685,7 @@
             const expected = goalBuilderOwnGoal ? (goalBuilderTeamId===m.homeTeamId?m.awayTeamId:m.homeTeamId) : goalBuilderTeamId;
             if (!p || p.teamId!==expected) { showToast("Гоолын баг, тоглогчийг шалгана уу.", "error"); return; }
             const editing = goalEdit && goalEdit.matchId===m.id ? m.goals.findIndex(g=>g.id===goalEdit.goalId) : -1;
+            if(m.status==='postponed' && editing<0){showToast("Тоглолтын статусыг Явагдаж байна болгож байж шинэ гоол нэмнэ үү.","warning");return;}
             const record = {id:editing>=0?m.goals[editing].id:`goal_${Date.now()}_${Math.random().toString(36).slice(2,10)}`,creditedTeamId:goalBuilderTeamId,playerId,isOwnGoal:goalBuilderOwnGoal};
             const apply = () => {
                 if (m.status === "upcoming") m.status = "live";
@@ -3703,6 +3732,7 @@
             const cardType = document.getElementById("cardBuilderTypeSelect")?.value || "yellow";
             if (!m || !playerId) return;
 
+            if(m.status==='postponed'){showToast("Тоглолтын статусыг Явагдаж байна болгож байж карт нэмнэ үү.","warning");return;}
             const p = getPlayerById(playerId, adminDraft);
             if (m.status === "upcoming") {
                 m.status = "live";
@@ -3786,7 +3816,7 @@
                                     ? `LIVE ${m.homeScore}:${m.awayScore}`
                                     : m.status === "finished"
                                         ? `FT ${m.homeScore}:${m.awayScore}`
-                                        : "Оноо";
+                                        : m.status === "postponed" ? "Хойшилсон" : "Оноо";
                                 return `
                                     <div class="space-y-1">
                                         <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 p-2.5 rounded-xl bg-[#142237] border ${restingConflict ? "border-amber-500/45" : "border-white/[0.06]"} text-xs">
@@ -3808,7 +3838,7 @@
                                                 ` : ""}
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-2 px-1 text-xs"><label class="text-slate-400" for="status-${esc(m.id)}">Төлөв</label><select id="status-${esc(m.id)}" onchange="updateScheduleMatch('${m.id}', 'status', this.value)" class="flex-1 bg-[#192940] border border-white/[0.08] rounded-lg px-2 py-1.5 text-white font-bold"><option value="upcoming" ${m.status==='upcoming'?'selected':''}>🕒 Товлогдсон</option><option value="live" ${m.status==='live'?'selected':''}>🔴 LIVE</option><option value="finished" ${m.status==='finished'?'selected':''}>🏁 Дууссан (FT)</option></select></div>
+                                        <div class="flex items-center gap-2 px-1 text-xs"><label class="text-slate-400" for="status-${esc(m.id)}">Төлөв</label><select id="status-${esc(m.id)}" onchange="updateScheduleMatch('${m.id}', 'status', this.value)" class="flex-1 bg-[#192940] border border-white/[0.08] rounded-lg px-2 py-1.5 text-white font-bold">${matchStatusOptions(m)}</select></div>
                                         ${restingConflict ? `<div class="text-[11px] text-amber-400 px-1">⚠️ Анхаар: Энэ тойрогт өнжихөөр тэмдэглэгдсэн баг тоглолтод орсон байна.</div>` : ""}
                                     </div>
                                 `;
@@ -3868,10 +3898,13 @@
                     return;
                 }
             } else if (field === "status") {
-                if (!["upcoming","live","finished"].includes(val)) return;
-                const apply = () => { m.status=val; if(val==="upcoming"){m.goals=[];m.cards=[];m.homeScore=0;m.awayScore=0;} markDraftDirty(true); renderAdminScheduleEditor(); populateAdminMatchSelectors(m.id); };
+                if (!["upcoming","live","finished","postponed"].includes(val)) return;
+                const refreshStatus = () => { renderAdminScheduleEditor(); populateAdminMatchesList(document.getElementById('admMatchSelect')?.value || m.id); };
+                if(val===m.status)return;
+                if(val==='postponed' && serverMatchStatusVersion!==1){showToast("Хойшилсон төлөвт Code.gs V2.6 шаардлагатай. Deployment-ээ шинэчилнэ үү.","warning");refreshStatus();return;}
+                const apply = () => { m.status=val; if(val==="upcoming"){m.goals=[];m.cards=[];m.homeScore=0;m.awayScore=0;} markDraftDirty(true); refreshStatus(); };
                 if(val==="upcoming" && (m.goals.length || m.cards.length || m.homeScore || m.awayScore)) {
-                    renderAdminScheduleEditor();
+                    refreshStatus();
                     askConfirmation("Тоглолтыг товлогдсон төлөвт буцаах уу?", "Гоол, карт, оноог draft дээр цэвэрлэнэ. Хадгалсны дараа серверт үйлчилнэ.", "Тийм, цэвэрлэх", apply);
                 } else apply();
                 return;
@@ -4600,7 +4633,7 @@
             }
             grid.innerHTML=cells.join('');
             const rs=appState.rounds.filter(r=>r.dateISO===calendarSelected);
-            details.innerHTML=rs.length?rs.map(r=>statBox(`${r.title} · ${formatISOToMongolianDate(r.dateISO)}`,`<p class="text-xs text-slate-400">Ирэх: ${esc(r.attending.map(id=>teamText(id)).join(' · '))}</p><p class="text-xs text-amber-300">Өнжих: ${esc(teamText(r.resting))}</p>${appState.matches.filter(m=>m.round===r.round).slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`<div class="stat-card text-xs flex items-center gap-2 justify-between"><span>${esc(teamText(m.homeTeamId))}</span><strong class="whitespace-nowrap font-mono text-brand-400">${esc(m.status==='upcoming'?m.time:`${m.homeScore}:${m.awayScore}`)}</strong><span class="text-right">${esc(teamText(m.awayTeamId))}</span></div>`).join('')}<button class="stat-chip active" onclick="openCalendarRound(${r.round})">Тойргийн хуваарь нээх →</button>`)).join(''):'<p class="text-xs text-slate-400">'+(calendarSelected?'Энэ өдөр тоглолт товлоогүй.':'Тоглолттой өдрөө сонгоно уу.')+'</p>';
+            details.innerHTML=rs.length?rs.map(r=>statBox(`${r.title} · ${formatISOToMongolianDate(r.dateISO)}`,`<p class="text-xs text-slate-400">Ирэх: ${esc(r.attending.map(id=>teamText(id)).join(' · '))}</p><p class="text-xs text-amber-300">Өнжих: ${esc(teamText(r.resting))}</p>${appState.matches.filter(m=>m.round===r.round).slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`<div class="stat-card text-xs flex items-center gap-2 justify-between"><span>${esc(teamText(m.homeTeamId))}</span><strong class="whitespace-nowrap font-mono text-brand-400">${esc(m.status==='postponed'?'Хойшилсон':m.status==='upcoming'?m.time:`${m.homeScore}:${m.awayScore}`)}</strong><span class="text-right">${esc(teamText(m.awayTeamId))}</span></div>`).join('')}<button class="stat-chip active" onclick="openCalendarRound(${r.round})">Тойргийн хуваарь нээх →</button>`)).join(''):'<p class="text-xs text-slate-400">'+(calendarSelected?'Энэ өдөр тоглолт товлоогүй.':'Тоглолттой өдрөө сонгоно уу.')+'</p>';
         }
 
         // V4.3: scanned guideline pages, hosted alongside index.html on GitHub Pages.
@@ -4890,7 +4923,7 @@ function validateRichBody(input) {
             // Use the same status as the league stats engine (supports legacy completed aliases only through normalization).
             done.forEach(m=>(m.goals||[]).filter(g=>!g.isOwnGoal).forEach(g=>{scored[g.playerId]=(scored[g.playerId]||0)+1;}));
             const max=Math.max(0,...Object.values(scored)), leaders=Object.keys(scored).filter(id=>scored[id]===max).map(id=>appState.players.find(p=>p.id===id)?.name||'Тоглогч');
-            const results=ms.map(m=>{const h=getTeamById(m.homeTeamId),v=getTeamById(m.awayTeamId);return `<div class="news-result"><span>${esc(h.emoji)} ${esc(h.name)}</span><strong>${esc(m.status==='upcoming'?m.time:`${m.homeScore} : ${m.awayScore}`)}</strong><span>${esc(v.name)} ${esc(v.emoji)}</span></div>`;}).join('');
+            const results=ms.map(m=>{const h=getTeamById(m.homeTeamId),v=getTeamById(m.awayTeamId);return `<div class="news-result"><span>${esc(h.emoji)} ${esc(h.name)}</span><strong>${esc(m.status==='postponed'?'Хойшилсон':m.status==='upcoming'?m.time:`${m.homeScore} : ${m.awayScore}`)}</strong><span>${esc(v.name)} ${esc(v.emoji)}</span></div>`;}).join('');
             return `<aside class="news-box news-results"><h3>${esc(round.title)} — хуваарь & үр дүн</h3><p class="news-muted">${esc(formatISOToMongolianDate(round.dateISO))} · ${done.length}/${ms.length} дууссан${synced?'':' · сүүлд татсан мэдээлэл'}</p>${results}<p class="news-muted">Өнжих: ${esc(getTeamById(round.resting).name)}</p>${done.length?`<p>Дууссан тоглолтын нийт гоол: <strong>${done.reduce((n,m)=>n+m.homeScore+m.awayScore,0)}</strong></p>`:''}${max?`<p>Бүртгэгдсэн гоолоор: <strong>${esc(leaders.join(', '))} — ${max} гоол</strong></p>`:''}<p class="news-muted">Үр дүнг одоогийн лигийн мэдээллээс автоматаар харуулж байна.</p><button type="button" class="news-button" onclick="openCalendarRound(${round.round})">Тойргийн хуваарь →</button></aside>`;
         }
         function renderNewsContent(){
