@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
-    <meta name="fc-suu-build" content="4.9.4">
+    <meta name="fc-suu-build" content="4.9.7">
     <!-- V4.8: default social preview. Individual articles get static Open Graph pages. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SUU FC">
@@ -19,17 +19,60 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://football.suu.mn/preview.jpg">
     <meta name="theme-color" content="#0b1525">
-    <!-- V4.1 favicon: built-in SUU wordmark; optional favicon.png beside index.html. -->
+    <!-- V4.9.7: use the uploaded league logo for header and favicon; retain the built-in fallback. -->
     <link id="leagueFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2231%22%20fill%3D%22%23006CB7%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2239%22%20fill%3D%22white%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2221%22%20text-anchor%3D%22middle%22%3ESUU%3C%2Ftext%3E%3C%2Fsvg%3E">
     <script>
         (() => {
-            const custom = new Image();
-            custom.onload = () => {
+            if (!/^(https?:|file:)$/.test(location.protocol)) return;
+            const candidates = ['./logo.png', './Logo', './logo.webp', './logo.jpg', './logo.svg'];
+            function setFavicon(img) {
                 const link = document.getElementById('leagueFavicon');
-                link.type = 'image/png';
-                link.href = custom.src;
-            };
-            if (/^(https?:|file:)$/.test(location.protocol)) custom.src = './favicon.png';
+                if (!link) return;
+                try {
+                    // A square PNG data URL works even when the source has no filename extension.
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 64;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx || !img.naturalWidth || !img.naturalHeight) throw new Error('Image unavailable');
+                    const scale = Math.min(64 / img.naturalWidth, 64 / img.naturalHeight);
+                    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+                    ctx.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
+                    const png = canvas.toDataURL('image/png');
+                    link.type = 'image/png';
+                    link.href = png;
+                } catch (_) {
+                    link.removeAttribute('type');
+                    link.href = img.src;
+                }
+            }
+            function setHeaderLogo(img) {
+                const apply = () => {
+                    const emblem = document.getElementById('leagueEmblem');
+                    const fallback = document.getElementById('leagueEmblemFallback');
+                    if (!emblem || !fallback) return;
+                    img.className = 'league-emblem-image';
+                    img.alt = '';
+                    img.setAttribute('aria-hidden', 'true');
+                    emblem.appendChild(img);
+                    emblem.classList.add('has-custom-logo');
+                    fallback.hidden = true;
+                };
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, {once:true});
+                else apply();
+            }
+            function loadNext(index) {
+                if (index >= candidates.length) {
+                    const legacy = new Image();
+                    legacy.onload = () => setFavicon(legacy);
+                    legacy.src = './favicon.png';
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => { setFavicon(img); setHeaderLogo(img); };
+                img.onerror = () => loadNext(index + 1);
+                img.src = candidates[index];
+            }
+            loadNext(0);
         })();
     </script>
 
@@ -632,6 +675,10 @@
         @media(max-width:899px){.home-overview{grid-template-columns:minmax(0,1fr);}}
         @media(min-width:640px) and (max-width:899px){.home-overview{grid-template-columns:repeat(2,minmax(0,1fr));}.home-overview-card:last-child{grid-column:1/-1;}}
         @media(max-width:639px){.home-overview-card{padding:13px;}.home-result-team{font-size:.8rem;}.home-layout{gap:14px;}}
+        /* Logo keeps the original header footprint, without cropping the uploaded artwork. */
+        #leagueEmblem.has-custom-logo { background:transparent !important; box-shadow:none !important; border-radius:0; }
+        #leagueEmblem .league-emblem-image { width:100%; height:100%; object-fit:contain; display:block; }
+        #leagueEmblemFallback[hidden] { display:none !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
@@ -643,8 +690,8 @@
             <div class="flex items-center justify-between h-16 gap-2">
                 <!-- Left: Emblem + League Title -->
                 <div onclick="switchMainTab('schedule')" class="flex items-center gap-2.5 cursor-pointer min-w-0 group">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white font-display font-extrabold text-xs tracking-tight shadow-lg shadow-brand-500/20 shrink-0 group-hover:scale-105 transition-transform">
-                        SUU
+                    <div id="leagueEmblem" class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white font-display font-extrabold text-xs tracking-tight shadow-lg shadow-brand-500/20 shrink-0 group-hover:scale-105 transition-transform">
+                        <span id="leagueEmblemFallback">SUU</span>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -912,7 +959,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.6</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.7</span>
                     <button type="button" onclick="copyScoreUrl()" class="text-brand-400 hover:text-brand-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
