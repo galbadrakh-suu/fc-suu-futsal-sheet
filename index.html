@@ -497,15 +497,8 @@
         #roundPillsBar {display:flex;flex-wrap:wrap;overflow:visible;}
         #roundPillsBar button {white-space:normal;}
         @media(min-width:640px) {#leagueNav{grid-template-columns:repeat(4,minmax(0,1fr));}#adminSubTabs{grid-template-columns:repeat(3,minmax(0,1fr));}#leagueNav button,#adminSubTabs button {min-height:42px;font-size:13px;padding:8px 6px;}}
-        @media(min-width:1200px) {#leagueNav{grid-template-columns:repeat(8,minmax(0,1fr));}#adminSubTabs{grid-template-columns:repeat(6,minmax(0,1fr));}#adminSubTabs button{font-size:12px;}}
+        @media(min-width:1200px) {#leagueNav{grid-template-columns:repeat(8,minmax(0,1fr));}#adminSubTabs{grid-template-columns:repeat(7,minmax(0,1fr));}#adminSubTabs button{font-size:12px;}}
         @media(max-width:639px) {body>header{position:relative;}#leagueNav button,#adminSubTabs button{font-size:11px;min-height:36px;padding:5px 4px;}#roundPillsBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}#roundPillsBar button:first-child{grid-column:1/-1;}}
-        #analyticsNotice {background:var(--news-surface);border:1px solid var(--news-border);border-radius:12px;padding:12px;color:var(--news-text);font-size:12px;line-height:1.55;}
-        #analyticsNotice[hidden] {display:none!important;}
-        .analytics-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
-        .analytics-choice {border:1px solid var(--news-border);background:var(--news-field);color:var(--news-text);padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
-        .analytics-choice.primary {background:#006cb7;color:white;border-color:#006cb7;}
-        .analytics-choice:focus-visible {outline:2px solid var(--news-accent);outline-offset:2px;}
-        #analyticsPreferences {color:var(--news-accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 
         /* V4.6 — responsive home and evenly sized round buttons. */
         #mainContent:has(#tab-schedule:not(.hidden)){max-width:1440px;}
@@ -556,7 +549,6 @@
           #hdrLeagueTitle{font-size:12px;}
           #hdrLeagueSubtitle{font-size:10px;}
           #syncStatusBadge{padding:3px 5px;max-width:78px;overflow:hidden;}
-          #analyticsNotice{padding:10px;font-size:11px;text-align:left;}
         }
         /* V4.9.1: always-accessible admin mobile navigation. */
         #adminMobileNavControl{display:none;flex-shrink:0;}
@@ -571,9 +563,6 @@
           #adminSubTabs.mobile-open{max-height:40dvh;}
           #adminWorkspace{min-height:0;}
         }
-        #analyticsNotice{max-width:720px;margin:12px auto 0;text-align:left;}
-        #analyticsNotice p{margin:3px 0;}
-        #analyticsNotice .analytics-actions{gap:6px;margin-top:6px;}
         .rich-editor-wrap{display:grid;gap:8px;min-width:0;}
         .rich-label{font-size:.82rem;font-weight:700;}
         .rich-toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:7px;border:1px solid var(--news-border);border-radius:10px;background:var(--news-hover);}
@@ -923,17 +912,20 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.5</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.6</span>
                     <button type="button" onclick="copyScoreUrl()" class="text-brand-400 hover:text-brand-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
             </button>
         </div>
-        <section id="analyticsNotice" hidden aria-label="Хандалтын статистикийн зөвшөөрөл">
-            <div><strong>Хандалтын статистик</strong><p>Вебийн хэрэглээг Google Analytics-аар хэмжихийг зөвшөөрөх үү? Зөвшөөрөхгүй байсан ч веб хэвийн ажиллана.</p></div>
-            <div class="analytics-actions"><button type="button" id="analyticsAccept" class="analytics-choice primary">Зөвшөөрөх</button><button type="button" id="analyticsDecline" class="analytics-choice">Татгалзах</button><a href="https://policies.google.com/technologies/partner-sites?hl=mn" target="_blank" rel="noopener noreferrer" class="analytics-choice">Мэдээлэл ашиглалт</a></div>
-        </section>
-        <div class="mt-3 text-center"><button type="button" id="analyticsPreferences" hidden>Хандалтын статистикийн тохиргоо</button></div>
+        <details id="trafficPrivacy" class="mt-3 text-center" style="font-size:12px;line-height:1.6">
+            <summary style="cursor:pointer;color:var(--news-accent);text-decoration:underline">Мэдээлэл ашиглалт</summary>
+            <div class="news-box" style="max-width:680px;margin:8px auto;text-align:left">
+                <p>Вебийн хэрэглээг сайжруулах зорилгоор өдөр, цэс, нийтэлсэн мэдээний ID болон үзэлтийн нийлбэр тоог бүртгэнэ. Энэ тоолуур Google Analytics ашиглахгүй, нэр, имэйл, IP хаяг, хэрэглэгчийн ID, төхөөрөмжийн ID, күүки, эх холбоосыг статистикийн хүснэгтэд хадгалахгүй. Үйлчилгээг ажиллуулж буй Google болон GitHub нь хэвийн сүлжээний болон аюулгүй байдлын бүртгэл хөтөлж болно.</p>
+                <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="trafficOptOut"> Миний үзэлтийг тооцохгүй байх</label>
+                <p id="trafficPrivacyStatus" class="news-muted" aria-live="polite"></p>
+            </div>
+        </details>
     </footer>
 
     <!-- V4.1: public player profile (read-only) -->
@@ -1253,6 +1245,7 @@
                 </div>
 
                 <div id="aview-news" class="hidden space-y-4"><div id="newsAdminContent"></div></div>
+                <div id="aview-traffic" class="hidden space-y-4"><div id="trafficAdminContent" class="news-box"><p class="news-muted">Хандалтын статистик</p></div></div>
             </div>
 
             <!-- ================= ONE STICKY MASTER SAVE BAR ================= -->
@@ -1955,6 +1948,7 @@
         }
         async function handleMasterSave() {
             if(activeAdminSubTab==='news')return saveNews();
+            if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges)return;
             if (!adminDraft || !currentUser || saving) return;
             if (serverApiVersion !== 2) { showToast("Apps Script-ийн Code.gs-г шинэчлээд Deploy → Manage deployments → New version хийнэ үү.", "error"); return; }
             if (!synced || !Number.isInteger(draftBaseRevision) || draftBaseRevision < 1) {
@@ -2016,6 +2010,7 @@
             } finally {
                 saving=false; syncEpoch++; workspace.inert=false; tabs.inert=false;
                 saveBtn.disabled=false; saveBtn.innerHTML=previous;
+                if(activeAdminSubTab==='traffic')updateNewsSaveLabel();
             }
         }
 
@@ -2089,13 +2084,12 @@
             if (tabId === "news") {renderNewsContent();refreshPublicNews();}
             if (tabId === "schedule") {renderHomeNews();refreshPublicNews();}
             if (tabId === "guidelines") loadGuidelines();
-            analyticsPageView();
+            recordTrafficView();
         }
 
         // 8. TAB 1: SCHEDULE TAB
         function selectRoundFilter(roundKey) {
             const next=String(roundKey);
-            if(next!==selectedRoundFilter&&(next==='ALL'||/^\d{1,4}$/.test(next)))analyticsEvent('round_view',{round_number:next==='ALL'?'all':next});
             selectedRoundFilter = next;
             selectedTeamScheduleFilter = null;
             expandedMatchIds.clear();
@@ -2122,7 +2116,6 @@
                 expandedMatchIds.delete(matchId);
             } else {
                 expandedMatchIds.add(matchId);
-                const match=appState.matches.find(m=>m.id===matchId);if(match)analyticsEvent('match_detail_view',{round_number:String(match.round)});
             }
             renderScheduleTab();
         }
@@ -2568,7 +2561,6 @@
         }
 
         function setTableMode(mode) {
-            if(mode!==activeTableMode&&["compact","detailed","form"].includes(mode))analyticsEvent("standings_mode",{table_mode:mode});
             activeTableMode = mode;
             renderStandingsTab();
         }
@@ -3007,7 +2999,6 @@
         function openPlayerProfile(id, opener=null) {
             const p=getPlayerById(id); if(!p) return;
             const dlg=document.getElementById('playerProfileDialog'); if(!dlg)return;
-            if(!dlg.open||profilePlayerId!==p.id)analyticsEvent("player_profile_view");
             profilePlayerId=p.id;profileOpener=opener||document.activeElement;
             renderPlayerProfile();
             if(!dlg.open) dlg.showModal();
@@ -3135,7 +3126,7 @@
             modal.classList.remove("flex");
             renderHeaderAuth();
             renderScheduleTab();
-            analyticsPageView();
+            recordTrafficView();
             showToast("Системээс гарлаа", "warning");
         }
 
@@ -3176,7 +3167,7 @@
             roleBadge.textContent = isSuper ? "SUPER ADMIN" : "ОНООНЫ АДМИН";
             document.getElementById("adminSubLabel").textContent = `${currentUser.displayName} (@${currentUser.username}) • Бүх өөрчлөлтийг хийж дуусаад доорх Мастер товчоор хадгална`;
 
-            if (!isSuper && (["roster","texts","system","news"].includes(activeAdminSubTab))) {
+            if (!isSuper && (["roster","texts","system","news","traffic"].includes(activeAdminSubTab))) {
                 activeAdminSubTab = "match";
             }
 
@@ -3230,6 +3221,7 @@
         function renderAdminSubTabs() {
             const isSuper = currentUser?.role === "superadmin";
             const items = ADMIN_NAV.filter(it=>isSuper||['match','schedule'].includes(it.id));
+            if(isSuper)items.push({id:'traffic',icon:'📈',key:'',label:'Хандалтын статистик'});
             const settings = isSuper && adminDraft ? adminDraft.settings : appState.settings;
 
             const bar = document.getElementById("adminSubTabs");
@@ -3252,19 +3244,20 @@
 
         function switchAdminSubTab(subId) {
             if(newsBusy||saving)return;
-            if(!['match','schedule','roster','texts','system','news'].includes(subId))return;
+            if(!['match','schedule','roster','texts','system','news','traffic'].includes(subId))return;
             if(!['match','schedule'].includes(subId)&&currentUser?.role!=='superadmin')return;
             if (goalEdit && subId !== "match") { showToast("Гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return; }
             setMobileMenu('admin',false);
             activeAdminSubTab = subId;
             renderAdminSubTabs();
-            ["match", "schedule", "roster", "texts", "system", "news"].forEach(id => {
+            ["match", "schedule", "roster", "texts", "system", "news", "traffic"].forEach(id => {
                 const el = document.getElementById(`aview-${id}`);
                 if (el) el.classList.toggle("hidden", id !== subId);
             });
             if (subId === "match") { populateAdminMatchSelectors(); }
             if (subId === "schedule") { renderAdminScheduleEditor(); }
             if(subId==='news'){renderNewsAdmin();if(!newsEditorOpen)loadNewsAdmin(true);}
+            if(subId==='traffic')loadTrafficReport();
             updateNewsSaveLabel();
             if (subId === "system" && currentUser?.role === "superadmin") {
                 loadConflictArchive();
@@ -4553,7 +4546,7 @@
         const statTable=(headers,rows)=>`<div class="overflow-x-auto"><table class="stat-table"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
         function statBar(label,val,max){return `<div class="flex items-center gap-2 text-xs"><span class="w-28 sm:w-40 break-words">${esc(label)}</span><div class="flex-1 h-3 rounded-full bg-slate-700 overflow-hidden"><div class="h-full bg-brand-500 rounded-full" style="width:${max?100*val/max:0}%"></div></div><strong class="w-8 text-right font-mono">${esc(String(val))}</strong></div>`;}
         function statSelect(key,items,label){return `<label class="flex flex-col gap-1 text-[11px] text-slate-400 min-w-0">${esc(label)}<select onchange="setStatsFilter('${key}',this.value)" class="max-w-full bg-[#192940] border border-white/[0.1] rounded-lg px-2 py-2 text-xs text-white">${items.map(([v,l])=>`<option value="${esc(v)}" ${String(statFilters[key])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;}
-        function setStatsView(view){if(statViewLabels.some(x=>x[0]===view)){if(statsView!==view)analyticsEvent("statistics_view",{statistics_section:view});statsView=view;renderStatistics();}}
+        function setStatsView(view){if(statViewLabels.some(x=>x[0]===view)){statsView=view;renderStatistics();}}
         function setStatsFilter(key,value){if(key in statFilters){statFilters[key]=value;if(key==='a'&&value===statFilters.b)statFilters.b=appState.teams.find(t=>t.id!==value)?.id||'';if(key==='b'&&value===statFilters.a)statFilters.a=appState.teams.find(t=>t.id!==value)?.id||'';renderStatistics();}}
         function renderStatistics(){
             const nav=document.getElementById('statsNav'),filters=document.getElementById('statsFilters'),out=document.getElementById('statsContent');if(!nav||!out)return;
@@ -4872,7 +4865,7 @@ function validateRichBody(input) {
                 changed=JSON.stringify(next)!==JSON.stringify(newsEntries)||!newsLoaded||!!newsError;
                 newsEntries=next;newsLoaded=true;newsError=r.ready?'':'Мэдээний сан бэлтгэгдээгүй байна.';newsFetchedAt=Date.now();
             }catch(e){newsError=e.message||'Мэдээ татаж чадсангүй.';changed=true;newsFetchedAt=Date.now();}
-            finally{newsLoading=false;if(activeMainTab==='news'&&(changed||!newsLoaded))renderNewsContent();if(activeMainTab==='schedule'&&(changed||!newsLoaded))renderHomeNews();if(newsRefreshAgain){newsRefreshAgain=false;refreshPublicNews(true);}}
+            finally{newsLoading=false;if(activeMainTab==='news'&&(changed||!newsLoaded))renderNewsContent();if(activeMainTab==='schedule'&&(changed||!newsLoaded))renderHomeNews();if(newsRefreshAgain){newsRefreshAgain=false;refreshPublicNews(true);}recordTrafficView();}
         }
         function renderHomeNews(){
             const root=document.getElementById('homeNewsContent');if(!root)return;
@@ -4962,7 +4955,6 @@ function validateRichBody(input) {
                 if(cover!==expected)throw new Error('Pending');
                 const im=await fetch(cover+'?suu_check='+Date.now(),{method:'HEAD',signal:controller.signal,credentials:'omit',cache:'no-store'});
                 if(!im.ok||!/^image\//i.test(im.headers.get('content-type')||''))throw new Error('Cover pending');
-                analyticsEvent('news_link_copy');
                 await putNewsClipboard(url,'Зурагтай Messenger / Facebook холбоос хуулагдлаа.');
             }catch(_){showToast('Зурагтай холбоос бэлэн болоогүй байна. GitHub Pages нийтлэгдсэний дараа дахин шалгана уу. Энгийн холбоосыг тусад нь хуулж болно.','warning');}
             finally{clearTimeout(timer);newsShareChecking=false;}
@@ -5016,7 +5008,7 @@ function validateRichBody(input) {
             initRichEditor();
             updateNewsSaveLabel();
         }
-        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
+        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges){b.disabled=true;b.textContent='Зөвхөн харах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
         function selectNewsDraft(id){
             if(newsBusy||newsAdminLoading||!newsAdminReady||currentUser?.role!=='superadmin')return;
             const item=id?newsAdminEntries.find(a=>a.id===id):null;
@@ -5071,75 +5063,69 @@ function validateRichBody(input) {
         }
 
 
-        // V4.5 Google Analytics 4 — explicit consent, fixed allowlisted events, manual SPA page views.
-        // Do not turn on automatic history-based page views in GA4 for this stream.
-        const GA_ID='G-SBEP2X9FJ1';
-        const GA_PREF='fc_suu_analytics_consent_v1';
-        const GA_TITLES={schedule:'Хуваарь',standings:'Байрын хүснэгт',scorers:'Мэргэн буучид',teams:'Баг & Тоглогчид',stats:'Статистик',calendar:'Календарь',news:'Мэдээ',guidelines:'Удирдамж'};
-        const GA_HOST=location.protocol==='https:'&&(location.hostname==='football.suu.mn'||(location.hostname==='glbdrkh.github.io'&&location.pathname.startsWith('/fc-suu-futsal-sheet/')));
-        let analyticsReady=false,analyticsChoice=null,analyticsStarted=false,analyticsLastView='',analyticsPreviousLocation='';
-        try{analyticsChoice=localStorage.getItem(GA_PREF);}catch(_){}
-        if(!['yes','no'].includes(analyticsChoice))analyticsChoice=null;
-        window['ga-disable-'+GA_ID]=analyticsChoice!=='yes'||!GA_HOST;
-        function analyticsRoute(){
-            const tab=Object.hasOwn(GA_TITLES,activeMainTab)?activeMainTab:'schedule';
-            // Only internally generated news IDs, never arbitrary hash/query strings.
-            const id=tab==='news'&&/^news_(?:[a-f0-9]{32}|\d{10,17}_[a-z0-9]{1,24})$/i.test(newsDetailId)?newsDetailId:'';
-            return {tab,id,location:location.origin+location.pathname+newsRoute(tab,id),title:'SUU FC | '+GA_TITLES[tab]+(id?' — Дэлгэрэнгүй':'')};
+        // V4.9.6: aggregate-only first-party counter. No Google Analytics, user IDs, cookies or event profiles.
+        const TRAFFIC_PREF='fc_suu_traffic_optout_v1';
+        const TRAFFIC_OLD_PREF='fc_suu_analytics_consent_v1';
+        const TRAFFIC_LABELS={schedule:'Хуваарь',standings:'Байрын хүснэгт',scorers:'Мэргэн буучид',teams:'Баг & Тоглогчид',stats:'Статистик',calendar:'Календарь',news:'Мэдээ',guidelines:'Удирдамж'};
+        const TRAFFIC_HOST=location.protocol==='https:'&&(location.hostname==='football.suu.mn'||(location.hostname==='glbdrkh.github.io'&&location.pathname.startsWith('/fc-suu-futsal-sheet/')));
+        let trafficAuthResolved=false;
+        let trafficReady=false,trafficLast='',trafficTimer=0,trafficOptOut=false;
+        function trafficIsOptedOut(){
+            try{const p=localStorage.getItem(TRAFFIC_PREF);return p==='1'||(p!=='0'&&localStorage.getItem(TRAFFIC_OLD_PREF)==='no');}catch(_){return trafficOptOut;}
         }
-        function analyticsPublic(){
-            if(!analyticsReady||!GA_HOST||analyticsChoice!=='yes'||/^#(?:score|admin)(?:$|\/)/i.test(location.hash))return false;
-            return ['adminModal','loginModal'].every(id=>document.getElementById(id)?.classList.contains('hidden'));
+        function trafficBlocked(){return trafficIsOptedOut()||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';}
+        function trafficPublic(){
+            if(!trafficAuthResolved){try{if(sessionStorage.getItem(SESSION_AUTH_KEY))return false;}catch(_){return false;}}
+            return trafficReady&&TRAFFIC_HOST&&apiConfigured()&&!trafficBlocked()&&!document.hidden&&!currentUser&&!/^#(?:score|admin)(?:$|\/)/i.test(location.hash)&&['adminModal','loginModal'].every(id=>document.getElementById(id)?.classList.contains('hidden'));
         }
-        function analyticsReferrer(){try{return document.referrer?new URL(document.referrer).origin+'/':'';}catch(_){return '';}}
-        function startAnalytics(){
-            if(!analyticsPublic())return false;
-            window['ga-disable-'+GA_ID]=false;
-            if(analyticsStarted)return true;
-            analyticsStarted=true;
-            window.dataLayer=window.dataLayer||[];
-            window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
-            const route=analyticsRoute();
-            gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-            gtag('js',new Date());
-            gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:route.location,page_title:route.title,page_referrer:analyticsReferrer()});
-            const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(tag);
-            return true;
+        function recordTrafficView(){
+            clearTimeout(trafficTimer);
+            if(!trafficPublic())return;
+            // Coalesce duplicate SPA renders and never send URL, referrer, token or browser identifiers.
+            trafficTimer=setTimeout(()=>{
+                if(!trafficPublic())return;
+                const section=Object.hasOwn(TRAFFIC_LABELS,activeMainTab)?activeMainTab:'schedule';
+                let article='';
+                if(section==='news'&&newsDetailId){
+                    if(!newsEntries.some(a=>a.id===newsDetailId&&a.status==='published'))return;
+                    article=newsDetailId;
+                }
+                const key=section+'|'+article;
+                if(key===trafficLast)return;
+                trafficLast=key;
+                fetch(API_URL,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'trafficView',section,article})}).catch(()=>{});
+            },250);
         }
-        function analyticsPageView(){
-            if(!analyticsPublic()||!startAnalytics())return;
-            const route=analyticsRoute();
-            if(route.location===analyticsLastView)return; // also prevents poll/re-render and duplicate hash callbacks
-            const referrer=analyticsPreviousLocation||analyticsReferrer();
-            analyticsLastView=route.location;analyticsPreviousLocation=route.location;
-            gtag('set',{page_location:route.location,page_title:route.title,page_referrer:referrer});
-            gtag('event','page_view',{send_to:GA_ID,page_location:route.location,page_title:route.title,page_referrer:referrer,league_section:route.tab});
-            if(route.id)gtag('event','news_read',{send_to:GA_ID,article_id:route.id,league_section:'news'});
+        function initTrafficCounter(){
+            trafficReady=true;
+            const box=document.getElementById('trafficOptOut'),status=document.getElementById('trafficPrivacyStatus');
+            function update(){box.checked=trafficBlocked();box.disabled=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';status.textContent=box.checked?'Таны үзэлтийг тооцохгүй.':'Зөвхөн ерөнхий үзэлтийн тоо бүртгэнэ.';}
+            box.addEventListener('change',()=>{trafficOptOut=box.checked;try{localStorage.setItem(TRAFFIC_PREF,trafficOptOut?'1':'0');}catch(_){}trafficLast='';update();recordTrafficView();});
+            window.addEventListener('storage',e=>{if(e.key===TRAFFIC_PREF||e.key===TRAFFIC_OLD_PREF){update();recordTrafficView();}});
+            document.addEventListener('visibilitychange',()=>{if(!document.hidden)recordTrafficView();});
+            update();recordTrafficView();
         }
-        function analyticsEvent(name,params={}){
-            if(!analyticsPublic()||!startAnalytics())return;
-            analyticsPageView();
-            const route=analyticsRoute();
-            gtag('event',name,{...params,send_to:GA_ID,page_location:route.location,page_title:route.title,league_section:route.tab});
-        }
-        function setAnalyticsConsent(yes){
-            analyticsChoice=yes?'yes':'no';try{localStorage.setItem(GA_PREF,analyticsChoice);}catch(_){}
-            window['ga-disable-'+GA_ID]=!yes||!GA_HOST;
-            if(analyticsStarted)gtag('consent','update',{analytics_storage:yes?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-            if(!yes){analyticsLastView='';analyticsPreviousLocation='';}
-            const notice=document.getElementById('analyticsNotice');if(notice)notice.hidden=true;
-            if(yes)analyticsPageView();
-        }
-        function initAnalytics(){
-            analyticsReady=true;
-            if(!GA_HOST)return;
-            const notice=document.getElementById('analyticsNotice'),preferences=document.getElementById('analyticsPreferences');
-            notice.hidden=analyticsChoice!==null;preferences.hidden=false;
-            document.getElementById('analyticsAccept').addEventListener('click',()=>setAnalyticsConsent(true));
-            document.getElementById('analyticsDecline').addEventListener('click',()=>setAnalyticsConsent(false));
-            preferences.addEventListener('click',()=>{notice.hidden=false;notice.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('analyticsAccept').focus({preventScroll:true});});
-            window.addEventListener('suu-theme-change',e=>{if(['light','dark'].includes(e.detail))analyticsEvent('theme_change',{color_mode:e.detail});});
-            analyticsPageView();
+        let trafficReportRequest=0;
+        async function loadTrafficReport(){
+            if(currentUser?.role!=='superadmin'||!adminDraft)return;
+            const root=document.getElementById('trafficAdminContent'),token=currentUser.token,request=++trafficReportRequest;
+            const valid=()=>request===trafficReportRequest&&currentUser?.role==='superadmin'&&currentUser.token===token&&!!adminDraft;
+            root.innerHTML='<p class="news-muted">Хандалтын статистик ачаалж байна…</p>';
+            try{
+                const r=requireOk(await apiRequest('trafficReport'));
+                if(!valid())return;
+                if(r.trafficVersion!==1||!Array.isArray(r.days)||!Array.isArray(r.articles))throw new Error('Code.gs V2.7 шинэчилж Deploy хийнэ үү.');
+                const num=n=>Number.isSafeInteger(n)&&n>=0?n.toLocaleString('mn-MN'):'0';
+                const card=(label,n)=>`<div class="news-box"><p class="news-muted">${esc(label)}</p><strong style="font-size:24px;color:var(--news-accent)">${num(n)}</strong></div>`;
+                const sections=Object.entries(TRAFFIC_LABELS).map(([id,label])=>[label,Number(r.sections?.[id])||0]).sort((a,b)=>b[1]-a[1]);
+                const max=Math.max(1,...sections.map(x=>x[1]));
+                root.innerHTML=`<div class="news-actions"><h3>Хандалтын статистик</h3><button type="button" class="news-button" id="trafficRefresh">↻ Шинэчлэх</button></div><p class="news-muted">Улаанбаатарын цагаар · Давтагдашгүй хэрэглэгч биш, хуудас/цэсийн үзэлт. Өнөөдөр оролцсон сүүлийн 7, 30 хоног. Google Analytics-ийн хуучин дата орохгүй.</p>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0">${card('Өнөөдөр',r.today)}${card('Сүүлийн 7 хоног',r.week)}${card('Сүүлийн 30 хоног',r.month)}${card('Нийт үзэлт',r.total)}</div>
+                    <div class="news-box" style="margin:12px 0"><h3>Цэсийн үзэлт — 30 хоног</h3>${sections.map(([label,n])=>`<div style="padding:7px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(label)}</span><strong>${num(n)}</strong></div><div style="height:6px;background:var(--news-border);border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,n/max*100)}%;background:var(--news-accent)"></div></div></div>`).join('')}</div>
+                    <div class="news-box" style="margin:12px 0"><h3>Мэдээний үзэлт — 30 хоног (топ 20)</h3>${r.articles.length?r.articles.map(a=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--news-border)"><span>${esc(a.title||'Нийтлэхээ больсон мэдээ')}</span><strong>${num(a.views)}</strong></div>`).join(''):'<p class="news-muted">Үзэлт бүртгэгдээгүй байна.</p>'}</div>
+                    <div class="news-box"><h3>Өдрийн үзэлт — 30 хоног</h3>${r.days.slice().reverse().map(d=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--news-border)"><span>${esc(d.date)}</span><strong>${num(d.views)}</strong></div>`).join('')}</div><p class="news-muted">Тоо нь ойролцоо: давтан үзэлт, робот, татгалзсан хэрэглэгч, сүлжээний тасалдал болон серверийн хязгаарлалтаас хамаарна.</p>`;
+                document.getElementById('trafficRefresh')?.addEventListener('click',loadTrafficReport);
+            }catch(e){if(valid()){root.innerHTML=`<p class="news-muted">${esc(e.message||'Статистик татаж чадсангүй.')}</p><button type="button" class="news-button" id="trafficRefresh">Дахин татах</button>`;document.getElementById('trafficRefresh')?.addEventListener('click',loadTrafficReport);}}
         }
 
         function renderAllViews() {
@@ -5260,8 +5246,8 @@ function validateRichBody(input) {
         // Boot Application
         renderAllViews();
         if(!/^#(?:score|admin)$/i.test(location.hash))checkHashRoute();
-        initAnalytics();
-        initSheetsConnection();
+        initTrafficCounter();
+        initSheetsConnection().finally(()=>{trafficAuthResolved=true;recordTrafficView();});
         window.addEventListener("hashchange", checkHashRoute);
         window.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") return;
