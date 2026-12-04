@@ -4,7 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
-    <meta name="fc-suu-build" content="4.7">
+    <meta name="fc-suu-build" content="4.9.1">
+    <!-- V4.8: default social preview. Individual articles get static Open Graph pages. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SUU FC">
+    <meta property="og:locale" content="mn_MN">
+    <meta property="og:title" content="SUU FC — Футзалын лиг 2026–2027">
+    <meta property="og:description" content="Тоглолтын хуваарь, үр дүн, байрын хүснэгт, статистик болон лигийн мэдээ.">
+    <meta property="og:url" content="https://football.suu.mn/">
+    <meta property="og:image" content="https://football.suu.mn/preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://football.suu.mn/preview.jpg">
     <meta name="theme-color" content="#0b1525">
     <!-- V4.1 favicon: built-in SUU wordmark; optional favicon.png beside index.html. -->
     <link id="leagueFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2231%22%20fill%3D%22%23006CB7%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2239%22%20fill%3D%22white%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2221%22%20text-anchor%3D%22middle%22%3ESUU%3C%2Ftext%3E%3C%2Fsvg%3E">
@@ -478,7 +491,7 @@
         #analyticsPreferences {color:var(--news-accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 
         /* V4.6 — responsive home and evenly sized round buttons. */
-        #mainContent:has(#tab-schedule:not(.hidden)){max-width:1560px;}
+        #mainContent:has(#tab-schedule:not(.hidden)){max-width:1440px;}
         .home-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;}
         .home-schedule{min-width:0;container-type:inline-size;}
         .home-news{min-width:0;display:grid;gap:12px;align-content:start;}
@@ -507,7 +520,7 @@
         #roundPillsBar button:hover:not(.round-selected){border-color:var(--news-accent);}
         @container (min-width:550px){#roundPillsBar{grid-template-columns:repeat(6,minmax(0,1fr));}}
         @container (min-width:950px){#roundPillsBar{grid-template-columns:repeat(12,minmax(0,1fr));}}
-        @media(min-width:1050px){.home-layout{grid-template-columns:minmax(0,7fr) minmax(0,3fr);}}
+        /* V4.9: the three-column layout replaces the old 70/30 home. */
         @media(min-width:1200px){#leagueNav{grid-template-columns:repeat(7,minmax(0,1fr));}}
         @media(max-width:639px){#roundPillsBar{grid-template-columns:repeat(4,minmax(0,1fr));}#roundPillsBar button{min-height:48px;}}
         .vice-captain-label{color:var(--news-accent);background:var(--news-hover);border-radius:4px;padding:2px 5px;font-size:10px;font-weight:750;white-space:nowrap;}
@@ -527,6 +540,19 @@
           #hdrLeagueSubtitle{font-size:10px;}
           #syncStatusBadge{padding:3px 5px;max-width:78px;overflow:hidden;}
           #analyticsNotice{padding:10px;font-size:11px;text-align:left;}
+        }
+        /* V4.9.1: always-accessible admin mobile navigation. */
+        #adminMobileNavControl{display:none;flex-shrink:0;}
+        @media(max-width:639px){
+          #adminMobileNavControl{display:block;padding:7px 12px;border-bottom:1px solid var(--news-border);background:var(--news-surface);}
+          #adminBurger{display:flex;width:100%;min-width:0;height:auto;min-height:42px;padding:7px 12px;justify-content:flex-start;gap:10px;font-size:14px;line-height:1.35;color:var(--news-text);background:var(--news-hover);}
+          #adminBurger .admin-menu-icon{flex:none;font-size:20px;line-height:1;color:var(--news-accent);}
+          #adminBurger .admin-menu-current{flex:1;min-width:0;text-align:left;font-weight:700;overflow-wrap:anywhere;}
+          #adminBurger .admin-menu-prefix{color:var(--news-accent);}
+          #adminBurger .admin-menu-chevron{flex:none;font-size:19px;color:var(--news-accent);}
+          #adminBurger[aria-expanded="true"] .admin-menu-chevron{transform:rotate(180deg);}
+          #adminSubTabs.mobile-open{max-height:40dvh;}
+          #adminWorkspace{min-height:0;}
         }
         #analyticsNotice{max-width:720px;margin:12px auto 0;text-align:left;}
         #analyticsNotice p{margin:3px 0;}
@@ -551,6 +577,55 @@
         .rich-editor-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:11px;color:var(--news-muted);}
         .rich-preview{border:1px solid var(--news-border);border-radius:10px;padding:10px;}.rich-preview summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--news-accent);}.rich-preview[open] summary{margin-bottom:8px;}
 
+
+        /* V4.9: compact season snapshot and centered desktop home. */
+        .home-layout{grid-template-areas:"schedule" "overview" "news";gap:16px;}
+        .home-schedule{grid-area:schedule;min-width:0;}
+        .home-overview{grid-area:overview;display:grid;gap:16px;min-width:0;align-content:start;}
+        .home-news{grid-area:news;min-width:0;}
+        .home-overview-card{background:var(--news-surface);color:var(--news-text);border:1px solid var(--news-border);border-radius:16px;padding:15px;min-width:0;}
+        .home-overview-title{font-size:.91rem;line-height:1.45;font-weight:800;display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;overflow-wrap:anywhere;}
+        .home-overview-title>span:first-child{flex:none;}
+        .home-overview-note{font-size:.73rem;line-height:1.5;color:var(--news-muted);overflow-wrap:anywhere;}
+        .home-progress-number{font-size:clamp(1.65rem,2.6vw,2.1rem);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--news-accent);}
+        .home-progress-number .home-progress-total{font-size:.72em;color:var(--news-muted);font-weight:700;}
+        .home-progress-panel{background:var(--news-hover);border-radius:11px;padding:12px 10px;text-align:center;}
+        .home-progress-track{height:7px;overflow:hidden;border-radius:99px;background:var(--news-border);margin-top:12px;}
+        .home-progress-fill{height:100%;background:var(--news-accent);border-radius:99px;}
+        .home-progress-caption{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:7px;}
+        .home-recent-list{display:grid;}
+        .home-result-item{min-width:0;padding:10px 0;border-top:1px solid var(--news-border);}
+        .home-result-item:first-child{padding-top:0;border-top:0;}
+        .home-result-item:last-child{padding-bottom:0;}
+        .home-result-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;}
+        .home-result-team{display:flex;gap:4px;align-items:center;min-width:0;font-size:.73rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere;}
+        .home-result-team.home{justify-content:flex-end;text-align:right;}
+        .home-result-team .home-team-dot{font-size:.8rem;line-height:1;flex:none;}
+        .home-result-score{font-size:.88rem;line-height:1.35;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;border-radius:7px;background:var(--schedule-done-score);color:var(--schedule-done);padding:5px 6px;}
+        .home-result-meta{text-align:center;font-size:.65rem;margin-top:5px;color:var(--news-muted);}
+        .home-stat-list{display:grid;gap:0;margin:8px 0 0;}
+        .home-stat-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--news-border);min-width:0;font-size:.77rem;line-height:1.4;}
+        .home-stat-row:last-child{border-bottom:0;}
+        .home-stat-row dt{min-width:0;overflow-wrap:anywhere;}
+        .home-stat-row dd{margin:0;flex:none;min-width:32px;text-align:center;font-size:.88rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--news-accent);background:var(--news-hover);padding:4px 7px;border-radius:7px;}
+        .home-overview-link{font-size:.73rem;font-weight:750;color:var(--news-accent);text-align:left;margin-top:9px;display:inline-block;}
+        .home-overview-link:hover{text-decoration:underline;}
+        .home-overview-link:focus-visible{outline:2px solid var(--news-accent);outline-offset:3px;}
+        /* At tablet widths keep the summary and news in one side column. */
+        @media(min-width:900px) and (max-width:1199px){
+          #mainContent:has(#tab-schedule:not(.hidden)){width:calc(100% - 40px);margin-inline:auto;}
+          .home-layout{grid-template-columns:minmax(0,1.95fr) minmax(240px,1fr);grid-template-areas:"schedule overview" "schedule news";grid-template-rows:auto 1fr;align-items:start;}
+        }
+        @media(min-width:1200px){
+          .league-header-width{max-width:1440px;width:calc(100% - 48px);}
+          #mainContent:has(#tab-schedule:not(.hidden)){width:calc(100% - 48px);margin-inline:auto;}
+          .home-layout{grid-template-columns:minmax(224px,1fr) minmax(0,2.5fr) minmax(255px,1.18fr);grid-template-areas:"overview schedule news";gap:18px;}
+          .home-schedule .round-heading{flex-wrap:wrap;}
+          .home-schedule .round-heading .round-bye{white-space:normal;flex-shrink:1;}
+        }
+        @media(max-width:899px){.home-overview{grid-template-columns:minmax(0,1fr);}}
+        @media(min-width:640px) and (max-width:899px){.home-overview{grid-template-columns:repeat(2,minmax(0,1fr));}.home-overview-card:last-child{grid-column:1/-1;}}
+        @media(max-width:639px){.home-overview-card{padding:13px;}.home-result-team{font-size:.8rem;}.home-layout{gap:14px;}}
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
@@ -646,7 +721,7 @@
 
             <!-- FotMob Round Cards & Expandable Match Rows -->
             <div id="scheduleCardsContainer" class="space-y-4"></div>
-          </div><aside class="news-box home-news" aria-label="Сүүлийн мэдээ"><div class="news-actions"><h3>📰 Сүүлийн мэдээ</h3></div><div id="homeNewsContent" aria-live="polite"></div><button type="button" class="news-button home-news-all" onclick="switchMainTab('news');window.scrollTo({top:0,behavior:'smooth'})">Бүх мэдээ →</button></aside></div>
+          </div><aside id="homeOverview" class="home-overview" aria-label="Лигийн товч статистик"><div class="home-overview-card"><h3 class="home-overview-title">⚽ Нийт явагдсан тоглолт</h3><p class="home-overview-note">Мэдээлэл ачаалж байна…</p></div></aside><aside class="news-box home-news" aria-label="Сүүлийн мэдээ"><div class="news-actions"><h3>📰 Сүүлийн мэдээ</h3></div><div id="homeNewsContent" aria-live="polite"></div><button type="button" class="news-button home-news-all" onclick="switchMainTab('news');window.scrollTo({top:0,behavior:'smooth'})">Бүх мэдээ →</button></aside></div>
         </section>
 
         <!-- ================= TAB 2: БАЙРЫН ХҮСНЭГТ + ШАГНАЛЫН САН ================= -->
@@ -831,8 +906,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.7</span>
-            <button type="button" id="adminBurger" class="mobile-burger" aria-label="Удирдлагын цэс нээх" aria-expanded="false" aria-controls="adminSubTabs"><span aria-hidden="true">☰</span></button>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.9.1</span>
                     <button type="button" onclick="copyScoreUrl()" class="text-brand-400 hover:text-brand-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
@@ -986,6 +1060,15 @@
             <div id="adminLockBanner" class="hidden px-4 sm:px-6 py-2 bg-amber-500/15 border-b border-amber-500/30 text-amber-300 text-xs font-display font-bold flex items-center gap-2 shrink-0">
                 <i class="fa-solid fa-triangle-exclamation shrink-0"></i>
                 <span id="adminLockBannerText"></span>
+            </div>
+
+            <!-- V4.9.1: mobile menu belongs INSIDE the admin modal, not the footer. -->
+            <div id="adminMobileNavControl">
+                <button type="button" id="adminBurger" class="mobile-burger" aria-label="Удирдлагын цэс нээх" aria-expanded="false" aria-controls="adminSubTabs">
+                    <span class="admin-menu-icon" aria-hidden="true">☰</span>
+                    <span class="admin-menu-current"><span class="admin-menu-prefix">Цэс</span><span aria-hidden="true"> · </span><span id="adminMobileCurrent">Тоглолт &amp; Гоол</span></span>
+                    <span class="admin-menu-chevron" aria-hidden="true">⌄</span>
+                </button>
             </div>
 
             <!-- Admin Sub-Navigation Tabs -->
@@ -2050,7 +2133,65 @@
             return entries.sort((a,b)=>a.group-b.group || (a.group===5 ? compareDate(b,a) : compareDate(a,b)));
         }
 
+        // V4.9: use saved FT results, independent of the selected schedule filter.
+        // No writes to Sheets, admin draft, news storage, or the API.
+        function buildHomeOverview(state) {
+            const matches = Array.isArray(state.matches) ? state.matches : [];
+            const dates = new Map((state.rounds || []).map(r => [Number(r.round), String(r.dateISO || '')]));
+            const dateOf = m => dates.get(Number(m.round)) || '';
+            const finished = matches.filter(m => m.status === 'finished').slice().sort((a,b) => {
+                const da=dateOf(a), db=dateOf(b);
+                if(da && db && da!==db) return db.localeCompare(da);
+                if((!da || !db) && Number(a.round)!==Number(b.round)) return Number(b.round)-Number(a.round);
+                return String(b.time || '').localeCompare(String(a.time || '')) || Number(b.round)-Number(a.round) || String(b.id).localeCompare(String(a.id),undefined,{numeric:true});
+            });
+            const latest = finished[0] || null;
+            const round = latest ? Number(latest.round) : null;
+            const roundMatches = latest ? matches.filter(m => Number(m.round) === round) : [];
+            const played = roundMatches.filter(m => m.status === 'finished');
+            const goals = played.reduce((sum,m)=>sum+Number(m.homeScore || 0)+Number(m.awayScore || 0),0);
+            let yellow=0, red=0;
+            for(const m of played) for(const c of m.cards || []) {
+                if(c.type==='yellow') yellow++;
+                else if(c.type==='red') red++;
+            }
+            return {total:matches.length,done:finished.length,recent:finished.slice(0,3),round,date:latest?dateOf(latest):'',roundTotal:roundMatches.length,roundDone:played.length,goals,average:played.length?(goals/played.length):null,yellow,red};
+        }
+
+        function renderHomeOverview() {
+            const root = document.getElementById('homeOverview');
+            if(!root) return;
+            const d = buildHomeOverview(appState);
+            const percent = d.total ? Math.round(100*d.done/d.total) : 0;
+            const recent = d.recent.length ? `<div class="home-recent-list">${d.recent.map(m=>{
+                const h=getTeamById(m.homeTeamId),a=getTeamById(m.awayTeamId);
+                return `<div class="home-result-item"><div class="home-result-row"><div class="home-result-team home"><span>${esc(h.name)}</span><span class="home-team-dot" aria-hidden="true">${esc(h.emoji)}</span></div><span class="home-result-score">${esc(m.homeScore)} – ${esc(m.awayScore)}</span><div class="home-result-team"><span class="home-team-dot" aria-hidden="true">${esc(a.emoji)}</span><span>${esc(a.name)}</span></div></div><div class="home-result-meta">${esc(m.round)}-р тойрог · FT</div></div>`;
+            }).join('')}</div>` : '<p class="home-overview-note">Дууссан тоглолт хараахан бүртгэгдээгүй байна.</p>';
+            const rows=[['⚽ Нийт гоол',d.goals],['📈 Дундаж гоол',d.average===null?'—':d.average.toFixed(2)],['🟨 Шар карт',d.yellow],['🟥 Улаан карт',d.red]];
+            const roundNote = d.round===null?'Тоглолт дууссаны дараа шинэчлэгдэнэ.':`${d.round}-р тойрог · ${d.roundDone}/${d.roundTotal} тоглолт дууссан`;
+            const html = `
+              <section class="home-overview-card" aria-labelledby="homeProgressTitle">
+                <h3 id="homeProgressTitle" class="home-overview-title"><span aria-hidden="true">⚽</span> Нийт явагдсан тоглолт</h3>
+                <div class="home-progress-panel"><div class="home-progress-number">${d.done}<span class="home-progress-total">/${d.total}</span></div><div class="home-overview-note">Улирлын явц</div></div>
+                <div class="home-progress-track" role="progressbar" aria-label="Улирлын явц" aria-valuemin="0" aria-valuemax="${Math.max(1,d.total)}" aria-valuenow="${d.done}" aria-valuetext="${d.done}/${d.total} тоглолт дууссан"><div class="home-progress-fill" style="width:${percent}%"></div></div>
+                <div class="home-progress-caption home-overview-note"><span>${d.total-d.done} тоглолт үлдсэн</span><span>${percent}%</span></div>
+              </section>
+              <section class="home-overview-card" aria-labelledby="homeRecentTitle">
+                <h3 id="homeRecentTitle" class="home-overview-title"><span aria-hidden="true">🕒</span> Сүүлийн 3 тоглолтын үр дүн</h3>
+                ${recent}
+              </section>
+              <section class="home-overview-card" aria-labelledby="homeLatestStatsTitle">
+                <h3 id="homeLatestStatsTitle" class="home-overview-title"><span aria-hidden="true">📊</span> Сүүлийн тоглолтын статистик</h3>
+                <p class="home-overview-note">${esc(roundNote)}</p>
+                <dl class="home-stat-list">${rows.map(([label,value])=>`<div class="home-stat-row"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+                <button type="button" class="home-overview-link" onclick="switchMainTab('stats');window.scrollTo({top:0,behavior:'smooth'})">Дэлгэрэнгүй статистик →</button>
+              </section>`;
+            // Avoid replacing focusable nodes on a poll or round selection when data is unchanged.
+            if(root.dataset.overviewMarkup!==html){root.innerHTML=html;root.dataset.overviewMarkup=html;}
+        }
+
         function renderScheduleTab() {
+            renderHomeOverview();
             const pillsBar = document.getElementById("roundPillsBar");
             const teamBanner = document.getElementById("teamScheduleFilterBanner");
             const cardsContainer = document.getElementById("scheduleCardsContainer");
@@ -3070,6 +3211,9 @@
             const settings = isSuper && adminDraft ? adminDraft.settings : appState.settings;
 
             const bar = document.getElementById("adminSubTabs");
+            const current = document.getElementById("adminMobileCurrent");
+            const currentItem = items.find(it=>it.id===activeAdminSubTab) || items[0];
+            if(current && currentItem) current.textContent=navLabel(settings,currentItem);
             bar.innerHTML = items.map(it => {
                 const active = activeAdminSubTab === it.id;
                 return `
@@ -4654,6 +4798,7 @@ function validateRichBody(input) {
         let newsDetailId = '', newsEntries = [], newsLoaded = false, newsError = '', newsLoading = false, newsFetchedAt = 0, newsRefreshAgain=false;
         let newsAdminEntries = [], newsAdminLoaded = false, newsAdminReady = false, newsAdminLoading = false, newsAdminError = '';
         let newsDraft = null, newsDirty = false, newsBusy = false, newsSaveAttempt = null;
+        let newsShareConfigured=false,newsShareStatus='';
         const newsImageCache = new Map();
         const newsImageJobs = new Map();
         const newsPhotoObservers = new WeakMap();
@@ -4740,21 +4885,52 @@ function validateRichBody(input) {
             if(newsDetailId){
                 const a=newsEntries.find(x=>x.id===newsDetailId);
                 if(!a){root.innerHTML=notice+'<div class="news-box"><p>Энэ мэдээ олдсонгүй эсвэл нийтлэгдээгүй байна.</p><button class="news-button" onclick="switchMainTab(\'news\')">← Бүх мэдээ</button></div>';return;}
-                root.innerHTML=notice+`<article class="news-box news-article"><div class="news-actions"><button class="news-button" onclick="switchMainTab('news')">← Бүх мэдээ</button><button class="news-button" onclick="copyNewsLink()">Холбоос хуулах</button></div><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h1>${esc(a.title)}</h1>${a.summary?`<p class="news-lead">${esc(a.summary)}</p>`:''}${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-body ${Array.isArray(a.bodyRich)?'rich-body':''}">${articleBodyMarkup(a)}</div>${newsResults(a)}${(a.images||[]).slice(1).map(img=>newsImageMarkup(a,img)).join('')}</article>`;
+                root.innerHTML=notice+`<article class="news-box news-article"><div class="news-actions"><button class="news-button" onclick="switchMainTab('news')">← Бүх мэдээ</button><button class="news-button news-primary" onclick="copyNewsLink()">Messenger / FB холбоос хуулах</button><button class="news-button" onclick="copyNewsLegacyLink()">Энгийн холбоос</button></div><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h1>${esc(a.title)}</h1>${a.summary?`<p class="news-lead">${esc(a.summary)}</p>`:''}${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-body ${Array.isArray(a.bodyRich)?'rich-body':''}">${articleBodyMarkup(a)}</div>${newsResults(a)}${(a.images||[]).slice(1).map(img=>newsImageMarkup(a,img)).join('')}</article>`;
                 mountNewsImages(root);return;
             }
             root.innerHTML=notice+(newsEntries.length?`<div class="news-grid">${newsEntries.map((a,i)=>`<article class="news-box news-card ${i===0?'news-feature':''}"><a href="${newsRoute('news',a.id)}" class="news-card-link" data-news-open="${esc(a.id)}">${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-card-text"><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h3>${esc(a.title)}</h3>${a.summary?`<p class="news-muted">${esc(a.summary)}</p>`:''}<span class="news-more">Дэлгэрэнгүй унших →</span></div></a></article>`).join('')}</div>`:'<div class="news-box news-muted">Одоогоор нийтэлсэн мэдээ байхгүй байна.</div>');
             mountNewsImages(root);
         }
         function openNewsArticle(id){if(!newsValidId(id))return;newsDetailId=id;switchMainTab('news',false);setPublicRoute('news',id);window.scrollTo({top:0,behavior:'smooth'});}
-        async function copyNewsLink(){analyticsEvent("news_link_copy");try{await navigator.clipboard.writeText(location.href);showToast('Мэдээний холбоос хуулагдлаа.');}catch(_){window.prompt('Мэдээний холбоос',location.href);}}
+        const NEWS_SHARE_ORIGIN='https://football.suu.mn';
+        const newsShareId=id=>typeof id==='string'&&/^news_[A-Za-z0-9_-]{1,95}$/.test(id);
+        const newsShareUrl=a=>NEWS_SHARE_ORIGIN+'/news/'+a.id+'.html';
+        let newsShareChecking=false;
+        async function putNewsClipboard(url,message){try{await navigator.clipboard.writeText(url);showToast(message,'success');}catch(_){window.prompt('Холбоосыг хуулна уу',url);}}
+        async function copyNewsLegacyLink(){const a=newsEntries.find(x=>x.id===newsDetailId);if(!a||!newsShareId(a.id))return;await putNewsClipboard(NEWS_SHARE_ORIGIN+'/#news/'+a.id,'Энгийн холбоос хуулагдлаа.');}
+        async function copyNewsLink(article){
+            const a=article||newsEntries.find(x=>x.id===newsDetailId);
+            if(!a||a.status!=='published'||!newsShareId(a.id)||newsShareChecking)return;
+            const url=newsShareUrl(a),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+            newsShareChecking=true;
+            showToast('Messenger холбоос бэлэн эсэхийг шалгаж байна…');
+            try{
+                const res=await fetch(url+'?suu_check='+Date.now(),{signal:controller.signal,credentials:'omit',cache:'no-store'});
+                if(!res.ok)throw new Error('Pending');
+                const doc=new DOMParser().parseFromString(await res.text(),'text/html');
+                if(doc.querySelector('meta[name="suu-news-version"]')?.content!==`${a.revision}-${a.updatedAt}`||doc.querySelector('meta[property="og:url"]')?.content!==url||doc.querySelector('meta[name="suu-share-format"]')?.content!=='1')throw new Error('Pending');
+                const cover=doc.querySelector('meta[property="og:image"]')?.content;
+                const expected=a.images?.length?NEWS_SHARE_ORIGIN+'/news/'+a.id+'/cover-'+a.images[0].id+'.jpg':NEWS_SHARE_ORIGIN+'/preview.jpg';
+                if(cover!==expected)throw new Error('Pending');
+                const im=await fetch(cover+'?suu_check='+Date.now(),{method:'HEAD',signal:controller.signal,credentials:'omit',cache:'no-store'});
+                if(!im.ok||!/^image\//i.test(im.headers.get('content-type')||''))throw new Error('Cover pending');
+                analyticsEvent('news_link_copy');
+                await putNewsClipboard(url,'Зурагтай Messenger / Facebook холбоос хуулагдлаа.');
+            }catch(_){showToast('Зурагтай холбоос бэлэн болоогүй байна. GitHub Pages нийтлэгдсэний дараа дахин шалгана уу. Энгийн холбоосыг тусад нь хуулж болно.','warning');}
+            finally{clearTimeout(timer);newsShareChecking=false;}
+        }
+        function copySavedNewsShare(){
+            if(currentUser?.role!=='superadmin'||newsDirty||newsBusy){showToast('Эхлээд мэдээг хадгална уу.','warning');return;}
+            const a=newsAdminEntries.find(x=>x.id===newsDraft?.id);
+            if(a?.status==='published')copyNewsLink(a);else showToast('Нийтэлсэн мэдээний холбоосыг хуулна.','warning');
+        }
         function newsSetDirty(v){newsDirty=!!v;const b=document.getElementById('unsavedIndicator');if(b)b.classList.toggle('hidden',!(newsDirty||hasUnsavedChanges));}
-        function resetNewsAdmin(){richSelection=null;richEditorInvalid=false;richEditorBaseline='';newsAdminEntries=[];newsAdminLoaded=false;newsAdminReady=false;newsAdminError='';newsDraft=null;newsSaveAttempt=null;newsSetDirty(false);const root=document.getElementById('newsAdminContent');if(root)root.innerHTML='';}
+        function resetNewsAdmin(){newsShareConfigured=false;newsShareStatus='';richSelection=null;richEditorInvalid=false;richEditorBaseline='';newsAdminEntries=[];newsAdminLoaded=false;newsAdminReady=false;newsAdminError='';newsDraft=null;newsSaveAttempt=null;newsSetDirty(false);const root=document.getElementById('newsAdminContent');if(root)root.innerHTML='';}
         function newNewsDraft(){return {id:newsUid('news'),revision:0,title:'',summary:'',body:'',category:NEWS_CATEGORIES[0],round:0,includeResults:true,status:'draft',images:[]};}
         async function loadNewsAdmin(force=false){
             if(currentUser?.role!=='superadmin'||newsAdminLoading||(!force&&newsAdminLoaded))return;
             const token=currentUser.token;newsAdminLoading=true;renderNewsAdmin();
-            try{const r=requireOk(await apiRequest('newsList'));if(r.newsVersion!==1||!Array.isArray(r.entries))throw new Error('Code.gs V2.2 шаардлагатай.');if(currentUser?.token!==token||!adminDraft)return;newsAdminEntries=r.entries;newsAdminLoaded=true;newsAdminReady=r.ready===true&&r.newsRichVersion===1;newsAdminError=r.newsRichVersion!==1?'Rich Text-д Code.gs V2.4 шаардлагатай. Өмнөх deployment-ээ New version болгож нийтлээд дахин шалгана уу.':newsAdminReady?'':'prepareNewsDrive функцийг ажиллуулна уу.';if(!newsDraft)newsDraft=newNewsDraft();}
+            try{const r=requireOk(await apiRequest('newsList'));if(r.newsVersion!==1||!Array.isArray(r.entries))throw new Error('Code.gs V2.2 шаардлагатай.');if(currentUser?.token!==token||!adminDraft)return;newsAdminEntries=r.entries;newsShareConfigured=r.newsShareVersion===1&&r.newsShareConfigured===true;newsShareStatus=String(r.newsShareStatus||'');newsAdminLoaded=true;newsAdminReady=r.ready===true&&r.newsRichVersion===1;newsAdminError=r.newsRichVersion!==1?'Rich Text-д Code.gs V2.4 шаардлагатай. Өмнөх deployment-ээ New version болгож нийтлээд дахин шалгана уу.':newsAdminReady?'':'prepareNewsDrive функцийг ажиллуулна уу.';if(!newsDraft)newsDraft=newNewsDraft();}
             catch(e){if(currentUser?.token===token){newsAdminError=/Unknown action/i.test(e.message||'')?'Сервер мэдээний хүсэлтийг танихгүй байна. Code.gs V2.4-ийг одоо ашиглаж буй deployment-д New version болгож нийтлээд дахин шалгана уу.':(e.message||'Мэдээний сан холбогдсонгүй.');}}
             finally{newsAdminLoading=false;if(currentUser?.token===token&&adminDraft)renderNewsAdmin();}
         }
@@ -4762,7 +4938,7 @@ function validateRichBody(input) {
             const root=document.getElementById('newsAdminContent');if(!root||currentUser?.role!=='superadmin')return;
             if(!newsAdminReady){root.innerHTML=`<div class="news-box"><h3>Мэдээний сан</h3><p class="news-muted">${esc(newsAdminLoading?'Ачаалж байна…':newsAdminError||'Мэдээний сан бэлтгэж байна.')}</p><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>Дахин шалгах</button></div>`;return;}
             const a=newsDraft||newNewsDraft();newsDraft=a;
-            root.innerHTML=`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээ удирдах</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')">+ Шинэ мэдээ</button></div><p class="news-muted">Мэдээний текст Google Sheets-д, зураг Google Drive-д хадгалагдана. Ноорог нийтэд харагдахгүй.</p>${newsAdminEntries.length?`<div class="news-admin-items">${newsAdminEntries.map(item=>`<button type="button" class="news-admin-item ${a.id===item.id?'selected':''}" data-news-edit="${esc(item.id)}"><strong>${esc(item.title)}</strong><span>${item.status==='published'?'Нийтэлсэн':'Ноорог'} · ${esc(newsDate(item.updatedAt))}</span></button>`).join('')}</div>`:'<p class="news-muted">Мэдээ байхгүй.</p>'}</div>
+            root.innerHTML=`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээ удирдах</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')">+ Шинэ мэдээ</button></div><p class="news-muted">Мэдээний текст Google Sheets-д, зураг Google Drive-д хадгалагдана. Ноорог нийтэд харагдахгүй.</p><div class="news-box"><strong>Messenger / Facebook thumbnail</strong><p class="news-muted">${newsShareConfigured?'Нийтэлсэн мэдээний тусдаа хуудас, нүүр зураг GitHub-д автоматаар үүснэ. 5 минутын шалгалт болон Pages нийтлэл дуусах хүртэл холбоос хүлээгдэж болно. Нийтэлсэн зураг GitHub-ийн нээлттэй түүхэнд үлдэж болно.':'Code.gs V2.5, GitHub token болон prepareMessengerShare тохиргоо шаардлагатай. Мэдээний үндсэн хадгалалт хэвийн ажиллана.'}</p>${newsShareStatus?`<p class="news-muted">${esc(newsShareStatus)}</p>`:''}${a.revision&&a.status==='published'?'<button type="button" class="news-button" onclick="copySavedNewsShare()">Зурагтай холбоос шалгах / хуулах</button>':''}</div>${newsAdminEntries.length?`<div class="news-admin-items">${newsAdminEntries.map(item=>`<button type="button" class="news-admin-item ${a.id===item.id?'selected':''}" data-news-edit="${esc(item.id)}"><strong>${esc(item.title)}</strong><span>${item.status==='published'?'Нийтэлсэн':'Ноорог'} · ${esc(newsDate(item.updatedAt))}</span></button>`).join('')}</div>`:'<p class="news-muted">Мэдээ байхгүй.</p>'}</div>
             <div class="news-box news-form"><h3>${a.revision?'Мэдээ засах':'Шинэ мэдээ'}</h3><label>Гарчиг *<input class="news-field" maxlength="180" data-news-field="title" value="${esc(a.title)}" placeholder="Мэдээний гарчиг"></label><label>Товч агуулга<textarea class="news-field" rows="3" maxlength="600" data-news-field="summary" placeholder="Мэдээний товч оршил">${esc(a.summary)}</textarea></label>${richEditorMarkup(a)}<div class="news-form-grid"><label>Ангилал<select class="news-field" data-news-field="category">${NEWS_CATEGORIES.map(c=>`<option ${a.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Холбогдох тойрог<select class="news-field" data-news-field="round"><option value="0">Тойрог сонгохгүй</option>${appState.rounds.map(r=>`<option value="${r.round}" ${a.round===r.round?'selected':''}>${esc(r.title)}</option>`).join('')}${a.round&&!appState.rounds.some(r=>r.round===a.round)?`<option selected value="${a.round}">${a.round}-р тойрог (олдсонгүй)</option>`:''}</select></label></div><label class="news-check"><input type="checkbox" data-news-field="includeResults" ${a.includeResults?'checked':''}> Тойргийн үр дүн, гоолын статистик автоматаар хавсаргах</label><label>Төлөв<select class="news-field" data-news-field="status"><option value="draft" ${a.status==='draft'?'selected':''}>Ноорог — зөвхөн админ</option><option value="published" ${a.status==='published'?'selected':''}>Нийтэлсэн — бүх хэрэглэгч</option></select></label><div><h4>Мэдээний зураг (${a.images.length}/4)</h4><p class="news-muted">Эхний зураг нь нүүр зураг болно. JPG, PNG, WebP файлыг автоматаар жижигрүүлж JPEG болгоно.</p><div class="news-admin-images">${a.images.map((img,i)=>`<div class="news-image-edit">${img.base64?`<div class="news-photo"><img src="data:image/jpeg;base64,${img.base64}" alt="${esc(img.name)}"></div>`:newsImageMarkup(a,img,true)}<div class="news-actions"><span class="news-muted">${i===0?'Нүүр зураг':'Зураг '+(i+1)}</span>${i>0?`<button type="button" class="news-button" data-news-cover="${esc(img.id)}">Нүүр</button>`:''}<button type="button" class="news-button news-danger" data-news-remove="${esc(img.id)}">Устгах</button></div></div>`).join('')}</div><label class="news-file-label">+ Зураг сонгох<input id="newsFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple ${a.images.length>=4?'disabled':''}></label></div><div class="news-actions"><span class="news-muted">${a.revision?'Хадгалсан хувилбар: '+a.revision:'Хадгалаагүй шинэ мэдээ'}</span>${a.revision?'<button type="button" class="news-button news-danger" onclick="deleteCurrentNews()">Мэдээ устгах</button>':''}</div><p class="news-muted">Доорх үндсэн хадгалах товчоор мэдээг хадгална. Тоглолтын засвар өөрийн цэсний мастер товчоор хадгалагдана.</p></div>`;
             mountNewsImages(root);
             initRichEditor();
@@ -4802,7 +4978,7 @@ function validateRichBody(input) {
             const article=JSON.parse(JSON.stringify(newsDraft));const signature=JSON.stringify(article);
             if(!newsSaveAttempt||newsSaveAttempt.signature!==signature)newsSaveAttempt={signature,id:newsUid('ns')};
             newsBusy=true;updateNewsSaveLabel();document.getElementById('newsAdminContent').inert=true;document.getElementById('adminSubTabs').inert=true;
-            try{const r=requireOk(await apiRequest('newsSaveRich',{article,baseRevision:article.revision||0,saveId:newsSaveAttempt.id}));if(r.newsVersion!==1||r.newsRichVersion!==1||!r.article)throw new Error('Rich Text хадгалалтын хариу буруу байна. Code.gs V2.4-ийг шалгана уу.');newsDraft=r.article;newsSaveAttempt=null;newsSetDirty(false);newsAdminEntries=[r.article,...newsAdminEntries.filter(x=>x.id!==r.article.id)];showToast(r.article.status==='published'?'Мэдээ нийтлэгдлээ.':'Ноорог хадгалагдлаа.');await refreshPublicNews(true);}
+            try{const r=requireOk(await apiRequest('newsSaveRich',{article,baseRevision:article.revision||0,saveId:newsSaveAttempt.id}));if(r.newsVersion!==1||r.newsRichVersion!==1||!r.article)throw new Error('Rich Text хадгалалтын хариу буруу байна. Code.gs V2.4-ийг шалгана уу.');newsDraft=r.article;newsSaveAttempt=null;newsSetDirty(false);newsAdminEntries=[r.article,...newsAdminEntries.filter(x=>x.id!==r.article.id)];showToast(r.article.status==='published'?'Мэдээ нийтлэгдлээ. Зурагтай холбоос GitHub Pages шинэчлэгдсэний дараа бэлэн болно.':'Ноорог хадгалагдлаа.');await refreshPublicNews(true);}
             catch(e){showToast('Мэдээ хадгалагдаагүй: '+e.message,'error');newsSetDirty(true);}
             finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();}
         }
@@ -4901,7 +5077,7 @@ function validateRichBody(input) {
         // Expose Global Handlers
         Object.assign(window, {
             switchMainTab, loadGuidelines,
-            refreshPublicNews, openNewsArticle, copyNewsLink, loadNewsAdmin, selectNewsDraft, deleteCurrentNews,
+            refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, deleteCurrentNews,
             setStatsView, setStatsFilter, renderStatistics, changeCalendarMonth, calendarToday, selectCalendarDate, openCalendarRound, extendSeasonTo12, editDraftTeamName,
             selectRoundFilter,
             filterScheduleByTeam,
