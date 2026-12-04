@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
-    <meta name="fc-suu-build" content="4.9.1">
+    <meta name="fc-suu-build" content="4.9.2">
     <!-- V4.8: default social preview. Individual articles get static Open Graph pages. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SUU FC">
@@ -413,6 +413,20 @@
         .news-admin-item{border:1px solid var(--news-border);background:var(--news-field);padding:10px;border-radius:9px;text-align:left;display:grid;gap:5px;overflow-wrap:anywhere}
         .news-admin-item span{font-size:.72rem;color:var(--news-muted)}
         .news-admin-item.selected{border-color:var(--news-accent)}
+        /* V4.9.2: dedicated news library, explicit edit actions, no nested scroll. */
+        .news-library-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:8px;align-items:end}
+        .news-library-controls label{display:grid;gap:5px;font-size:.78rem;font-weight:700;min-width:0}
+        .news-library-list{display:grid;gap:8px;min-width:0}
+        .news-library-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid var(--news-border);border-radius:10px;background:var(--news-field);min-width:0}
+        .news-library-row strong{display:block;overflow-wrap:anywhere;line-height:1.4;color:var(--news-text);font-size:.9rem}
+        .news-library-meta{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;font-size:.72rem;color:var(--news-muted);margin-top:6px}
+        .news-library-row .news-button{min-height:38px;white-space:nowrap}
+        .news-library-count{font-size:.78rem;color:var(--news-muted);font-weight:600}
+        .news-library-error{border:1px solid #c79143;border-radius:10px;padding:10px;overflow-wrap:anywhere;color:var(--news-text)}
+        .news-library-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+        .news-library-share{border:1px solid var(--news-border);border-radius:10px;padding:10px;display:grid;gap:8px}
+        @media(max-width:420px){.news-library-controls{grid-template-columns:1fr}.news-library-row{padding:10px;gap:8px}.news-library-row .news-button{padding:8px 10px;min-height:44px}}
+
         .news-form label{display:grid;gap:6px;font-weight:700;font-size:.82rem;min-width:0}
         .news-field{display:block;width:100%;background:var(--news-field);color:var(--news-text);border:1px solid var(--news-border);border-radius:10px;padding:10px;font:inherit;font-weight:400;min-width:0}
         .news-field:focus{outline:2px solid var(--news-accent);outline-offset:1px}
@@ -3242,7 +3256,7 @@
             });
             if (subId === "match") { populateAdminMatchSelectors(); }
             if (subId === "schedule") { renderAdminScheduleEditor(); }
-            if(subId==='news'){renderNewsAdmin();loadNewsAdmin();}
+            if(subId==='news'){renderNewsAdmin();if(!newsEditorOpen)loadNewsAdmin(true);}
             updateNewsSaveLabel();
             if (subId === "system" && currentUser?.role === "superadmin") {
                 loadConflictArchive();
@@ -4798,6 +4812,7 @@ function validateRichBody(input) {
         let newsDetailId = '', newsEntries = [], newsLoaded = false, newsError = '', newsLoading = false, newsFetchedAt = 0, newsRefreshAgain=false;
         let newsAdminEntries = [], newsAdminLoaded = false, newsAdminReady = false, newsAdminLoading = false, newsAdminError = '';
         let newsDraft = null, newsDirty = false, newsBusy = false, newsSaveAttempt = null;
+        let newsEditorOpen=false, newsLibrarySearch='', newsLibraryFilter='all', newsAdminRequest=0;
         let newsShareConfigured=false,newsShareStatus='';
         const newsImageCache = new Map();
         const newsImageJobs = new Map();
@@ -4925,30 +4940,61 @@ function validateRichBody(input) {
             if(a?.status==='published')copyNewsLink(a);else showToast('Нийтэлсэн мэдээний холбоосыг хуулна.','warning');
         }
         function newsSetDirty(v){newsDirty=!!v;const b=document.getElementById('unsavedIndicator');if(b)b.classList.toggle('hidden',!(newsDirty||hasUnsavedChanges));}
-        function resetNewsAdmin(){newsShareConfigured=false;newsShareStatus='';richSelection=null;richEditorInvalid=false;richEditorBaseline='';newsAdminEntries=[];newsAdminLoaded=false;newsAdminReady=false;newsAdminError='';newsDraft=null;newsSaveAttempt=null;newsSetDirty(false);const root=document.getElementById('newsAdminContent');if(root)root.innerHTML='';}
+        function resetNewsAdmin(){newsAdminRequest++;newsAdminLoading=false;newsEditorOpen=false;newsLibrarySearch='';newsLibraryFilter='all';newsShareConfigured=false;newsShareStatus='';richSelection=null;richEditorInvalid=false;richEditorBaseline='';newsAdminEntries=[];newsAdminLoaded=false;newsAdminReady=false;newsAdminError='';newsDraft=null;newsSaveAttempt=null;newsSetDirty(false);const root=document.getElementById('newsAdminContent');if(root)root.innerHTML='';}
         function newNewsDraft(){return {id:newsUid('news'),revision:0,title:'',summary:'',body:'',category:NEWS_CATEGORIES[0],round:0,includeResults:true,status:'draft',images:[]};}
+        function newsWorkspaceTop(){const w=document.getElementById('adminWorkspace');if(w)w.scrollTop=0;}
         async function loadNewsAdmin(force=false){
-            if(currentUser?.role!=='superadmin'||newsAdminLoading||(!force&&newsAdminLoaded))return;
-            const token=currentUser.token;newsAdminLoading=true;renderNewsAdmin();
-            try{const r=requireOk(await apiRequest('newsList'));if(r.newsVersion!==1||!Array.isArray(r.entries))throw new Error('Code.gs V2.2 шаардлагатай.');if(currentUser?.token!==token||!adminDraft)return;newsAdminEntries=r.entries;newsShareConfigured=r.newsShareVersion===1&&r.newsShareConfigured===true;newsShareStatus=String(r.newsShareStatus||'');newsAdminLoaded=true;newsAdminReady=r.ready===true&&r.newsRichVersion===1;newsAdminError=r.newsRichVersion!==1?'Rich Text-д Code.gs V2.4 шаардлагатай. Өмнөх deployment-ээ New version болгож нийтлээд дахин шалгана уу.':newsAdminReady?'':'prepareNewsDrive функцийг ажиллуулна уу.';if(!newsDraft)newsDraft=newNewsDraft();}
-            catch(e){if(currentUser?.token===token){newsAdminError=/Unknown action/i.test(e.message||'')?'Сервер мэдээний хүсэлтийг танихгүй байна. Code.gs V2.4-ийг одоо ашиглаж буй deployment-д New version болгож нийтлээд дахин шалгана уу.':(e.message||'Мэдээний сан холбогдсонгүй.');}}
-            finally{newsAdminLoading=false;if(currentUser?.token===token&&adminDraft)renderNewsAdmin();}
+            if(currentUser?.role!=='superadmin'||!adminDraft||newsAdminLoading||newsBusy||newsEditorOpen||(!force&&newsAdminLoaded))return;
+            const token=currentUser.token,request=++newsAdminRequest;
+            const valid=()=>request===newsAdminRequest&&currentUser?.token===token&&!!adminDraft;
+            newsAdminLoading=true;newsAdminError='';renderNewsAdmin();
+            try{
+                const r=requireOk(await apiRequest('newsList'));
+                if(!valid())return;
+                if(r.newsVersion!==1||!Array.isArray(r.entries))throw new Error('Code.gs V2.5 шаардлагатай.');
+                newsAdminEntries=r.entries.filter(a=>a&&newsValidId(a.id));
+                newsShareConfigured=r.newsShareVersion===1&&r.newsShareConfigured===true;
+                newsShareStatus=String(r.newsShareStatus||'');newsAdminLoaded=true;
+                newsAdminReady=r.ready===true&&r.newsRichVersion===1;
+                newsAdminError=r.newsRichVersion!==1?'Rich Text-д Code.gs V2.4 буюу түүнээс шинэ хувилбар шаардлагатай. Одоо ашиглаж буй deployment-ээ шинэчилнэ үү.':newsAdminReady?'':'prepareNewsDrive функцийг ажиллуулна уу.';
+            }catch(e){if(valid()){newsAdminReady=false;newsAdminError=/Unknown action/i.test(e.message||'')?'Сервер мэдээний хүсэлтийг танихгүй байна. Code.gs V2.5-ийг одоо ашиглаж буй deployment-д New version болгож нийтлээд дахин шалгана уу.':(e.message||'Мэдээний сан холбогдсонгүй.');}}
+            finally{if(valid()){newsAdminLoading=false;renderNewsAdmin();}}
+        }
+        function renderNewsLibraryRows(){
+            const rows=document.getElementById('newsLibraryRows'),count=document.getElementById('newsLibraryCount');if(!rows||!count)return;
+            const q=newsLibrarySearch.trim().toLocaleLowerCase('mn');
+            const entries=newsAdminEntries.filter(a=>(newsLibraryFilter==='all'||a.status===newsLibraryFilter)&&(!q||[a.title,a.summary,a.category].some(v=>String(v||'').toLocaleLowerCase('mn').includes(q)))).sort((a,b)=>Number(b.updatedAt||0)-Number(a.updatedAt||0));
+            count.textContent=`${entries.length} / ${newsAdminEntries.length} мэдээ`;
+            if(!newsAdminLoaded&&!newsAdminEntries.length){rows.innerHTML=`<p class="news-muted">${newsAdminLoading?'Мэдээний жагсаалтыг ачаалж байна…':'Мэдээний жагсаалт хараахан татагдаагүй.'}</p>`;return;}
+            if(!entries.length){rows.innerHTML=`<p class="news-muted">${newsAdminEntries.length?'Хайлтад тохирох мэдээ байхгүй.':'Мэдээ байхгүй байна. + Шинэ мэдээ товчоор эхэлнэ үү.'}</p>`;return;}
+            rows.innerHTML=entries.map(a=>`<div class="news-library-row"><div><strong>${esc(a.title||'Гарчиггүй мэдээ')}</strong><div class="news-library-meta"><span>${a.status==='published'?'● Нийтэлсэн':'○ Ноорог'}</span><span>${esc(a.category||'')}</span>${a.round?`<span>${esc(a.round)}-р тойрог</span>`:''}<span>${esc(newsDate(a.updatedAt||a.publishedAt))}</span></div></div><button type="button" class="news-button news-primary" data-news-edit="${esc(a.id)}" aria-label="${esc((a.title||'Мэдээ')+' — Засах')}" ${!newsAdminReady||newsAdminLoading?'disabled':''}>✎ Засах</button></div>`).join('');
         }
         function renderNewsAdmin(){
             const root=document.getElementById('newsAdminContent');if(!root||currentUser?.role!=='superadmin')return;
-            if(!newsAdminReady){root.innerHTML=`<div class="news-box"><h3>Мэдээний сан</h3><p class="news-muted">${esc(newsAdminLoading?'Ачаалж байна…':newsAdminError||'Мэдээний сан бэлтгэж байна.')}</p><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>Дахин шалгах</button></div>`;return;}
-            const a=newsDraft||newNewsDraft();newsDraft=a;
-            root.innerHTML=`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээ удирдах</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')">+ Шинэ мэдээ</button></div><p class="news-muted">Мэдээний текст Google Sheets-д, зураг Google Drive-д хадгалагдана. Ноорог нийтэд харагдахгүй.</p><div class="news-box"><strong>Messenger / Facebook thumbnail</strong><p class="news-muted">${newsShareConfigured?'Нийтэлсэн мэдээний тусдаа хуудас, нүүр зураг GitHub-д автоматаар үүснэ. 5 минутын шалгалт болон Pages нийтлэл дуусах хүртэл холбоос хүлээгдэж болно. Нийтэлсэн зураг GitHub-ийн нээлттэй түүхэнд үлдэж болно.':'Code.gs V2.5, GitHub token болон prepareMessengerShare тохиргоо шаардлагатай. Мэдээний үндсэн хадгалалт хэвийн ажиллана.'}</p>${newsShareStatus?`<p class="news-muted">${esc(newsShareStatus)}</p>`:''}${a.revision&&a.status==='published'?'<button type="button" class="news-button" onclick="copySavedNewsShare()">Зурагтай холбоос шалгах / хуулах</button>':''}</div>${newsAdminEntries.length?`<div class="news-admin-items">${newsAdminEntries.map(item=>`<button type="button" class="news-admin-item ${a.id===item.id?'selected':''}" data-news-edit="${esc(item.id)}"><strong>${esc(item.title)}</strong><span>${item.status==='published'?'Нийтэлсэн':'Ноорог'} · ${esc(newsDate(item.updatedAt))}</span></button>`).join('')}</div>`:'<p class="news-muted">Мэдээ байхгүй.</p>'}</div>
+            if(!newsEditorOpen||!newsDraft||!newsAdminReady){
+                const total=newsAdminEntries.length,published=newsAdminEntries.filter(a=>a.status==='published').length;
+                root.innerHTML=`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээний сан</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')" ${!newsAdminReady||newsAdminLoading?'disabled':''}>+ Шинэ мэдээ</button></div><p class="news-muted">Нийт ${total} · Нийтэлсэн ${published} · Ноорог ${total-published}</p><div class="news-library-controls"><label>Мэдээ хайх<input id="newsLibrarySearch" class="news-field" type="search" placeholder="Гарчиг, ангиллаар хайх" value="${esc(newsLibrarySearch)}"></label><label>Төлөв<select id="newsLibraryFilter" class="news-field"><option value="all" ${newsLibraryFilter==='all'?'selected':''}>Бүх мэдээ</option><option value="published" ${newsLibraryFilter==='published'?'selected':''}>Нийтэлсэн</option><option value="draft" ${newsLibraryFilter==='draft'?'selected':''}>Ноорог</option></select></label></div><div class="news-actions"><span id="newsLibraryCount" class="news-library-count"></span><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>↻ ${newsAdminLoading?'Ачаалж байна…':'Жагсаалт шинэчлэх'}</button></div>${newsAdminError?`<div role="alert" class="news-library-error">${esc(newsAdminError)}${total?'<p class="news-muted">Өмнө татсан жагсаалт. Дахин холбогдох хүртэл засварлахгүй.</p>':''}</div>`:''}<div id="newsLibraryRows" class="news-library-list" aria-live="polite"></div></div><div class="news-box"><strong>Messenger / Facebook thumbnail</strong><p class="news-muted">${newsShareConfigured?'Нийтэлсэн мэдээний холбоос, нүүр зураг GitHub-д автоматаар үүснэ.':'Зурагтай холбоосын тохиргоог Code.gs V2.5 болон prepareMessengerShare-аар хийнэ.'}</p>${newsShareStatus?`<p class="news-muted">${esc(newsShareStatus)}</p>`:''}</div>`;
+                renderNewsLibraryRows();updateNewsSaveLabel();return;
+            }
+            const a=newsDraft;
+            root.innerHTML=`<div class="news-box news-library-editor-head"><button type="button" class="news-button" onclick="backToNewsLibrary()">← Мэдээний жагсаалт</button><span class="news-library-count">${a.revision?'Хадгалсан мэдээ засах':'Шинэ мэдээ бичих'}</span></div>${a.revision&&a.status==='published'?'<div class="news-library-share"><strong>Messenger / Facebook thumbnail</strong><button type="button" class="news-button" onclick="copySavedNewsShare()">Зурагтай холбоос шалгах / хуулах</button></div>':''}
             <div class="news-box news-form"><h3>${a.revision?'Мэдээ засах':'Шинэ мэдээ'}</h3><label>Гарчиг *<input class="news-field" maxlength="180" data-news-field="title" value="${esc(a.title)}" placeholder="Мэдээний гарчиг"></label><label>Товч агуулга<textarea class="news-field" rows="3" maxlength="600" data-news-field="summary" placeholder="Мэдээний товч оршил">${esc(a.summary)}</textarea></label>${richEditorMarkup(a)}<div class="news-form-grid"><label>Ангилал<select class="news-field" data-news-field="category">${NEWS_CATEGORIES.map(c=>`<option ${a.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Холбогдох тойрог<select class="news-field" data-news-field="round"><option value="0">Тойрог сонгохгүй</option>${appState.rounds.map(r=>`<option value="${r.round}" ${a.round===r.round?'selected':''}>${esc(r.title)}</option>`).join('')}${a.round&&!appState.rounds.some(r=>r.round===a.round)?`<option selected value="${a.round}">${a.round}-р тойрог (олдсонгүй)</option>`:''}</select></label></div><label class="news-check"><input type="checkbox" data-news-field="includeResults" ${a.includeResults?'checked':''}> Тойргийн үр дүн, гоолын статистик автоматаар хавсаргах</label><label>Төлөв<select class="news-field" data-news-field="status"><option value="draft" ${a.status==='draft'?'selected':''}>Ноорог — зөвхөн админ</option><option value="published" ${a.status==='published'?'selected':''}>Нийтэлсэн — бүх хэрэглэгч</option></select></label><div><h4>Мэдээний зураг (${a.images.length}/4)</h4><p class="news-muted">Эхний зураг нь нүүр зураг болно. JPG, PNG, WebP файлыг автоматаар жижигрүүлж JPEG болгоно.</p><div class="news-admin-images">${a.images.map((img,i)=>`<div class="news-image-edit">${img.base64?`<div class="news-photo"><img src="data:image/jpeg;base64,${img.base64}" alt="${esc(img.name)}"></div>`:newsImageMarkup(a,img,true)}<div class="news-actions"><span class="news-muted">${i===0?'Нүүр зураг':'Зураг '+(i+1)}</span>${i>0?`<button type="button" class="news-button" data-news-cover="${esc(img.id)}">Нүүр</button>`:''}<button type="button" class="news-button news-danger" data-news-remove="${esc(img.id)}">Устгах</button></div></div>`).join('')}</div><label class="news-file-label">+ Зураг сонгох<input id="newsFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple ${a.images.length>=4?'disabled':''}></label></div><div class="news-actions"><span class="news-muted">${a.revision?'Хадгалсан хувилбар: '+a.revision:'Хадгалаагүй шинэ мэдээ'}</span>${a.revision?'<button type="button" class="news-button news-danger" onclick="deleteCurrentNews()">Мэдээ устгах</button>':''}</div><p class="news-muted">Доорх үндсэн хадгалах товчоор мэдээг хадгална. Тоглолтын засвар өөрийн цэсний мастер товчоор хадгалагдана.</p></div>`;
             mountNewsImages(root);
             initRichEditor();
             updateNewsSaveLabel();
         }
-        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||richEditorInvalid;b.textContent=newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
+        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
         function selectNewsDraft(id){
-            if(newsBusy||currentUser?.role!=='superadmin')return;
-            const change=()=>{const item=newsAdminEntries.find(a=>a.id===id);newsDraft=item?JSON.parse(JSON.stringify(item)):newNewsDraft();newsSaveAttempt=null;newsSetDirty(false);renderNewsAdmin();};
+            if(newsBusy||newsAdminLoading||!newsAdminReady||currentUser?.role!=='superadmin')return;
+            const item=id?newsAdminEntries.find(a=>a.id===id):null;
+            if(id&&!item){showToast('Мэдээ олдсонгүй. Жагсаалтаа шинэчилнэ үү.','warning');return;}
+            const change=()=>{newsDraft=item?JSON.parse(JSON.stringify(item)):newNewsDraft();newsEditorOpen=true;newsSaveAttempt=null;newsSetDirty(false);renderNewsAdmin();newsWorkspaceTop();};
             if(newsDirty)askConfirmation('Хадгалаагүй мэдээ байна','Одоогийн мэдээг хадгалалгүй солих уу?','Солих',change);else change();
+        }
+        function backToNewsLibrary(){
+            if(newsBusy||currentUser?.role!=='superadmin')return;
+            const change=()=>{newsEditorOpen=false;newsDraft=null;newsSaveAttempt=null;richEditorInvalid=false;newsSetDirty(false);renderNewsAdmin();newsWorkspaceTop();loadNewsAdmin(true);};
+            if(newsDirty)askConfirmation('Хадгалаагүй мэдээ байна','Өөрчлөлтөө хадгалалгүй жагсаалт руу буцах уу?','Хадгалахгүй буцах',change);else change();
         }
         function updateNewsField(el){if(!newsDraft||newsBusy)return;const key=el.dataset.newsField;if(!['title','summary','body','category','round','includeResults','status'].includes(key))return;newsDraft[key]=el.type==='checkbox'?el.checked:key==='round'?Number(el.value):el.value;newsSaveAttempt=null;newsSetDirty(true);updateNewsSaveLabel();}
         function updateNewsImage(id,cover){if(!newsDraft||newsBusy)return;if(richEditorInvalid){showToast('Эхлээд мэдээний хэмжээг багасгана уу.','warning');return;}const i=newsDraft.images.findIndex(x=>x.id===id);if(i<0)return;const [img]=newsDraft.images.splice(i,1);if(cover)newsDraft.images.unshift(img);newsSaveAttempt=null;newsSetDirty(true);renderNewsAdmin();}
@@ -4972,22 +5018,22 @@ function validateRichBody(input) {
             catch(e){showToast(e.message,'error');}finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;renderNewsAdmin();}
         }
         async function saveNews(){
-            if(newsBusy||saving||currentUser?.role!=='superadmin'||!newsAdminReady||!newsDraft)return;
+            if(newsBusy||saving||currentUser?.role!=='superadmin'||!newsAdminReady||!newsEditorOpen||!newsDraft)return;
             if(!syncRichEditor(false)){showToast('Мэдээний хэмжээ эсвэл формат хэтэрсэн.','warning');return;}
             if(!newsDraft.title.trim()||!newsDraft.body.trim()){showToast('Гарчиг, дэлгэрэнгүй мэдээг бичнэ үү.','warning');return;}
             const article=JSON.parse(JSON.stringify(newsDraft));const signature=JSON.stringify(article);
             if(!newsSaveAttempt||newsSaveAttempt.signature!==signature)newsSaveAttempt={signature,id:newsUid('ns')};
             newsBusy=true;updateNewsSaveLabel();document.getElementById('newsAdminContent').inert=true;document.getElementById('adminSubTabs').inert=true;
-            try{const r=requireOk(await apiRequest('newsSaveRich',{article,baseRevision:article.revision||0,saveId:newsSaveAttempt.id}));if(r.newsVersion!==1||r.newsRichVersion!==1||!r.article)throw new Error('Rich Text хадгалалтын хариу буруу байна. Code.gs V2.4-ийг шалгана уу.');newsDraft=r.article;newsSaveAttempt=null;newsSetDirty(false);newsAdminEntries=[r.article,...newsAdminEntries.filter(x=>x.id!==r.article.id)];showToast(r.article.status==='published'?'Мэдээ нийтлэгдлээ. Зурагтай холбоос GitHub Pages шинэчлэгдсэний дараа бэлэн болно.':'Ноорог хадгалагдлаа.');await refreshPublicNews(true);}
+            try{const r=requireOk(await apiRequest('newsSaveRich',{article,baseRevision:article.revision||0,saveId:newsSaveAttempt.id}));if(r.newsVersion!==1||r.newsRichVersion!==1||!r.article)throw new Error('Rich Text хадгалалтын хариу буруу байна. Code.gs V2.4-ийг шалгана уу.');newsDraft=r.article;newsSaveAttempt=null;newsSetDirty(false);newsAdminEntries=[r.article,...newsAdminEntries.filter(x=>x.id!==r.article.id)];newsEditorOpen=false;newsLibrarySearch='';newsLibraryFilter='all';newsDraft=null;showToast(r.article.status==='published'?'Мэдээ нийтлэгдлээ. Зурагтай холбоос GitHub Pages шинэчлэгдсэний дараа бэлэн болно.':'Ноорог хадгалагдлаа.');await refreshPublicNews(true);}
             catch(e){showToast('Мэдээ хадгалагдаагүй: '+e.message,'error');newsSetDirty(true);}
-            finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();}
+            finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();if(!newsEditorOpen)newsWorkspaceTop();}
         }
         function deleteCurrentNews(){
             if(newsBusy||!newsDraft?.revision||currentUser?.role!=='superadmin')return;
             const a=newsDraft;askConfirmation('Мэдээ устгах уу?','Вебээс мэдээг устгана. Зургийн нөөц Drive-д үлдэнэ.','Устгах',async()=>{
                 newsBusy=true;updateNewsSaveLabel();document.getElementById('newsAdminContent').inert=true;document.getElementById('adminSubTabs').inert=true;
-                try{requireOk(await apiRequest('newsDelete',{id:a.id,baseRevision:a.revision}));newsAdminEntries=newsAdminEntries.filter(x=>x.id!==a.id);newsDraft=newNewsDraft();newsSetDirty(false);newsSaveAttempt=null;showToast('Мэдээ устгагдлаа.');await refreshPublicNews(true);}
-                catch(e){showToast(e.message,'error');}finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();}
+                try{requireOk(await apiRequest('newsDelete',{id:a.id,baseRevision:a.revision}));newsAdminEntries=newsAdminEntries.filter(x=>x.id!==a.id);newsEditorOpen=false;newsDraft=null;newsSetDirty(false);newsSaveAttempt=null;showToast('Мэдээ устгагдлаа.');await refreshPublicNews(true);}
+                catch(e){showToast(e.message,'error');}finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();if(!newsEditorOpen)newsWorkspaceTop();}
             });
         }
 
@@ -5077,7 +5123,7 @@ function validateRichBody(input) {
         // Expose Global Handlers
         Object.assign(window, {
             switchMainTab, loadGuidelines,
-            refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, deleteCurrentNews,
+            refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,
             setStatsView, setStatsFilter, renderStatistics, changeCalendarMonth, calendarToday, selectCalendarDate, openCalendarRound, extendSeasonTo12, editDraftTeamName,
             selectRoundFilter,
             filterScheduleByTeam,
@@ -5166,8 +5212,8 @@ function validateRichBody(input) {
             else if(t.dataset.newsRemove)updateNewsImage(t.dataset.newsRemove,false);
             else if(t.dataset.newsCover)updateNewsImage(t.dataset.newsCover,true);
         });
-        document.getElementById('newsAdminContent').addEventListener('input',e=>{if(e.target.dataset.newsField)updateNewsField(e.target);});
-        document.getElementById('newsAdminContent').addEventListener('change',e=>{if(e.target.dataset.newsField)updateNewsField(e.target);else if(e.target.id==='newsFileInput')addNewsPhotos(Array.from(e.target.files||[]));});
+        document.getElementById('newsAdminContent').addEventListener('input',e=>{if(e.target.id==='newsLibrarySearch'){newsLibrarySearch=e.target.value;renderNewsLibraryRows();}else if(e.target.dataset.newsField)updateNewsField(e.target);});
+        document.getElementById('newsAdminContent').addEventListener('change',e=>{if(e.target.id==='newsLibraryFilter'){newsLibraryFilter=e.target.value;renderNewsLibraryRows();}else if(e.target.dataset.newsField)updateNewsField(e.target);else if(e.target.id==='newsFileInput')addNewsPhotos(Array.from(e.target.files||[]));});
         // V4.7 mobile menus; desktop navigation remains visible.
         function setMobileMenu(which,open){
             const b=document.getElementById(which==='main'?'mainBurger':'adminBurger'),nav=document.getElementById(which==='main'?'leagueNav':'adminSubTabs');
