@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
-    <meta name="fc-suu-build" content="4.1">
-    <meta name="theme-color" content="#070c18">
+    <meta name="fc-suu-build" content="4.4">
+    <meta name="theme-color" content="#0b1525">
     <!-- V4.1 favicon: built-in SUU wordmark; optional favicon.png beside index.html. -->
-    <link id="leagueFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2231%22%20fill%3D%22%23078259%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2239%22%20fill%3D%22white%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2221%22%20text-anchor%3D%22middle%22%3ESUU%3C%2Ftext%3E%3C%2Fsvg%3E">
+    <link id="leagueFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2231%22%20fill%3D%22%23006CB7%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2239%22%20fill%3D%22white%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2221%22%20text-anchor%3D%22middle%22%3ESUU%3C%2Ftext%3E%3C%2Fsvg%3E">
     <script>
         (() => {
             const custom = new Image();
@@ -32,7 +32,7 @@
                 root.dataset.theme = theme;
                 root.classList.toggle("dark", theme === "dark");
                 const meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.content = theme === "dark" ? "#070c18" : "#f4f7fb";
+                if (meta) meta.content = theme === "dark" ? "#0b1525" : "#f4f7fa";
                 const light = theme === "light";
                 const label = light ? "Бараан горим (Dark)" : "Цайвар горим (Day)";
                 for (const id of ["themeToggle", "adminThemeToggle"]) {
@@ -74,11 +74,12 @@
             theme: {
                 extend: {
                     colors: {
+                        brand: {50:'#eaf4fc',100:'#e1f0fc',200:'#b8e0ff',300:'#8acfff',400:'#53b7ff',500:'#006cb7',600:'#006cb7',700:'#00518c',800:'#084775',900:'#123955',950:'#102c45'},
                         navy: {
-                            950: '#070c18',
-                            900: '#0f172a',
-                            800: '#131d31',
-                            700: '#1c2a44'
+                            950: '#0b1525',
+                            900: '#142237',
+                            800: '#192940',
+                            700: '#253952'
                         }
                     },
                     fontFamily: {
@@ -96,7 +97,7 @@
 
     <style>
         body {
-            background-color: #070c18;
+            background-color: #0b1525;
             color: #f1f5f9;
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
@@ -111,11 +112,11 @@
             font-variant-numeric: tabular-nums;
         }
         .fotmob-card {
-            background-color: #131d31;
+            background-color: #192940;
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
         .fotmob-subcard {
-            background-color: #0f172a;
+            background-color: #142237;
             border: 1px solid rgba(255, 255, 255, 0.07);
         }
         .no-scrollbar::-webkit-scrollbar {
@@ -147,7 +148,7 @@
         #roundPillsBar { scroll-padding-inline: 8px; }
         #roundPillsBar button { flex: 0 0 auto; }
         .match-row { width: 100%; text-align: inherit; border: 0; }
-        .match-row:focus-visible, #roundPillsBar button:focus-visible { outline: 2px solid #34d399; outline-offset: -2px; }
+        .match-row:focus-visible, #roundPillsBar button:focus-visible { outline: 2px solid #53b7ff; outline-offset: -2px; }
         .match-row .team-name { white-space: normal; overflow-wrap: anywhere; }
         .compact-league { width: 100%; table-layout: fixed; border-collapse: collapse; }
         .compact-league col.rank { width: 30px; }
@@ -190,7 +191,7 @@
         .compact-league th { width:auto !important; }
         .compact-league .team-name { min-width:0; overflow-wrap:anywhere; }
         #syncStatusBadge { cursor:pointer; }
-        #syncStatusBadge:focus-visible { outline:2px solid #34d399; outline-offset:2px; }
+        #syncStatusBadge:focus-visible { outline:2px solid #53b7ff; outline-offset:2px; }
         .goal-admin-line button { min-width:32px; min-height:32px; }
         .goal-detail-status { flex-wrap:wrap; }
         .score-grid { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
@@ -227,66 +228,66 @@
         .theme-toggle {
             flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
             gap: 6px; min-width: 36px; min-height: 36px; padding: 5px 10px;
-            border-radius: 11px; border: 1px solid #334155; background: #131d31;
+            border-radius: 11px; border: 1px solid #334155; background: #192940;
             color: #e2e8f0; font: 700 11px Manrope, Inter, sans-serif; cursor: pointer;
         }
         .theme-icon { font-size: 19px; line-height: 1; }
-        .theme-toggle:hover { background: #1c2a44; }
-        .theme-toggle:focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
+        .theme-toggle:hover { background: #253952; }
+        .theme-toggle:focus-visible { outline: 2px solid #006cb7; outline-offset: 2px; }
         @media(max-width:639px) {
             .theme-toggle { padding: 4px; min-width: 32px; min-height: 34px; }
             .theme-label { display:none; }
             header > div > div:first-child { gap:4px; }
             #syncStatusBadge { padding-inline:5px; white-space:nowrap; }
         }
-        html[data-theme="light"] body { background:#f4f7fb; color:#18263c; }
-        html[data-theme="light"] .fotmob-card { background:#fff; border-color:#dce4ee; }
-        html[data-theme="light"] .fotmob-subcard { background:#f8fafc; border-color:#dce4ee; }
+        html[data-theme="light"] body { background:#f4f7fa; color:#142b42; }
+        html[data-theme="light"] .fotmob-card { background:#fff; border-color:#d8e4ee; }
+        html[data-theme="light"] .fotmob-subcard { background:#f8fafc; border-color:#d8e4ee; }
         html[data-theme="light"] .theme-toggle { color:#334155; background:#fff; border-color:#d5deea; }
         html[data-theme="light"] .theme-toggle:hover { background:#e9f0f7; }
-        html[data-theme="light"] [class~="bg-[#070c18]"] { background-color: #f4f7fb !important; }
-        html[data-theme="light"] [class~="bg-[#0a101f]"] { background-color: #f1f5f9 !important; }
-        html[data-theme="light"] [class~="bg-[#0f172a]"] { background-color: #f8fafc !important; }
-        html[data-theme="light"] [class~="bg-[#0f172a]/95"] { background-color: rgba(255,255,255,.97) !important; }
-        html[data-theme="light"] [class~="bg-[#131d31]"] { background-color: #ffffff !important; }
+        html[data-theme="light"] [class~="bg-[#0b1525]"] { background-color: #f4f7fa !important; }
+        html[data-theme="light"] [class~="bg-[#101c2e]"] { background-color: #f1f5f9 !important; }
+        html[data-theme="light"] [class~="bg-[#142237]"] { background-color: #f8fafc !important; }
+        html[data-theme="light"] [class~="bg-[#142237]/95"] { background-color: rgba(255,255,255,.97) !important; }
+        html[data-theme="light"] [class~="bg-[#192940]"] { background-color: #ffffff !important; }
         html[data-theme="light"] [class~="bg-slate-700"] { background-color: #e2e8f0 !important; }
         html[data-theme="light"] [class~="bg-slate-700/80"] { background-color: #e2e8f0 !important; }
         html[data-theme="light"] [class~="bg-slate-800"] { background-color: #e9eff6 !important; }
         html[data-theme="light"] [class~="bg-slate-800/80"] { background-color: #e9eff6 !important; }
         html[data-theme="light"] [class~="text-white"],
-        html[data-theme="light"] [class~="text-slate-100"] { color: #132238 !important; }
+        html[data-theme="light"] [class~="text-slate-100"] { color: #142b42 !important; }
         html[data-theme="light"] [class~="text-slate-200"] { color: #24364d !important; }
         html[data-theme="light"] [class~="text-slate-300"] { color: #3c4c62 !important; }
         html[data-theme="light"] [class~="text-slate-400"] { color: #4f6076 !important; }
         html[data-theme="light"] [class~="text-slate-500"] { color: #5c6c80 !important; }
-        html[data-theme="light"] [class~="text-emerald-300"],
-        html[data-theme="light"] [class~="text-emerald-400"] { color: #087443 !important; }
+        html[data-theme="light"] [class~="text-brand-300"],
+        html[data-theme="light"] [class~="text-brand-400"] { color: #006cb7 !important; }
         html[data-theme="light"] [class~="text-amber-300"],
         html[data-theme="light"] [class~="text-amber-400"] { color: #8a4b06 !important; }
         html[data-theme="light"] [class~="text-rose-300"],
         html[data-theme="light"] [class~="text-rose-400"] { color: #b4233b !important; }
         html[data-theme="light"] [class~="text-blue-400"] { color: #1d4ed8 !important; }
-        html[data-theme="light"] [class~="bg-emerald-600"][class~="text-white"],
-        html[data-theme="light"] [class~="bg-emerald-500"][class~="text-white"],
+        html[data-theme="light"] [class~="bg-brand-600"][class~="text-white"],
+        html[data-theme="light"] [class~="bg-brand-500"][class~="text-white"],
         html[data-theme="light"] [class~="bg-rose-600"][class~="text-white"],
         html[data-theme="light"] [class~="bg-rose-500"][class~="text-white"],
         html[data-theme="light"] [class~="bg-amber-600"][class~="text-white"],
         html[data-theme="light"] [class~="bg-slate-600"][class~="text-white"],
-        html[data-theme="light"] [class~="from-emerald-500"][class~="text-white"] { color:#fff !important; }
-        html[data-theme="light"] [class~="bg-emerald-500"],
-        html[data-theme="light"] [class~="bg-emerald-600"] { background-color: #087443 !important; }
+        html[data-theme="light"] [class~="from-brand-500"][class~="text-white"] { color:#fff !important; }
+        html[data-theme="light"] [class~="bg-brand-500"],
+        html[data-theme="light"] [class~="bg-brand-600"] { background-color: #006cb7 !important; }
         html[data-theme="light"] [class~="bg-rose-500"],
         html[data-theme="light"] [class~="bg-rose-600"] { background-color: #b4233b !important; }
         html[data-theme="light"] [class~="bg-amber-600"] { background-color: #92400e !important; }
-        html[data-theme="light"] [class~="hover:bg-emerald-500"]:hover { background-color: #066137 !important; }
+        html[data-theme="light"] [class~="hover:bg-brand-500"]:hover { background-color: #00518c !important; }
         html[data-theme="light"] [class~="hover:bg-rose-500"]:hover { background-color: #9f1239 !important; }
-        html[data-theme="light"] [class~="hover:bg-[#1c2a44]"]:hover,
+        html[data-theme="light"] [class~="hover:bg-[#253952]"]:hover,
         html[data-theme="light"] [class~="hover:bg-slate-700"]:hover,
         html[data-theme="light"] [class~="hover:bg-slate-800"]:hover,
         html[data-theme="light"] [class~="hover:bg-white/[0.03]"]:hover { background-color: #e8eef5 !important; }
-        html[data-theme="light"] [class~="hover:text-white"]:hover { color: #132238 !important; }
-        html[data-theme="light"] [class~="hover:text-emerald-300"]:hover,
-        html[data-theme="light"] [class~="hover:text-emerald-400"]:hover { color: #065f46 !important; }
+        html[data-theme="light"] [class~="hover:text-white"]:hover { color: #142b42 !important; }
+        html[data-theme="light"] [class~="hover:text-brand-300"]:hover,
+        html[data-theme="light"] [class~="hover:text-brand-400"]:hover { color: #00518c !important; }
         html[data-theme="light"] [class~="hover:text-rose-300"]:hover,
         html[data-theme="light"] [class~="hover:text-rose-400"]:hover { color: #9f1239 !important; }
         html[data-theme="light"] [class~="border-white/[0.05]"],
@@ -294,20 +295,20 @@
         html[data-theme="light"] [class~="border-white/[0.07]"],
         html[data-theme="light"] [class~="border-white/[0.08]"],
         html[data-theme="light"] [class~="border-white/[0.1]"],
-        html[data-theme="light"] [class~="border-white/[0.15]"] { border-color: #dce4ee !important; }
+        html[data-theme="light"] [class~="border-white/[0.15]"] { border-color: #d8e4ee !important; }
         html[data-theme="light"] [class~="hover:border-white/20"]:hover { border-color: #94a3b8 !important; }
-        html[data-theme="light"] [class~="divide-white/[0.06]"] > :not([hidden]) ~ :not([hidden]) { border-color:#dce4ee !important; }
-        html[data-theme="light"] [class~="from-emerald-950/80"] { background-image:linear-gradient(135deg,#e6f6ef,#fff 55%,#fff5df) !important; }
-        html[data-theme="light"] [class~="from-emerald-500"][class~="to-emerald-600"] { background-image:linear-gradient(135deg,#059669,#047857) !important; }
+        html[data-theme="light"] [class~="divide-white/[0.06]"] > :not([hidden]) ~ :not([hidden]) { border-color:#d8e4ee !important; }
+        html[data-theme="light"] [class~="from-brand-950/80"] { background-image:linear-gradient(135deg,#eaf4fc,#fff 55%,#fff5df) !important; }
+        html[data-theme="light"] [class~="from-brand-500"][class~="to-brand-600"] { background-image:linear-gradient(135deg,#006cb7,#00518c) !important; }
         html[data-theme="light"] input::placeholder, html[data-theme="light"] textarea::placeholder { color:#6b7c90 !important; }
-        html[data-theme="light"] select option { background:#fff; color:#18263c; }
+        html[data-theme="light"] select option { background:#fff; color:#142b42; }
         html[data-theme="light"] .shadow-lg { box-shadow:0 4px 16px rgba(29,49,76,.08) !important; }
         html[data-theme="light"] .shadow-2xl { box-shadow:0 12px 36px rgba(29,49,76,.18) !important; }
         .stat-chip { padding:.5rem .75rem; border:1px solid #64748b44; border-radius:.75rem; font-size:.75rem; font-weight:700; }
-        .stat-chip.active { background:#05966920; color:#34d399; border-color:#05966988; }
-        html[data-theme="light"] .stat-chip.active {color:#087443;}
-        .stat-card { min-width:0; padding:.85rem; border-radius:1rem; background:#0f172a; border:1px solid #64748b30; }
-        html[data-theme="light"] .stat-card {background:#f8fafc;border-color:#dce4ee;}
+        .stat-chip.active { background:#006cb720; color:#53b7ff; border-color:#006cb788; }
+        html[data-theme="light"] .stat-chip.active {color:#006cb7;}
+        .stat-card { min-width:0; padding:.85rem; border-radius:1rem; background:#142237; border:1px solid #64748b30; }
+        html[data-theme="light"] .stat-card {background:#f8fafc;border-color:#d8e4ee;}
         .stat-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;}
         .stat-table {width:100%;border-collapse:collapse;font-size:.76rem;text-align:left;}
         .stat-table th,.stat-table td {padding:.65rem .6rem;border-bottom:1px solid #64748b30;}
@@ -315,10 +316,10 @@
         html[data-theme="light"] .stat-table th {color:#53657a;}
         .calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
         .calendar-day {min-width:0;min-height:86px;border:1px solid #64748b35;border-radius:.7rem;padding:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:.76rem;text-align:left;}
-        .calendar-day.event {background:#05966918;border-color:#05966965;cursor:pointer;}
-        .calendar-day.selected {outline:2px solid #059669;outline-offset:-2px;}
-        .calendar-tag {color:#34d399;font-size:.66rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere;}
-        html[data-theme="light"] .calendar-tag {color:#087443;}
+        .calendar-day.event {background:#006cb718;border-color:#006cb765;cursor:pointer;}
+        .calendar-day.selected {outline:2px solid #006cb7;outline-offset:-2px;}
+        .calendar-tag {color:#53b7ff;font-size:.66rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere;}
+        html[data-theme="light"] .calendar-tag {color:#006cb7;}
         .calendar-date {font-weight:800;}
         .calendar-day.empty {border-color:transparent;}
         @media(max-width:639px){.calendar-grid{gap:3px}.calendar-day{min-height:61px;padding:4px;font-size:.7rem}.calendar-tag{font-size:.58rem}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:.65rem}.stat-table th,.stat-table td{padding:.5rem .35rem} #adminThemeToggle {min-width:30px;padding:4px;} }
@@ -326,45 +327,144 @@
         /* V4.1 roster directory and player profile, independent of the utility CDN. */
         .directory-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
         .directory-filters label {display:flex;flex-direction:column;min-width:0;gap:4px;color:#94a3b8;font-size:11px;font-weight:600;}
-        .directory-filters select {display:block;width:100%;min-width:0;min-height:36px;background:#131d31;color:#e2e8f0;border:1px solid #64748b50;border-radius:10px;padding:6px 8px;font-size:12px;}
+        .directory-filters select {display:block;width:100%;min-width:0;min-height:36px;background:#192940;color:#e2e8f0;border:1px solid #64748b50;border-radius:10px;padding:6px 8px;font-size:12px;}
         .roster-player {width:100%;text-align:left;cursor:pointer;transition:border-color .15s,background .15s;}
-        .roster-player:hover,.roster-player:focus-visible {border-color:#059669!important;}
-        .roster-player:focus-visible,.profile-link:focus-visible,.profile-top button:focus-visible {outline:2px solid #059669;outline-offset:2px;}
+        .roster-player:hover,.roster-player:focus-visible {border-color:#006cb7!important;}
+        .roster-player:focus-visible,.profile-link:focus-visible,.profile-top button:focus-visible {outline:2px solid #006cb7;outline-offset:2px;}
         .profile-link {display:block;max-width:100%;text-align:left;cursor:pointer;overflow-wrap:anywhere;font-weight:700;color:inherit;}
         .profile-link:hover {text-decoration:underline;text-underline-offset:3px;}
-        .player-profile-dialog {position:fixed;inset:0;margin:auto;width:min(720px,calc(100% - 24px));max-width:calc(100% - 24px);max-height: min(90vh,900px);max-height:min(90dvh,900px);padding:0;border:1px solid #334155;border-radius:20px;background:#0f172a;color:#f1f5f9;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 80px #0007;}
+        .player-profile-dialog {position:fixed;inset:0;margin:auto;width:min(720px,calc(100% - 24px));max-width:calc(100% - 24px);max-height: min(90vh,900px);max-height:min(90dvh,900px);padding:0;border:1px solid #334155;border-radius:20px;background:#142237;color:#f1f5f9;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 80px #0007;}
         .player-profile-dialog::backdrop {background:#0009;backdrop-filter:blur(3px);}
         html:has(#playerProfileDialog[open]) {overflow:hidden;}
-        .profile-top {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#0f172a;border-bottom:1px solid #64748b35;}
+        .profile-top {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#142237;border-bottom:1px solid #64748b35;}
         .profile-top h2 {font-size:14px;font-weight:800;}
         .profile-top button {display:grid;place-items:center;min-width:36px;min-height:36px;border:1px solid #64748b50;background:#172235;border-radius:10px;color:inherit;cursor:pointer;}
         .profile-content {display:grid;gap:12px;padding:16px;}
         .profile-identity {display:flex;align-items:center;gap:12px;min-width:0;}
-        .profile-number {display:grid;place-items:center;min-width:60px;min-height:60px;padding:8px;border-radius:14px;background:#05966920;border:1px solid #05966960;color:#34d399;font-weight:800;font-size:21px;}
+        .profile-number {display:grid;place-items:center;min-width:60px;min-height:60px;padding:8px;border-radius:14px;background:#006cb720;border:1px solid #006cb760;color:#53b7ff;font-weight:800;font-size:21px;}
         .profile-identity h3 {font-size:clamp(17px,4vw,23px);font-weight:800;overflow-wrap:anywhere;}
         .profile-muted {font-size:12px;color:#94a3b8;line-height:1.5;}
         .profile-round-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;}
         .profile-round {padding:8px;text-align:center;border:1px solid #64748b35;border-radius:10px;}
-        .profile-round strong {display:block;color:#34d399;font-size:20px;font-variant-numeric:tabular-nums;}
+        .profile-round strong {display:block;color:#53b7ff;font-size:20px;font-variant-numeric:tabular-nums;}
         .profile-event {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #64748b30;font-size:12px;}
         .profile-event:last-child {border-bottom:0;}
         html[data-theme="light"] .directory-filters label,html[data-theme="light"] .profile-muted {color:#4f6076;}
-        html[data-theme="light"] .directory-filters select,html[data-theme="light"] .player-profile-dialog,html[data-theme="light"] .profile-top {background:#fff;color:#18263c;border-color:#dce4ee;}
-        html[data-theme="light"] .profile-top button {background:#f4f7fb;border-color:#dce4ee;}
-        html[data-theme="light"] .profile-number,html[data-theme="light"] .profile-round strong {color:#087443;}
+        html[data-theme="light"] .directory-filters select,html[data-theme="light"] .player-profile-dialog,html[data-theme="light"] .profile-top {background:#fff;color:#142b42;border-color:#d8e4ee;}
+        html[data-theme="light"] .profile-top button {background:#f4f7fa;border-color:#d8e4ee;}
+        html[data-theme="light"] .profile-number,html[data-theme="light"] .profile-round strong {color:#006cb7;}
         @media(max-width:639px) {.directory-filters {grid-template-columns:repeat(2,minmax(0,1fr));}.directory-filters label:last-child {grid-column:1/-1;} .profile-content{padding:12px;}.profile-event {flex-wrap:wrap;} .player-profile-dialog{width:calc(100% - 16px);max-width:calc(100% - 16px);}}
+        /* V4.2: news portal and editor, both themes. */
+        :root{--news-surface:#192940;--news-border:#ffffff1a;--news-text:#eef3fa;--news-muted:#a9b8cb;--news-accent:#53b7ff;--news-field:#142237;--news-hover:#1c2b41}
+        html[data-theme="light"]{--news-surface:#fff;--news-border:#d8e4ee;--news-text:#16263b;--news-muted:#506176;--news-accent:#006cb7;--news-field:#f7f9fc;--news-hover:#eaf4fc}
+        .news-box{background:var(--news-surface);color:var(--news-text);border:1px solid var(--news-border);border-radius:16px;padding:16px;min-width:0}
+        .news-box h1{font-size:clamp(1.45rem,3vw,2.2rem);line-height:1.25;font-weight:800;overflow-wrap:anywhere;margin:0}
+        .news-box h3{font-weight:800;line-height:1.35;font-size:1.06rem;overflow-wrap:anywhere;margin:0}
+        .news-box h4{font-size:.88rem;font-weight:750;margin:0 0 5px}
+        .news-muted{color:var(--news-muted);font-size:.8rem;line-height:1.6;overflow-wrap:anywhere}
+        .news-meta{font-size:.72rem;font-weight:750;letter-spacing:.02em;color:var(--news-accent);overflow-wrap:anywhere}
+        .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+        .news-card{overflow:hidden;padding:0;transition:border-color .2s}
+        .news-card:hover{border-color:var(--news-accent)}
+        .news-card-link{display:block;color:inherit;text-decoration:none}
+        .news-card-text{padding:16px;display:grid;gap:8px}
+        .news-feature{grid-column:1/-1}
+        .news-feature h3{font-size:1.4rem}
+        .news-feature .news-card-link{display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
+        .news-feature .news-card-link:not(:has(.news-photo)){grid-template-columns:1fr}
+        .news-photo{background:var(--news-field);border-radius:10px;overflow:hidden;position:relative;min-height:90px;display:grid;place-items:center}
+        .news-photo-label{font-size:.75rem;color:var(--news-muted);padding:12px}
+        .news-photo img{display:block;max-width:100%;width:100%;height:auto;object-fit:contain}
+        .news-photo img[hidden],.news-photo-label[hidden]{display:none!important}
+        .news-cover{aspect-ratio:16/9}
+        .news-cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+        .news-card .news-photo{border-radius:0}
+        .news-more{color:var(--news-accent);font-weight:750;font-size:.8rem}
+        .news-article{max-width:850px;margin:0 auto;display:grid;gap:16px;padding:clamp(14px,3vw,30px)}
+        .news-lead{font-size:1.04rem;font-weight:600;line-height:1.7;color:var(--news-muted);overflow-wrap:anywhere}
+        .news-body{font-size:1rem;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+        .news-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+        .news-button{border:1px solid var(--news-border);background:var(--news-field);color:var(--news-text);padding:8px 12px;border-radius:9px;font-size:.8rem;line-height:1.25;font-weight:700;cursor:pointer}
+        .news-button:hover{background:var(--news-hover)}
+        .news-button:disabled{opacity:.5;cursor:not-allowed}
+        .news-primary{color:#fff!important;background:#006cb7!important;border-color:#006cb7}
+        .news-danger{color:#ef4444!important}
+        .news-results{display:grid;gap:10px;background:var(--news-field);font-size:.88rem}
+        .news-result{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-size:.8rem;padding:10px;border-bottom:1px solid var(--news-border);overflow-wrap:anywhere}
+        .news-result span:last-child{text-align:right}
+        .news-result strong{color:var(--news-accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+        #newsAdminContent{display:grid;gap:14px}
+        .news-admin-list,.news-form{display:grid;gap:14px}
+        .news-admin-items{display:grid;gap:5px;max-height:260px;overflow:auto}
+        .news-admin-item{border:1px solid var(--news-border);background:var(--news-field);padding:10px;border-radius:9px;text-align:left;display:grid;gap:5px;overflow-wrap:anywhere}
+        .news-admin-item span{font-size:.72rem;color:var(--news-muted)}
+        .news-admin-item.selected{border-color:var(--news-accent)}
+        .news-form label{display:grid;gap:6px;font-weight:700;font-size:.82rem;min-width:0}
+        .news-field{display:block;width:100%;background:var(--news-field);color:var(--news-text);border:1px solid var(--news-border);border-radius:10px;padding:10px;font:inherit;font-weight:400;min-width:0}
+        .news-field:focus{outline:2px solid var(--news-accent);outline-offset:1px}
+        .news-form-grid,.news-admin-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .news-check{display:flex!important;align-items:center;gap:8px!important;font-weight:500!important}
+        .news-file-label{margin-top:12px;border:1px dashed var(--news-border);background:var(--news-field);padding:12px;border-radius:10px;overflow:hidden;color:var(--news-accent)}
+        .news-file-label input{width:100%;max-width:100%;font-size:.75rem;color:var(--news-muted)}
+        .news-image-edit{border:1px solid var(--news-border);border-radius:12px;overflow:hidden;padding:6px;min-width:0}
+        .news-image-edit .news-photo{aspect-ratio:4/3}
+        .news-image-edit .news-photo img{height:100%;object-fit:contain}
+        .news-image-edit .news-actions{padding-top:6px;justify-content:flex-start}
+        @media(max-width:640px){.news-grid{grid-template-columns:1fr}.news-feature .news-card-link{display:block}.news-feature h3{font-size:1.15rem}.news-box{padding:13px}.news-card{padding:0}.news-form-grid{grid-template-columns:1fr}.news-admin-images{gap:7px}.news-article{gap:13px}.news-body{font-size:.94rem}.news-result{font-size:.72rem;padding:8px 0}}
+
+        /* V4.3: SUU blue brand. Status and result colors remain semantic. */
+        html[data-theme="light"] [class~="text-emerald-300"],
+        html[data-theme="light"] [class~="text-emerald-400"] { color:#087443 !important; }
+        html[data-theme="light"] [class~="bg-emerald-600"],
+        html[data-theme="light"] [class~="bg-emerald-500"] { background-color:#087443 !important; }
+        html[data-theme="light"] [class~="bg-emerald-600"][class~="text-white"],
+        html[data-theme="light"] [class~="bg-emerald-500"][class~="text-white"] { color:#fff !important; }
+        html[data-theme="light"] [class~="bg-brand-500"][class~="text-white"],
+        html[data-theme="light"] [class~="bg-brand-600"][class~="text-white"] { color:#fff !important; }
+        [class~="hover:bg-brand-500"]:hover { background-color:#00518c; }
+        #tab-guidelines .guideline-pages {display:grid;gap:18px;max-width:900px;margin:0 auto;}
+        .guideline-page {min-width:0;margin:0;background:var(--news-surface);border:1px solid var(--news-border);border-radius:16px;padding:clamp(8px,2vw,18px);}
+        .guideline-page figcaption {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:.82rem;font-weight:700;color:var(--news-text);}
+        .guideline-page a.guideline-scan {display:block;cursor:zoom-in;background:#fff;border:1px solid var(--news-border);border-radius:5px;overflow:hidden;}
+        .guideline-page img {display:block;width:100%;height:auto;max-width:100%;object-fit:contain;}
+        .guideline-page a:focus-visible {outline:2px solid var(--news-accent);outline-offset:2px;}
+        .guideline-actions {display:flex;gap:8px;flex-wrap:wrap;}
+        .guideline-actions a {text-decoration:none;color:var(--news-accent);}
+        #guidelinesStatus:empty {display:none;}
+        @media(max-width:640px){.guideline-page{padding:8px;}.guideline-page figcaption{font-size:.75rem;}.guideline-actions .news-button{padding:7px 9px;font-size:.72rem;}}
+
+        /* V4.4: schedule home, next round first and subdued completed results. */
+        :root {--schedule-next:#53b7ff;--schedule-next-bg:#183b58;--schedule-next-border:#4389ba;--schedule-done:#a1d8b7;--schedule-done-bg:#192e2b;--schedule-done-hover:#203b34;--schedule-done-header:#20372f;--schedule-done-border:#355648;--schedule-done-score:#233e33;--schedule-muted:#a9b8cb;--schedule-pending:#f0c477;--schedule-pending-bg:#392e20;}
+        html[data-theme="light"] {--schedule-next:#00518c;--schedule-next-bg:#eaf4fc;--schedule-next-border:#79b5df;--schedule-done:#23613f;--schedule-done-bg:#f0f7f1;--schedule-done-hover:#e4f1e7;--schedule-done-header:#e5f1e8;--schedule-done-border:#c0d9c7;--schedule-done-score:#dceee1;--schedule-muted:#4f6076;--schedule-pending:#854b08;--schedule-pending-bg:#fff2dc;}
+        #tab-schedule .schedule-section-label {display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:800;letter-spacing:.01em;color:var(--schedule-muted);margin-top:18px;}
+        #tab-schedule .schedule-section-label::after {content:"";height:1px;flex:1;background:var(--news-border);}
+        #tab-schedule .schedule-round-next {border:2px solid var(--schedule-next-border);}
+        #tab-schedule .schedule-round-next .schedule-round-header {background:var(--schedule-next-bg) !important;}
+        #tab-schedule .schedule-round-finished {border-color:var(--schedule-done-border);box-shadow:none;}
+        #tab-schedule .schedule-round-finished .schedule-round-header {background:var(--schedule-done-header) !important;border-color:var(--schedule-done-border);}
+        #tab-schedule .schedule-round-finished .schedule-round-title {color:var(--schedule-done) !important;background:var(--schedule-done-score);border-color:var(--schedule-done-border);}
+        #tab-schedule .schedule-finished-row {background:var(--schedule-done-bg);}
+        #tab-schedule .schedule-finished-row:hover {background:var(--schedule-done-hover);}
+        #tab-schedule .schedule-finished-row .team-name {color:var(--schedule-done) !important;}
+        #tab-schedule .schedule-score-finished {background:var(--schedule-done-score);border:1px solid var(--schedule-done-border);color:var(--schedule-done);}
+        #tab-schedule .schedule-state-label {display:inline-flex;align-items:center;gap:5px;border-radius:7px;padding:4px 8px;font-size:10px;font-weight:800;line-height:1.3;}
+        #tab-schedule .schedule-state-next {background:var(--schedule-next-bg);color:var(--schedule-next);border:1px solid var(--schedule-next-border);}
+        #tab-schedule .schedule-state-done {background:var(--schedule-done-score);color:var(--schedule-done);}
+        #tab-schedule .schedule-state-pending {background:var(--schedule-pending-bg);color:var(--schedule-pending);}
+        #tab-schedule .schedule-state-live {background:var(--schedule-done-score);color:var(--schedule-done);}
+        #tab-schedule .schedule-score-finished-label {color:var(--schedule-done);}
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
 
     <!-- ================= STICKY HEADER & 4-TAB NAVIGATION ================= -->
-    <header class="sticky top-0 z-40 bg-[#0f172a]/95 backdrop-blur-xl border-b border-white/[0.08]">
+    <header class="sticky top-0 z-40 bg-[#142237]/95 backdrop-blur-xl border-b border-white/[0.08]">
         <div class="max-w-5xl mx-auto px-3 sm:px-5">
             <!-- Top Brand & Controls Row -->
             <div class="flex items-center justify-between h-16 gap-2">
                 <!-- Left: Emblem + League Title -->
                 <div onclick="switchMainTab('schedule')" class="flex items-center gap-2.5 cursor-pointer min-w-0 group">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-display font-extrabold text-xs tracking-tight shadow-lg shadow-emerald-500/20 shrink-0 group-hover:scale-105 transition-transform">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white font-display font-extrabold text-xs tracking-tight shadow-lg shadow-brand-500/20 shrink-0 group-hover:scale-105 transition-transform">
                         SUU
                     </div>
                     <div class="min-w-0">
@@ -372,7 +472,7 @@
                             <h1 id="hdrLeagueTitle" class="font-display font-extrabold text-[13px] sm:text-base md:text-lg text-white leading-tight truncate">
                                 FC SUU FUTSAL LEAGUE
                             </h1>
-                            <span id="hdrSeasonBadge" class="font-display font-bold text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                            <span id="hdrSeasonBadge" class="font-display font-bold text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 shrink-0">
                                 2026 он
                             </span>
                         </div>
@@ -418,6 +518,8 @@
                 </button>
                 <button type="button" onclick="switchMainTab('stats')" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span>📊</span><span>Статистик</span></button>
                 <button type="button" onclick="switchMainTab('calendar')" id="nav-calendar" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span>📅</span><span>Календарь</span></button>
+                <button type="button" onclick="switchMainTab('news')" id="nav-news" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span>📰</span><span>Мэдээ</span></button>
+                <button type="button" onclick="switchMainTab('guidelines')" id="nav-guidelines" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span>📄</span><span>Удирдамж</span></button>
             </nav>
         </div>
     </header>
@@ -427,7 +529,7 @@
         <div id="syncNotice" hidden class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 space-y-2" role="status">
             <p id="syncNoticeText"></p>
             <div class="flex flex-wrap items-center gap-3">
-                <button type="button" onclick="retrySheetsConnection()" class="px-3 py-2 bg-[#131d31] rounded-lg font-bold text-white">↻ Дахин холбох</button>
+                <button type="button" onclick="retrySheetsConnection()" class="px-3 py-2 bg-[#192940] rounded-lg font-bold text-white">↻ Дахин холбох</button>
                 <a id="apiCheckLink" target="_blank" rel="noopener noreferrer" class="underline">API шалгах</a>
             </div>
         </div>
@@ -471,7 +573,7 @@
                     </div>
 
                     <!-- 3 View Modes Segmented Bar: Товч | Дэлгэрэнгүй | Сүүлийн 5 тоглолт -->
-                    <div id="standingsModes" class="inline-flex p-1 rounded-xl bg-[#0f172a] border border-white/[0.08] self-start sm:self-auto">
+                    <div id="standingsModes" class="inline-flex p-1 rounded-xl bg-[#142237] border border-white/[0.08] self-start sm:self-auto">
                         <button type="button" onclick="setTableMode('compact')" id="tmode-compact" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all">
                             Товч
                         </button>
@@ -502,7 +604,7 @@
                 <!-- FIFA Tie-Breaker Rules Card -->
                 <div class="fotmob-card rounded-2xl p-4 text-xs text-slate-300 space-y-1.5">
                     <div class="font-display font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-scale-balanced text-emerald-400"></i>
+                        <i class="fa-solid fa-scale-balanced text-brand-400"></i>
                         <span id="tieBreakerTitle">Оноо тэнцсэн үеийн эрэмбэ (FIFA футзалын стандарт)</span>
                     </div>
                     <p id="tieBreakerText" class="text-slate-400 leading-relaxed">
@@ -545,7 +647,7 @@
 
                 <div class="relative w-full sm:w-64">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="scorerSearchInput" oninput="renderScorersTab()" placeholder="Тамирчин эсвэл багаар хайх..." class="w-full bg-[#131d31] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                    <input type="text" id="scorerSearchInput" oninput="renderScorersTab()" placeholder="Тамирчин эсвэл багаар хайх..." class="w-full bg-[#192940] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
                 </div>
             </div>
 
@@ -575,7 +677,7 @@
                     </div>
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="search" id="directorySearchInput" aria-label="Тоглогч хайх" oninput="renderPlayerDirectory()" placeholder="Нэр, #дугаар, баг хайх..." class="w-full bg-[#131d31] border border-white/[0.08] rounded-xl pl-8 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        <input type="search" id="directorySearchInput" aria-label="Тоглогч хайх" oninput="renderPlayerDirectory()" placeholder="Нэр, #дугаар, баг хайх..." class="w-full bg-[#192940] border border-white/[0.08] rounded-xl pl-8 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
                     </div>
                     <div class="directory-filters">
                         <label>Баг<select id="directoryTeamFilter" onchange="renderPlayerDirectory()"></select></label>
@@ -598,7 +700,7 @@
                 <div class="fotmob-card rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto custom-scrollbar">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-[#0f172a] text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
+                            <thead class="bg-[#142237] text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
                                 <tr><th class="py-3 px-3 w-12">#</th><th class="py-3 px-3">Тоглогч</th><th class="py-3 px-3 text-center" title="Бүртгэгдсэн гоол">⚽</th><th class="py-3 px-3 text-center" title="Шар карт">🟨</th><th class="py-3 px-3 text-center" title="Улаан карт">🟥</th></tr>
                             </thead>
                             <tbody id="directoryTableBody" class="divide-y divide-white/[0.06]"></tbody>
@@ -622,16 +724,33 @@
             </div>
             <div id="calendarDetails" class="space-y-3"></div>
         </section>
+        <section id="tab-news" class="hidden space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-xl font-display font-extrabold text-white">Лигийн мэдээ</h2><p class="text-xs text-slate-400 mt-1">Тойргийн тойм, онцлох амжилт, зарлал</p></div><button type="button" class="news-button" onclick="refreshPublicNews(true)">↻ Шинэчлэх</button></div>
+            <div id="newsContent" class="space-y-3" aria-live="polite"><p class="news-muted">Мэдээ ачаалж байна…</p></div>
+        </section>
+        <section id="tab-guidelines" class="hidden space-y-4" aria-labelledby="guidelinesTitle">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div><h2 id="guidelinesTitle" class="text-xl font-display font-extrabold text-white">Тэмцээний удирдамж</h2><p class="text-xs text-slate-400 mt-1">Лигийн албан ёсны удирдамжийн сканнердсан хуудсууд</p></div>
+                <button type="button" id="guidelinesRefresh" class="news-button" onclick="loadGuidelines(true)">↻ Шинэчлэх</button>
+            </div>
+            <p id="guidelinesStatus" class="news-box news-muted" role="status" aria-live="polite">Удирдамж ачаалж байна…</p>
+            <div id="guidelinesPages" class="guideline-pages"></div>
+        </section>
     </main>
 
     <!-- ================= FOOTER ================= -->
-    <footer class="border-t border-white/[0.07] bg-[#070c18] py-5 px-4 text-xs text-slate-500">
+    <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.1</span>
-            <button type="button" onclick="copyScoreUrl()" class="text-emerald-400 hover:text-emerald-300 font-display font-bold inline-flex items-center gap-1.5">
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V4.4</span>
+            <button type="button" onclick="copyScoreUrl()" class="text-brand-400 hover:text-brand-300 font-display font-bold inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-link text-[11px]"></i>
                 <span>Оноо хөтлөх (#score) линк хуулах</span>
             </button>
+        </div>
+        <div class="max-w-5xl mx-auto mt-4 pt-4 border-t border-white/[0.07] text-center leading-relaxed">
+            <p class="text-slate-400"><i class="fa-solid fa-code mr-1" aria-hidden="true"></i> Designed &amp; Developed by</p>
+            <p class="text-slate-200 font-semibold mt-1">Б.Галбадрах (Raging Fire)</p>
+            <a href="mailto:glbdrkh@gmail.com" class="inline-block mt-1 text-brand-400 hover:text-brand-300 break-all underline-offset-4 hover:underline"><i class="fa-regular fa-envelope mr-1" aria-hidden="true"></i>glbdrkh@gmail.com</a>
         </div>
     </footer>
 
@@ -647,12 +766,12 @@
     <!-- ================= LOGIN & PASSWORD RECOVERY MODAL ================= -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="fotmob-card w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5 relative">
-            <button type="button" onclick="closeLoginModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-[#0f172a] text-slate-400 hover:text-white flex items-center justify-center">
+            <button type="button" onclick="closeLoginModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-[#142237] text-slate-400 hover:text-white flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg shrink-0">
                     <i class="fa-solid fa-user-shield"></i>
                 </div>
                 <div>
@@ -667,7 +786,7 @@
                     <label class="block text-xs font-display font-bold text-slate-300 mb-1.5">Username</label>
                     <div class="relative">
                         <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                        <input type="text" id="loginUserField" required autocomplete="username" placeholder="Нэвтрэх нэр" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <input type="text" id="loginUserField" required autocomplete="username" placeholder="Нэвтрэх нэр" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500">
                     </div>
                 </div>
 
@@ -675,7 +794,7 @@
                     <label class="block text-xs font-display font-bold text-slate-300 mb-1.5">Password</label>
                     <div class="relative">
                         <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                        <input type="password" id="loginPassField" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl pl-9 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <input type="password" id="loginPassField" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl pl-9 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500">
                         <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
                             <i id="loginPassEye" class="fa-regular fa-eye text-xs"></i>
                         </button>
@@ -686,12 +805,12 @@
                     Нэвтрэх нэр эсвэл нууц үг буруу байна!
                 </div>
 
-                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition-all">
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-extrabold text-sm shadow-lg shadow-brand-600/25 transition-all">
                     Нэвтрэх
                 </button>
 
                 <div class="text-center pt-1">
-                    <button type="button" onclick="switchLoginModalView('recovery')" class="text-xs font-display font-bold text-slate-400 hover:text-emerald-400 transition-colors">
+                    <button type="button" onclick="switchLoginModalView('recovery')" class="text-xs font-display font-bold text-slate-400 hover:text-brand-400 transition-colors">
                         🔑 Нууц үг мартсан / Сэргээх
                     </button>
                 </div>
@@ -701,29 +820,29 @@
             <form id="recoveryFormView" onsubmit="submitPasswordRecovery(event)" class="hidden space-y-3.5">
                 <div>
                     <label class="block text-xs font-display font-bold text-slate-300 mb-1">Сэргээх эрх</label>
-                    <select id="recUserSelect" onchange="updateRecoveryHintPreview()" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-emerald-500"></select>
+                    <select id="recUserSelect" onchange="updateRecoveryHintPreview()" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-brand-500"></select>
                 </div>
 
                 <div id="recHintBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-amber-300"></div>
 
                 <div>
                     <label class="block text-xs font-display font-bold text-slate-300 mb-1">Сэргээх код (Recovery Code)</label>
-                    <input type="password" id="recCodeField" required placeholder="Админ самбарт тохируулсан сэргээх код" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <input type="password" id="recCodeField" required placeholder="Админ самбарт тохируулсан сэргээх код" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-display font-bold text-slate-300 mb-1">Шинэ нууц үг</label>
-                    <input type="password" id="recNewPassField" required minlength="6" placeholder="Хамгийн багадаа 6 тэмдэгт" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <input type="password" id="recNewPassField" required minlength="6" placeholder="Хамгийн багадаа 6 тэмдэгт" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-display font-bold text-slate-300 mb-1">Шинэ нууц үг давтах</label>
-                    <input type="password" id="recConfirmPassField" required minlength="6" placeholder="Шинэ нууц үгийг давтана уу" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <input type="password" id="recConfirmPassField" required minlength="6" placeholder="Шинэ нууц үгийг давтана уу" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
                 </div>
 
                 <div id="recErrorMsg" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/30 px-3 py-2 text-xs font-semibold text-rose-400"></div>
 
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs shadow-lg shadow-emerald-600/25 transition-all">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-extrabold text-xs shadow-lg shadow-brand-600/25 transition-all">
                     Нууц үг шинэчлэх
                 </button>
 
@@ -738,10 +857,10 @@
 
     <!-- ================= ADMIN PANEL DRAWER / MODAL (WITH 1 MASTER SAVE BUTTON) ================= -->
     <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center sm:p-4 bg-black/85 backdrop-blur-md">
-        <div class="bg-[#0f172a] w-full max-w-4xl h-full sm:h-[92vh] sm:rounded-3xl border border-white/[0.1] shadow-2xl flex flex-col overflow-hidden">
+        <div class="bg-[#142237] w-full max-w-4xl h-full sm:h-[92vh] sm:rounded-3xl border border-white/[0.1] shadow-2xl flex flex-col overflow-hidden">
 
             <!-- Admin Sticky Header -->
-            <div class="px-4 sm:px-6 py-3.5 bg-[#131d31] border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+            <div class="px-4 sm:px-6 py-3.5 bg-[#192940] border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
                         <h3 class="font-display font-extrabold text-sm sm:text-base text-white truncate">
@@ -757,11 +876,11 @@
 
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" id="adminThemeToggle" class="theme-toggle" aria-label="Өнгөний горим солих"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Day</span></button>
-                    <button type="button" onclick="copyScoreUrl()" class="px-2.5 py-1.5 rounded-xl bg-[#0f172a] border border-white/[0.08] text-slate-300 hover:text-emerald-400 text-xs font-display font-bold flex items-center gap-1" title="#score холбоос хуулах">
+                    <button type="button" onclick="copyScoreUrl()" class="px-2.5 py-1.5 rounded-xl bg-[#142237] border border-white/[0.08] text-slate-300 hover:text-brand-400 text-xs font-display font-bold flex items-center gap-1" title="#score холбоос хуулах">
                         <i class="fa-solid fa-link text-[11px]"></i>
                         <span class="hidden sm:inline">#score</span>
                     </button>
-                    <button type="button" onclick="requestCloseAdminModal()" class="w-8 h-8 rounded-xl bg-[#0f172a] border border-white/[0.08] text-slate-400 hover:text-white flex items-center justify-center">
+                    <button type="button" onclick="requestCloseAdminModal()" class="w-8 h-8 rounded-xl bg-[#142237] border border-white/[0.08] text-slate-400 hover:text-white flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -774,7 +893,7 @@
             </div>
 
             <!-- Admin Sub-Navigation Tabs -->
-            <div id="adminSubTabs" class="px-3 sm:px-6 py-2 bg-[#0f172a] border-b border-white/[0.08] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-display font-bold shrink-0"></div>
+            <div id="adminSubTabs" class="px-3 sm:px-6 py-2 bg-[#142237] border-b border-white/[0.08] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-display font-bold shrink-0"></div>
 
             <!-- Scrollable Admin Workspace -->
             <div id="adminWorkspace" class="p-3.5 sm:p-6 overflow-y-auto custom-scrollbar flex-grow space-y-5">
@@ -784,11 +903,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
                             <label class="block text-[11px] font-display font-bold uppercase text-slate-400 mb-1">Тойрог</label>
-                            <select id="admRoundFilter" onchange="onAdminRoundFilterChange()" class="w-full bg-[#131d31] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-emerald-500"></select>
+                            <select id="admRoundFilter" onchange="onAdminRoundFilterChange()" class="w-full bg-[#192940] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-brand-500"></select>
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-[11px] font-display font-bold uppercase text-slate-400 mb-1">Тоглолт сонгох</label>
-                            <select id="admMatchSelect" onchange="changeAdminMatch()" class="w-full bg-[#131d31] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-emerald-500"></select>
+                            <select id="admMatchSelect" onchange="changeAdminMatch()" class="w-full bg-[#192940] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-brand-500"></select>
                         </div>
                     </div>
 
@@ -800,10 +919,10 @@
                 <div id="aview-schedule" class="hidden space-y-4">
                     <div class="fotmob-card rounded-2xl p-3.5 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div class="flex items-start gap-2.5">
-                            <i class="fa-solid fa-circle-info text-emerald-400 mt-0.5"></i>
+                            <i class="fa-solid fa-circle-info text-brand-400 mt-0.5"></i>
                             <span>Тойргийн огноо, өнжих баг, тоглолтын төлөв, цаг болон багуудын оноолтыг засаад доорх <strong>💾 Бүх өөрчлөлтийг хадгалах</strong> товчийг дарна уу.</span>
                         </div>
-                        <button type="button" id="admAddRoundBtn" onclick="addDraftRound()" class="hidden px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/35 font-display font-bold whitespace-nowrap shrink-0">
+                        <button type="button" id="admAddRoundBtn" onclick="addDraftRound()" class="hidden px-3 py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 font-display font-bold whitespace-nowrap shrink-0">
                             + Шинэ тойрог нэмэх
                         </button>
                     </div>
@@ -832,10 +951,10 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                             <input type="hidden" id="admEditPlayerId" value="">
-                            <input type="text" id="admPName" placeholder="Тоглогчийн нэр *" class="lg:col-span-2 bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
-                            <select id="admPTeam" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white font-bold"></select>
-                            <input type="text" id="admPNumber" placeholder="Дугаар (#8)" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-mono text-white">
-                            <select id="admPPos" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="text" id="admPName" placeholder="Тоглогчийн нэр *" class="lg:col-span-2 bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+                            <select id="admPTeam" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white font-bold"></select>
+                            <input type="text" id="admPNumber" placeholder="Дугаар (#8)" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-mono text-white">
+                            <select id="admPPos" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
                                 <option value="Довтлогч">Довтлогч</option>
                                 <option value="Хамгаалагч">Хамгаалагч</option>
                                 <option value="Хаалгач">Хаалгач</option>
@@ -843,10 +962,10 @@
                         </div>
                         <div class="flex items-center justify-between pt-1">
                             <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer">
-                                <input type="checkbox" id="admPCaptain" class="rounded accent-emerald-500">
+                                <input type="checkbox" id="admPCaptain" class="rounded accent-brand-500">
                                 <span>Багийн ахлагч (C)</span>
                             </label>
-                            <button type="button" onclick="applyDraftPlayerForm()" id="admPApplyBtn" class="px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/35 text-xs font-display font-bold">
+                            <button type="button" onclick="applyDraftPlayerForm()" id="admPApplyBtn" class="px-4 py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 text-xs font-display font-bold">
                                 + Жагсаалтад нэмэх
                             </button>
                         </div>
@@ -855,8 +974,8 @@
                     <div class="fotmob-card rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span id="admRosterTotalLabel" class="text-xs font-display font-bold text-slate-400"></span>
-                            <select id="admRosterTeamFilter" onchange="renderDraftPlayersList()" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white max-w-full"></select>
-                            <input type="text" id="admRosterFilterInput" oninput="renderDraftPlayersList()" placeholder="Тоглогч, баг хайх..." class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white w-44">
+                            <select id="admRosterTeamFilter" onchange="renderDraftPlayersList()" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white max-w-full"></select>
+                            <input type="text" id="admRosterFilterInput" oninput="renderDraftPlayersList()" placeholder="Тоглогч, баг хайх..." class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white w-44">
                         </div>
                         <div id="admRosterItems" class="max-h-80 overflow-y-auto custom-scrollbar divide-y divide-white/[0.06]"></div>
                     </div>
@@ -869,7 +988,7 @@
                             <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-400">
                                 Вебийн гарчиг, тайлбар & Дүрмийн текстүүд (Dashboard)
                             </h4>
-                            <button type="button" onclick="resetDraftSettingsToDefaults()" class="text-[11px] font-display font-bold text-slate-400 hover:text-emerald-400">
+                            <button type="button" onclick="resetDraftSettingsToDefaults()" class="text-[11px] font-display font-bold text-slate-400 hover:text-brand-400">
                                 Анхны текст рүү буцаах
                             </button>
                         </div>
@@ -903,7 +1022,7 @@
                                     Давхар засварын үед зөрөөгүй өөрчлөлтүүдийг нэгтгэнэ. Ижил мэдээлэл зөрвөл сүүлийн хадгалсан хувилбар хэвээр үлдэж, шинэ draft архивлагдана.
                                 </p>
                             </div>
-                            <button type="button" onclick="loadConflictArchive()" class="px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-white/[0.08] text-slate-300 hover:text-white text-[11px] font-display font-bold shrink-0">
+                            <button type="button" onclick="loadConflictArchive()" class="px-2.5 py-1.5 rounded-lg bg-[#142237] border border-white/[0.08] text-slate-300 hover:text-white text-[11px] font-display font-bold shrink-0">
                                 ↻ Шинэчлэх
                             </button>
                         </div>
@@ -935,15 +1054,16 @@
                     </div>
                 </div>
 
+                <div id="aview-news" class="hidden space-y-4"><div id="newsAdminContent"></div></div>
             </div>
 
             <!-- ================= ONE STICKY MASTER SAVE BAR ================= -->
-            <div class="admin-save-bar px-4 sm:px-6 py-3.5 bg-[#131d31] border-t border-white/[0.1] flex items-center justify-between gap-3 shrink-0">
-                <button type="button" onclick="requestCloseAdminModal()" class="px-4 py-2.5 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-white/[0.1] text-slate-300 font-display font-bold text-xs sm:text-sm transition-colors">
+            <div class="admin-save-bar px-4 sm:px-6 py-3.5 bg-[#192940] border-t border-white/[0.1] flex items-center justify-between gap-3 shrink-0">
+                <button type="button" onclick="requestCloseAdminModal()" class="px-4 py-2.5 rounded-xl bg-[#142237] hover:bg-slate-800 border border-white/[0.1] text-slate-300 font-display font-bold text-xs sm:text-sm transition-colors">
                     Болих
                 </button>
 
-                <button type="button" id="masterSaveBtn" onclick="handleMasterSave()" class="flex-1 sm:flex-initial sm:min-w-[260px] px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all">
+                <button type="button" id="masterSaveBtn" onclick="handleMasterSave()" class="flex-1 sm:flex-initial sm:min-w-[260px] px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all">
                     <span>💾 Бүх өөрчлөлтийг хадгалах</span>
                 </button>
             </div>
@@ -959,7 +1079,7 @@
             <h4 id="confirmDialogTitle" class="text-base font-display font-extrabold text-white">Баталгаажуулах</h4>
             <p id="confirmDialogText" class="text-xs text-slate-400 leading-relaxed"></p>
             <div class="flex items-center gap-2.5 pt-2">
-                <button type="button" id="confirmCancelBtn" class="w-1/2 py-2.5 rounded-xl bg-[#0f172a] border border-white/[0.08] text-slate-300 text-xs font-display font-bold">
+                <button type="button" id="confirmCancelBtn" class="w-1/2 py-2.5 rounded-xl bg-[#142237] border border-white/[0.08] text-slate-300 text-xs font-display font-bold">
                     Буцах
                 </button>
                 <button type="button" id="confirmAcceptBtn" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-extrabold">
@@ -984,7 +1104,7 @@
         async function apiRequest(action = "read", fields = {}) {
             if (!apiConfigured()) throw new Error("Set API_URL to the Web app /exec URL in index.html.");
             const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), action === "save" ? 90000 : 30000);
+            const timeout = setTimeout(() => controller.abort(), ["save","newsSave","newsDelete"].includes(action) ? 90000 : 30000);
             try {
                 const opts = {method: action === "read" ? "GET" : "POST", redirect: "follow", credentials: "omit", signal: controller.signal};
                 if (action !== "read") {
@@ -1479,7 +1599,7 @@
 
             if (singleButton) {
                 cancelBtn.classList.add("hidden");
-                acceptBtn.className = "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-display font-extrabold";
+                acceptBtn.className = "w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-display font-extrabold";
             } else {
                 cancelBtn.classList.remove("hidden");
                 acceptBtn.className = "w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-extrabold";
@@ -1567,7 +1687,7 @@
             } catch (err) {
                 if (epoch === syncEpoch && !saving) setConnectionIndicator(false, err.message || "Сервер хариу өгсөнгүй.");
                 console.warn("Sheets sync:", err.message);
-            } finally { pollBusy = false; }
+            } finally { pollBusy = false; if(activeMainTab==='news')refreshPublicNews(); }
         }
         async function initSheetsConnection() {
             await refreshFromSheets();
@@ -1608,6 +1728,7 @@
             catch (err) { showToast(err.message, "error"); }
         }
         async function handleMasterSave() {
+            if(activeAdminSubTab==='news')return saveNews();
             if (!adminDraft || !currentUser || saving) return;
             if (serverApiVersion !== 2) { showToast("Apps Script-ийн Code.gs-г шинэчлээд Deploy → Manage deployments → New version хийнэ үү.", "error"); return; }
             if (!synced || !Number.isInteger(draftBaseRevision) || draftBaseRevision < 1) {
@@ -1676,7 +1797,7 @@
 
             if (!currentUser) {
                 box.innerHTML = `
-                    <button type="button" onclick="openLoginModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs shadow-md shadow-emerald-600/20 transition-all">
+                    <button type="button" onclick="openLoginModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-bold text-xs shadow-md shadow-brand-600/20 transition-all">
                         Нэвтрэх
                     </button>
                 `;
@@ -1684,12 +1805,12 @@
             }
 
             box.innerHTML = `
-                <button type="button" onclick="openAdminModal()" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center gap-1.5">
+                <button type="button" onclick="openAdminModal()" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-bold text-xs shadow-md shadow-brand-600/20 flex items-center gap-1.5">
                     <span>⚙️</span>
                     <span class="hidden sm:inline">Админ самбар</span>
                     <span class="sm:hidden">Админ</span>
                 </button>
-                <button type="button" onclick="logoutAdmin()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#131d31] hover:bg-rose-500/20 border border-white/[0.08] text-slate-300 hover:text-rose-400 flex items-center justify-center transition-colors" title="Гарах">
+                <button type="button" onclick="logoutAdmin()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#192940] hover:bg-rose-500/20 border border-white/[0.08] text-slate-300 hover:text-rose-400 flex items-center justify-center transition-colors" title="Гарах">
                     <i class="fa-solid fa-right-from-bracket text-xs"></i>
                 </button>
             `;
@@ -1717,21 +1838,25 @@
             document.title = `${s.leagueTitle} • ${s.seasonBadge}`;
         }
 
-        function switchMainTab(tabId) {
+        function switchMainTab(tabId, updateUrl = true) {
+            const tabs = ["schedule", "standings", "scorers", "teams", "stats", "calendar", "news", "guidelines"];
+            if(!tabs.includes(tabId))tabId='schedule';
+            if(updateUrl){newsDetailId='';setPublicRoute(tabId);}
             activeMainTab = tabId;
-            const tabs = ["schedule", "standings", "scorers", "teams", "stats", "calendar"];
             tabs.forEach(t => {
                 const navBtn = document.getElementById(`nav-${t}`);
                 const sec = document.getElementById(`tab-${t}`);
                 if (sec) sec.classList.toggle("hidden", t !== tabId);
                 if (navBtn) {
                     navBtn.className = t === tabId
-                        ? "px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/35"
+                        ? "px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 bg-brand-500/15 text-brand-400 border border-brand-500/35"
                         : "px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 text-slate-400 hover:text-white border border-transparent";
                 }
             });
             if (tabId === "stats") renderStatistics();
             if (tabId === "calendar") renderCalendar();
+            if (tabId === "news") {renderNewsContent();refreshPublicNews();}
+            if (tabId === "guidelines") loadGuidelines();
         }
 
         // 8. TAB 1: SCHEDULE TAB
@@ -1766,6 +1891,29 @@
             renderScheduleTab();
         }
 
+        // V4.4: group by actual saved match status, not by date alone.
+        function buildHomeScheduleEntries(rounds, matches, roundFilter, teamFilter, today) {
+            const compareDate = (a,b) => String(a.round.dateISO || '9999-12-31').localeCompare(String(b.round.dateISO || '9999-12-31')) || Number(a.round.round)-Number(b.round.round);
+            const entries = rounds.filter(r => roundFilter === "ALL" || teamFilter || String(r.round) === String(roundFilter)).map(r => {
+                const roundMatches = matches.filter(m => Number(m.round) === Number(r.round) && (!teamFilter || m.homeTeamId === teamFilter || m.awayTeamId === teamFilter)).sort((a,b)=>String(a.time || '').localeCompare(String(b.time || '')));
+                const done = roundMatches.filter(m=>m.status === 'finished').length;
+                const live = roundMatches.some(m=>m.status === 'live');
+                const allDone = roundMatches.length > 0 && done === roundMatches.length;
+                const hasUpcoming = roundMatches.some(m=>m.status === 'upcoming');
+                const dateKnown = /^\d{4}-\d{2}-\d{2}$/.test(r.dateISO || '');
+                const overdue = !live && hasUpcoming && dateKnown && r.dateISO < today;
+                const future = !live && hasUpcoming && dateKnown && r.dateISO >= today;
+                return {round:r,matches:roundMatches,done,live,allDone,overdue,future};
+            }).filter(e=>!teamFilter || e.matches.length);
+            // Choose the next round from all upcoming rounds in the current view.
+            const next = entries.filter(e=>e.future).sort(compareDate)[0];
+            for (const e of entries) {
+                e.isNext = e === next;
+                e.group = e.live ? 0 : e.isNext ? 1 : e.future ? 2 : e.overdue ? 3 : e.allDone ? 5 : 4;
+            }
+            return entries.sort((a,b)=>a.group-b.group || (a.group===5 ? compareDate(b,a) : compareDate(a,b)));
+        }
+
         function renderScheduleTab() {
             const pillsBar = document.getElementById("roundPillsBar");
             const teamBanner = document.getElementById("teamScheduleFilterBanner");
@@ -1783,8 +1931,8 @@
                 return `
                     <button type="button" onclick="selectRoundFilter('${p.key}')" aria-pressed="${isSelected}" class="px-3.5 py-2 rounded-full text-xs font-display font-bold whitespace-nowrap transition-all ${
                         isSelected
-                            ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25"
-                            : "bg-[#131d31] text-slate-300 border border-white/[0.08] hover:border-emerald-500/40"
+                            ? "bg-brand-600 text-white shadow-md shadow-brand-600/25"
+                            : "bg-[#192940] text-slate-300 border border-white/[0.08] hover:border-brand-500/40"
                     }">
                         ${esc(p.text)}
                     </button>
@@ -1797,11 +1945,11 @@
                 const fTeam = getTeamById(selectedTeamScheduleFilter);
                 teamBanner.classList.remove("hidden");
                 teamBanner.innerHTML = `
-                    <div class="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
-                        <span class="font-display font-bold text-emerald-300">
+                    <div class="px-3.5 py-2.5 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-between gap-2 text-xs">
+                        <span class="font-display font-bold text-brand-300">
                             Шүүлтүүр: ${esc(fTeam.emoji)} ${esc(fTeam.name)} багийн бүх тоглолт
                         </span>
-                        <button type="button" onclick="clearTeamScheduleFilter()" class="px-2.5 py-1 rounded-lg bg-[#0f172a] text-slate-300 hover:text-white font-display font-bold">
+                        <button type="button" onclick="clearTeamScheduleFilter()" class="px-2.5 py-1 rounded-lg bg-[#142237] text-slate-300 hover:text-white font-display font-bold">
                             ✕ Буцах
                         </button>
                     </div>
@@ -1811,21 +1959,15 @@
                 teamBanner.innerHTML = "";
             }
 
-            // Filter Rounds & Matches
-            const roundsToShow = selectedRoundFilter === "ALL" || selectedTeamScheduleFilter
-                ? appState.rounds
-                : appState.rounds.filter(r => String(r.round) === String(selectedRoundFilter));
-
-            cardsContainer.innerHTML = roundsToShow.map(r => {
-                let roundMatches = appState.matches
-                    .filter(m => Number(m.round) === Number(r.round))
-                    .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
-                if (selectedTeamScheduleFilter) {
-                    roundMatches = roundMatches.filter(
-                        m => m.homeTeamId === selectedTeamScheduleFilter || m.awayTeamId === selectedTeamScheduleFilter
-                    );
-                }
-                if (roundMatches.length === 0 && selectedTeamScheduleFilter) return "";
+            // All rounds stay accessible, with live and next fixtures first.
+            const entries = buildHomeScheduleEntries(appState.rounds, appState.matches, selectedRoundFilter, selectedTeamScheduleFilter, todayISO());
+            const showGroups = selectedRoundFilter === 'ALL' || !!selectedTeamScheduleFilter;
+            const groupLabels = ['Явагдаж буй тоглолт', 'Дараагийн тоглолтууд', 'Удахгүй болох тойргууд', 'Үр дүн хүлээгдэж буй тойргууд', 'Бусад тойрог', 'Дууссан тоглолтууд'];
+            cardsContainer.innerHTML = entries.map((entry,index) => {
+                const {round:r,matches:roundMatches,done,live,allDone,overdue,isNext} = entry;
+                const groupTitle = showGroups && (index === 0 || entries[index-1].group !== entry.group) ? `<h3 class="schedule-section-label">${groupLabels[entry.group]}</h3>` : '';
+                const stateLabel = live ? '<span class="schedule-state-label schedule-state-live">● LIVE</span>' : isNext && showGroups ? '<span class="schedule-state-label schedule-state-next">Дараагийн тойрог</span>' : allDone ? '<span class="schedule-state-label schedule-state-done">✓ Дууссан</span>' : overdue ? '<span class="schedule-state-label schedule-state-pending">Үр дүн хүлээгдэж байна</span>' : '';
+                const roundClass = allDone ? 'schedule-round-finished' : (isNext && showGroups) ? 'schedule-round-next' : '';
 
                 const attendingNames = r.attending.map(tid => {
                     const t = getTeamById(tid);
@@ -1836,12 +1978,14 @@
                 const matchRowsHtml = roundMatches.map(m => renderMatchRowAndDetails(m)).join("") || `<p class="p-4 text-xs text-slate-400">Энэ тойрогт тоглолт бүртгэгдээгүй байна.</p>`;
 
                 return `
-                    <div class="fotmob-card rounded-2xl overflow-hidden shadow-lg">
+                    ${groupTitle}
+                    <div class="fotmob-card rounded-2xl overflow-hidden shadow-lg ${roundClass}" data-schedule-round="${Number(r.round)}">
                         <!-- Round Card Header -->
-                        <div class="px-3.5 sm:px-5 py-3 bg-[#0f172a] border-b border-white/[0.08] space-y-2">
+                        <div class="schedule-round-header px-3.5 sm:px-5 py-3 bg-[#142237] border-b border-white/[0.08] space-y-2">
+                            ${stateLabel ? `<div class="flex items-center justify-between gap-2 flex-wrap">${stateLabel}<span class="text-[11px] text-slate-400">${done}/${roundMatches.length} тоглолт дууссан</span></div>` : ''}
                             <div class="round-heading flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-display font-extrabold">
+                                    <span class="schedule-round-title px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 text-[11px] font-display font-extrabold">
                                         ${esc(r.title || `${r.round}-р тойрог`)}
                                     </span>
                                     <span class="font-display font-bold text-xs sm:text-sm text-white">
@@ -1885,15 +2029,15 @@
             } else if (m.status === "finished") {
                 centerBadge = `
                     <div class="flex flex-col items-center">
-                        <div class="px-2.5 py-1 rounded-lg bg-[#070c18] border border-white/[0.1] text-white font-mono font-bold text-xs sm:text-sm whitespace-nowrap">
+                        <div class="schedule-score-finished px-2.5 py-1 rounded-lg font-mono font-bold text-xs sm:text-sm whitespace-nowrap">
                             ${m.homeScore} - ${m.awayScore}
                         </div>
-                        <span class="text-[9px] font-display font-bold text-slate-400 uppercase mt-0.5">FT</span>
+                        <span class="schedule-score-finished-label text-[9px] font-display font-bold uppercase mt-0.5">FT</span>
                     </div>
                 `;
             } else {
                 centerBadge = `
-                    <div class="px-2.5 py-1 rounded-lg bg-[#0f172a] border border-white/[0.07] text-slate-300 font-mono font-semibold text-xs whitespace-nowrap">
+                    <div class="px-2.5 py-1 rounded-lg bg-[#142237] border border-white/[0.07] text-slate-300 font-mono font-semibold text-xs whitespace-nowrap">
                         ${esc(m.time)}
                     </div>
                 `;
@@ -1909,7 +2053,7 @@
                         : `<span class="px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-400 text-[11px] font-display font-bold">Товлогдсон • <span class="font-mono">${esc(m.time)}</span></span>`;
 
                 const editShortcut = currentUser
-                    ? `<button type="button" onclick="event.stopPropagation(); openAdminForMatch('${m.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/35 text-[11px] font-display font-bold">
+                    ? `<button type="button" onclick="event.stopPropagation(); openAdminForMatch('${m.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 text-[11px] font-display font-bold">
                            ✏️ Оноо / Гоол засах
                        </button>`
                     : "";
@@ -1931,15 +2075,15 @@
                         : "";
 
                     return `
-                        <div class="goal-line flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#131d31] border border-white/[0.06] text-xs">
+                        <div class="goal-line flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#192940] border border-white/[0.06] text-xs">
                             <div class="goal-main min-w-0 flex items-center gap-2 flex-wrap">
-                                <span class="font-mono font-bold text-[11px] text-emerald-400 shrink-0">${idx + 1}-р гоол</span>
+                                <span class="font-mono font-bold text-[11px] text-brand-400 shrink-0">${idx + 1}-р гоол</span>
                                 <span class="text-slate-500">•</span>
                                 <span class="font-display font-bold text-slate-200">${esc(creditedTeam.emoji)} ${esc(creditedTeam.name)}</span>
                                 <span class="text-slate-500">—</span>
                                 <span>${pDisplay}${ogBadge}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-md bg-[#070c18] border border-white/[0.08] font-mono font-bold text-[11px] text-emerald-400 shrink-0">
+                            <span class="px-2 py-0.5 rounded-md bg-[#0b1525] border border-white/[0.08] font-mono font-bold text-[11px] text-brand-400 shrink-0">
                                 [${runHome} - ${runAway}]
                             </span>
                         </div>
@@ -1950,7 +2094,7 @@
                     const t = getTeamById(c.teamId);
                     const p = getPlayerById(c.playerId);
                     return `
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#131d31] border border-white/[0.06] text-xs">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#192940] border border-white/[0.06] text-xs">
                             <span>${c.type === "red" ? "🟥" : "🟨"}</span>
                             <span>${esc(t.emoji)}</span>
                             <span class="font-medium text-slate-200">${p ? `#${esc(p.number)} ${esc(p.name)}` : "Тоглогч"}</span>
@@ -1961,7 +2105,7 @@
                 const hasDetails = (m.goals && m.goals.length > 0) || (m.cards && m.cards.length > 0);
 
                 detailsHtml = `
-                    <div class="px-3.5 sm:px-5 py-3.5 bg-[#0a101f] border-t border-white/[0.06] space-y-3">
+                    <div class="px-3.5 sm:px-5 py-3.5 bg-[#101c2e] border-t border-white/[0.06] space-y-3">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="goal-detail-status flex items-center gap-2">
                                 ${statusPill}
@@ -2001,7 +2145,7 @@
 
             return `
                 <div>
-                    <button type="button" aria-expanded="${isExpanded}" onclick="toggleMatchExpand('${m.id}')" class="match-row cursor-pointer px-3 sm:px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-2">
+                    <button type="button" aria-expanded="${isExpanded}" onclick="toggleMatchExpand('${m.id}')" class="match-row ${m.status === 'finished' ? 'schedule-finished-row' : ''} cursor-pointer px-3 sm:px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-2">
                         <div class="flex-1 grid grid-cols-11 items-center gap-1.5 sm:gap-3">
                             <!-- Home Team -->
                             <div class="col-span-4 flex items-center justify-end gap-1.5 sm:gap-2 text-right min-w-0">
@@ -2025,7 +2169,7 @@
                             </div>
                         </div>
 
-                        <span class="text-slate-400 text-xs transition-transform duration-200 shrink-0 ${isExpanded ? "rotate-180 text-emerald-400" : ""}">
+                        <span class="text-slate-400 text-xs transition-transform duration-200 shrink-0 ${isExpanded ? "rotate-180 text-brand-400" : ""}">
                             ▾
                         </span>
                     </button>
@@ -2148,7 +2292,7 @@
                 const btn = document.getElementById(`tmode-${m}`);
                 if (!btn) return;
                 btn.className = m === activeTableMode
-                    ? "px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all bg-emerald-600 text-white shadow"
+                    ? "px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all bg-brand-600 text-white shadow"
                     : "px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all text-slate-400 hover:text-white";
             });
 
@@ -2165,7 +2309,7 @@
                 wrapper.innerHTML = `
                     <table class="compact-league w-full text-left text-xs sm:text-sm" aria-label="Байрын товч хүснэгт">
                         <colgroup><col class="rank"><col><col class="stat"><col class="stat"><col class="stat"><col class="stat"><col class="points"></colgroup>
-                        <thead class="bg-[#0f172a] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
+                        <thead class="bg-[#142237] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
                             <tr>
                                 <th class="py-3 pl-2.5 pr-1 text-center w-8">#</th>
                                 <th class="py-3 px-2">БАГ</th>
@@ -2173,7 +2317,7 @@
                                 <th class="py-3 px-1.5 text-center w-8" title="Хожил">Х</th>
                                 <th class="py-3 px-1.5 text-center w-8" title="Тэнцээ">Т</th>
                                 <th class="py-3 px-1.5 text-center w-8" title="Хожигдол">ХГ</th>
-                                <th class="py-3 pl-1.5 pr-3 text-center w-14 text-emerald-400 font-extrabold">ОНОО</th>
+                                <th class="py-3 pl-1.5 pr-3 text-center w-14 text-brand-400 font-extrabold">ОНОО</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/[0.06]">
@@ -2190,7 +2334,7 @@
                                     <td class="py-3.5 px-1.5 text-center font-mono text-emerald-400 font-semibold">${r.wins}</td>
                                     <td class="py-3.5 px-1.5 text-center font-mono text-slate-400">${r.draws}</td>
                                     <td class="py-3.5 px-1.5 text-center font-mono text-rose-400">${r.losses}</td>
-                                    <td class="points-cell py-3.5 pl-1.5 pr-3 text-center font-mono font-extrabold text-sm text-emerald-400 bg-emerald-500/[0.06]">${r.pts}</td>
+                                    <td class="points-cell py-3.5 pl-1.5 pr-3 text-center font-mono font-extrabold text-sm text-brand-400 bg-brand-500/[0.06]">${r.pts}</td>
                                 </tr>
                             `).join("")}
                         </tbody>
@@ -2200,7 +2344,7 @@
                 // DETAILED: # | БАГ | ТГ | Х | Т | ХГ | ОГ-АГ | ГЗ | ОНОО
                 wrapper.innerHTML = `
                     <table class="w-full text-left text-xs sm:text-sm">
-                        <thead class="bg-[#0f172a] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
+                        <thead class="bg-[#142237] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
                             <tr>
                                 <th class="py-3 px-2.5 text-center w-8">#</th>
                                 <th class="py-3 px-2.5">БАГ</th>
@@ -2210,7 +2354,7 @@
                                 <th class="py-3 px-1.5 text-center" title="Хожигдол">ХГ</th>
                                 <th class="py-3 px-2 text-center whitespace-nowrap">ОГ-АГ</th>
                                 <th class="py-3 px-1.5 text-center">ГЗ</th>
-                                <th class="py-3 px-2.5 text-center text-emerald-400 font-extrabold">ОНОО</th>
+                                <th class="py-3 px-2.5 text-center text-brand-400 font-extrabold">ОНОО</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/[0.06]">
@@ -2232,7 +2376,7 @@
                                         <td class="py-3.5 px-1.5 text-center font-mono text-rose-400">${r.losses}</td>
                                         <td class="py-3.5 px-2 text-center font-mono text-slate-300 whitespace-nowrap">${r.gf}-${r.ga}</td>
                                         <td class="py-3.5 px-1.5 text-center font-mono font-bold ${gdColor}">${gdText}</td>
-                                        <td class="py-3.5 px-2.5 text-center font-mono font-extrabold text-sm text-emerald-400 bg-emerald-500/[0.06]">${r.pts}</td>
+                                        <td class="py-3.5 px-2.5 text-center font-mono font-extrabold text-sm text-brand-400 bg-brand-500/[0.06]">${r.pts}</td>
                                     </tr>
                                 `;
                             }).join("")}
@@ -2243,12 +2387,12 @@
                 // FORM VIEW: # | БАГ | ТГ | ОНОО | СҮҮЛИЙН 5
                 wrapper.innerHTML = `
                     <table class="w-full text-left text-xs sm:text-sm">
-                        <thead class="bg-[#0f172a] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
+                        <thead class="bg-[#142237] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
                             <tr>
                                 <th class="py-3 pl-2.5 pr-1 text-center w-8">#</th>
                                 <th class="py-3 px-2">БАГ</th>
                                 <th class="py-3 px-1.5 text-center w-8" title="Тоглосон">ТГ</th>
-                                <th class="py-3 px-2 text-center w-12 text-emerald-400 font-extrabold">ОНОО</th>
+                                <th class="py-3 px-2 text-center w-12 text-brand-400 font-extrabold">ОНОО</th>
                                 <th class="py-3 px-2.5 text-right sm:text-center">СҮҮЛИЙН 5</th>
                             </tr>
                         </thead>
@@ -2275,7 +2419,7 @@
                                             </div>
                                         </td>
                                         <td class="py-3.5 px-1.5 text-center font-mono text-slate-300">${r.played}</td>
-                                        <td class="py-3.5 px-2 text-center font-mono font-extrabold text-emerald-400">${r.pts}</td>
+                                        <td class="py-3.5 px-2 text-center font-mono font-extrabold text-brand-400">${r.pts}</td>
                                         <td class="py-3.5 px-2.5 text-right sm:text-center">
                                             <div class="inline-flex items-center gap-1">${badges}</div>
                                         </td>
@@ -2305,15 +2449,15 @@
                 <div class="fotmob-card rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-display font-bold uppercase tracking-wider text-slate-400">Байгууллагын санхүүжилт</span>
-                        <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-sm"><i class="fa-solid fa-building-columns"></i></span>
+                        <span class="w-8 h-8 rounded-xl bg-brand-500/15 text-brand-400 flex items-center justify-center text-sm"><i class="fa-solid fa-building-columns"></i></span>
                     </div>
-                    <div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400">${formatMNT(p.companySupport)}</div>
+                    <div class="text-xl sm:text-2xl font-mono font-bold text-brand-400">${formatMNT(p.companySupport)}</div>
                     <p class="text-[11px] text-slate-400 mt-1">${esc(st.companySupportNote)}</p>
                 </div>
 
-                <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-950/80 via-[#131d31] to-amber-950/30 border border-emerald-500/35">
+                <div class="rounded-2xl p-4 bg-gradient-to-br from-brand-950/80 via-[#192940] to-amber-950/30 border border-brand-500/35">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-display font-bold uppercase tracking-wider text-emerald-400">Нийт шагналын сан</span>
+                        <span class="text-[11px] font-display font-bold uppercase tracking-wider text-brand-400">Нийт шагналын сан</span>
                         <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm"><i class="fa-solid fa-trophy"></i></span>
                     </div>
                     <div class="text-xl sm:text-2xl font-mono font-extrabold text-amber-400">${formatMNT(totalPool)}</div>
@@ -2333,15 +2477,15 @@
                     <span class="font-mono font-extrabold text-lg sm:text-xl text-amber-400 whitespace-nowrap">${formatMNT(p.championPrize)}</span>
                 </div>
 
-                <div class="fotmob-card rounded-2xl p-4 border-emerald-500/30 flex items-center justify-between gap-3">
+                <div class="fotmob-card rounded-2xl p-4 border-brand-500/30 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl shrink-0">👟</div>
+                        <div class="w-11 h-11 rounded-2xl bg-brand-500/15 text-brand-400 flex items-center justify-center text-xl shrink-0">👟</div>
                         <div>
-                            <span class="text-[10px] font-display font-bold uppercase tracking-wider text-emerald-400">Хувийн шагнал</span>
+                            <span class="text-[10px] font-display font-bold uppercase tracking-wider text-brand-400">Хувийн шагнал</span>
                             <h4 class="font-display font-extrabold text-sm sm:text-base text-white">Мэргэн бууч</h4>
                         </div>
                     </div>
-                    <span class="font-mono font-extrabold text-lg sm:text-xl text-emerald-400 whitespace-nowrap">${formatMNT(p.topScorerPrize)}</span>
+                    <span class="font-mono font-extrabold text-lg sm:text-xl text-brand-400 whitespace-nowrap">${formatMNT(p.topScorerPrize)}</span>
                 </div>
             `;
         }
@@ -2388,7 +2532,7 @@
             if (ranked.length === 0) {
                 container.innerHTML = `
                     <div class="py-14 px-5 text-center space-y-3">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto text-xl">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-400 flex items-center justify-center mx-auto text-xl">
                             <i class="fa-regular fa-futbol"></i>
                         </div>
                         <h3 class="font-display font-extrabold text-base text-white">
@@ -2404,12 +2548,12 @@
 
             container.innerHTML = `
                 <table class="w-full text-left text-xs sm:text-sm">
-                    <thead class="bg-[#0f172a] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
+                    <thead class="bg-[#142237] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
                         <tr>
                             <th class="py-3 px-3 text-center w-10">#</th>
                             <th class="py-3 px-3">Тамирчин</th>
                             <th class="py-3 px-3">Баг</th>
-                            <th class="py-3 px-3 text-center w-16 text-emerald-400 font-extrabold">Гоол</th>
+                            <th class="py-3 px-3 text-center w-16 text-brand-400 font-extrabold">Гоол</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/[0.06]">
@@ -2429,7 +2573,7 @@
                                         ${esc(item.team.emoji)} ${esc(item.team.name)}
                                     </td>
                                     <td class="py-3.5 px-3 text-center">
-                                        <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono font-bold text-xs sm:text-sm">
+                                        <span class="px-2.5 py-1 rounded-xl bg-brand-500/15 text-brand-400 border border-brand-500/30 font-mono font-bold text-xs sm:text-sm">
                                             ${item.goals}
                                         </span>
                                     </td>
@@ -2480,7 +2624,7 @@
                                         <p class="text-xs text-slate-400">Ахлагч: <strong class="text-slate-200">${esc(captainNames(t.id, appState) || "Сонгогдоогүй")}</strong></p>
                                     </div>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-full bg-[#0f172a] border border-white/[0.08] text-[11px] font-mono font-semibold text-slate-300 shrink-0">
+                                <span class="px-2.5 py-1 rounded-full bg-[#142237] border border-white/[0.08] text-[11px] font-mono font-semibold text-slate-300 shrink-0">
                                     ${activeSquad.length} тоглогч${leftSquad.length > 0 ? ` (+${leftSquad.length} гарсан)` : ""}
                                 </span>
                             </div>
@@ -2490,7 +2634,7 @@
                                 ${orderedSquad.map(p => {
                                     const gCount = rosterStats[p.id]?.goals || 0;
                                     return `
-                                        <button type="button" data-profile-id="${esc(p.id)}" class="roster-player flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0f172a] border border-white/[0.05] text-xs ${p.isLeft ? "opacity-65" : ""}" aria-label="${esc(p.name)} — профайл харах">
+                                        <button type="button" data-profile-id="${esc(p.id)}" class="roster-player flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#142237] border border-white/[0.05] text-xs ${p.isLeft ? "opacity-65" : ""}" aria-label="${esc(p.name)} — профайл харах">
                                             <div class="flex items-center gap-2 min-w-0">
                                                 <span class="font-mono text-[11px] text-slate-400 w-7 shrink-0">#${esc(p.number)}</span>
                                                 <span class="font-semibold ${p.isLeft ? "text-slate-400 line-through" : "text-white"} truncate">${esc(p.name)}</span>
@@ -2498,7 +2642,7 @@
                                                 ${p.isLeft ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25 font-display font-bold text-[10px] shrink-0">Гарсан</span>` : ""}
                                             </div>
                                             <div class="flex items-center gap-2 shrink-0">
-                                                ${gCount > 0 ? `<span class="font-mono font-bold text-emerald-400 text-[11px]">⚽${gCount}</span>` : ""}
+                                                ${gCount > 0 ? `<span class="font-mono font-bold text-brand-400 text-[11px]">⚽${gCount}</span>` : ""}
                                                 ${getPositionPill(p.position)}
                                                 <span class="text-slate-400" aria-hidden="true">›</span>
                                             </div>
@@ -2511,7 +2655,7 @@
                         <!-- Card Footer -->
                         <div class="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-xs">
                             <span class="text-slate-400">Өнжих: <strong class="text-amber-400 font-display">${esc(byeRounds || "-")}</strong></span>
-                            <button type="button" onclick="filterScheduleByTeam('${t.id}')" class="font-display font-bold text-emerald-400 hover:text-emerald-300">
+                            <button type="button" onclick="filterScheduleByTeam('${t.id}')" class="font-display font-bold text-brand-400 hover:text-brand-300">
                                 Хуваарь харах →
                             </button>
                         </div>
@@ -2567,7 +2711,7 @@
                 return `<tr class="hover:bg-white/[0.03] ${p.isLeft?'opacity-65':''}">
                     <td class="py-2.5 px-3 font-mono text-slate-400">#${esc(p.number)}</td>
                     <td class="py-2.5 px-3"><button type="button" data-profile-id="${esc(p.id)}" class="profile-link text-white" aria-label="${esc(p.name)} — профайл харах">${esc(p.name)} ${p.isCaptain&&!p.isLeft?'<span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[10px]">C</span>':''} <span class="text-slate-400" aria-hidden="true">›</span></button><div class="text-[11px] text-slate-400 mt-1">${esc(t.emoji)} ${esc(t.name)} · ${esc(p.position)}${p.isLeft?' · Гарсан':''}</div></td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-emerald-400">${st.goals}</td><td class="py-2.5 px-3 text-center font-mono">${st.y}</td><td class="py-2.5 px-3 text-center font-mono">${st.r}</td></tr>`;
+                    <td class="py-2.5 px-3 text-center font-mono font-bold text-brand-400">${st.goals}</td><td class="py-2.5 px-3 text-center font-mono">${st.y}</td><td class="py-2.5 px-3 text-center font-mono">${st.r}</td></tr>`;
             }).join('') : '<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">Шүүлтүүрт тохирох тоглогч олдсонгүй.</td></tr>';
         }
         function openPlayerProfile(id, opener=null) {
@@ -2680,7 +2824,8 @@
         async function submitPasswordRecovery(e) { e.preventDefault(); switchLoginModalView("recovery"); }
 
         function logoutAdmin() {
-            if (saving) return;
+            if (saving || newsBusy) return;
+            resetNewsAdmin();
             publishEditorLock(false);
             if (currentUser) apiRequest("logout").catch(() => {});
             if (editorLockInterval) {
@@ -2692,7 +2837,7 @@
             sessionStorage.removeItem(SESSION_AUTH_KEY);
             const hash = (window.location.hash || "").toLowerCase();
             if (hash === "#score" || hash === "#admin") {
-                history.replaceState(null, "", window.location.pathname + window.location.search);
+                history.replaceState(null, "", window.location.pathname + window.location.search + newsRoute(activeMainTab,newsDetailId));
             }
             const modal = document.getElementById("adminModal");
             modal.classList.add("hidden");
@@ -2705,7 +2850,7 @@
         function markDraftDirty(isDirty) {
             hasUnsavedChanges = Boolean(isDirty);
             const badge = document.getElementById("unsavedIndicator");
-            if (badge) badge.classList.toggle("hidden", !hasUnsavedChanges);
+            if (badge) badge.classList.toggle("hidden", !(hasUnsavedChanges || newsDirty));
         }
 
         function openAdminForMatch(matchId) {
@@ -2735,11 +2880,11 @@
             const roleBadge = document.getElementById("adminRoleBadge");
             roleBadge.className = isSuper
                 ? "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/35"
-                : "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/35";
+                : "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/35";
             roleBadge.textContent = isSuper ? "SUPER ADMIN" : "ОНООНЫ АДМИН";
             document.getElementById("adminSubLabel").textContent = `${currentUser.displayName} (@${currentUser.username}) • Бүх өөрчлөлтийг хийж дуусаад доорх Мастер товчоор хадгална`;
 
-            if (!isSuper && (activeAdminSubTab === "roster" || activeAdminSubTab === "texts" || activeAdminSubTab === "system")) {
+            if (!isSuper && (["roster","texts","system","news"].includes(activeAdminSubTab))) {
                 activeAdminSubTab = "match";
             }
 
@@ -2761,7 +2906,7 @@
         }
 
         function requestCloseAdminModal() {
-            if (saving) return;
+            if (saving || newsBusy) return;
             const closeNow = () => {
                 publishEditorLock(false);
                 if (editorLockInterval) {
@@ -2771,13 +2916,14 @@
                 adminDraft = null;
                 draftBaseSnapshot = null;
                 goalEdit = null;
+                resetNewsAdmin();
                 markDraftDirty(false);
                 const modal = document.getElementById("adminModal");
                 modal.classList.add("hidden");
                 modal.classList.remove("flex");
             };
 
-            if (hasUnsavedChanges || goalEdit) {
+            if (hasUnsavedChanges || goalEdit || newsDirty) {
                 askConfirmation(
                     "Хадгалаагүй өөрчлөлт байна!",
                     "Та өөрчлөлтөө хадгалалгүйгээр гарах уу? Хадгалах бол 'Буцах' дараад ногоон товчийг дарна уу.",
@@ -2798,6 +2944,7 @@
             if (isSuper) {
                 items.push({ id: "roster", label: "👥 Баг & Тоглогчид" });
                 items.push({ id: "texts", label: "📝 Веб текстүүд & Шагнал" });
+                items.push({ id: "news", label: "📰 Мэдээ удирдах" });
                 items.push({ id: "system", label: "🔐 Эрх, Архив & Reset" });
             }
 
@@ -2807,7 +2954,7 @@
                 return `
                     <button type="button" onclick="switchAdminSubTab('${it.id}')" class="px-3.5 py-2 rounded-xl whitespace-nowrap transition-all ${
                         active
-                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/35"
+                            ? "bg-brand-500/15 text-brand-400 border border-brand-500/35"
                             : "text-slate-400 hover:text-white border border-transparent"
                     }">
                         ${esc(it.label)}
@@ -2817,15 +2964,20 @@
         }
 
         function switchAdminSubTab(subId) {
+            if(newsBusy||saving)return;
+            if(!['match','schedule','roster','texts','system','news'].includes(subId))return;
+            if(!['match','schedule'].includes(subId)&&currentUser?.role!=='superadmin')return;
             if (goalEdit && subId !== "match") { showToast("Гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return; }
             activeAdminSubTab = subId;
             renderAdminSubTabs();
-            ["match", "schedule", "roster", "texts", "system"].forEach(id => {
+            ["match", "schedule", "roster", "texts", "system", "news"].forEach(id => {
                 const el = document.getElementById(`aview-${id}`);
                 if (el) el.classList.toggle("hidden", id !== subId);
             });
             if (subId === "match") { populateAdminMatchSelectors(); }
             if (subId === "schedule") { renderAdminScheduleEditor(); }
+            if(subId==='news'){renderNewsAdmin();loadNewsAdmin();}
+            updateNewsSaveLabel();
             if (subId === "system" && currentUser?.role === "superadmin") {
                 loadConflictArchive();
             }
@@ -2960,9 +3112,9 @@
                 const p = getPlayerById(g.playerId, adminDraft);
 
                 return `
-                    <div class="goal-admin-line flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#0f172a] border border-white/[0.08] text-xs">
+                    <div class="goal-admin-line flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#142237] border border-white/[0.08] text-xs">
                         <div class="flex items-center gap-2 flex-wrap min-w-0">
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-mono font-bold text-[11px]">
+                            <span class="px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-400 font-mono font-bold text-[11px]">
                                 ${idx + 1}-р гоол
                             </span>
                             <span class="font-display font-bold text-white">${esc(credTeam.emoji)} ${esc(credTeam.name)}</span>
@@ -2975,16 +3127,16 @@
                         </div>
 
                         <div class="goal-controls flex items-center gap-1.5 shrink-0">
-                            <span class="px-2 py-0.5 rounded bg-[#070c18] border border-white/[0.08] font-mono font-bold text-emerald-400">
+                            <span class="px-2 py-0.5 rounded bg-[#0b1525] border border-white/[0.08] font-mono font-bold text-brand-400">
                                 ${runH}:${runA}
                             </span>
-                            <button type="button" onclick="moveSequentialGoal(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="w-7 h-7 rounded-lg bg-[#131d31] hover:bg-slate-700 disabled:opacity-30 text-slate-200 flex items-center justify-center" title="Дээшлүүлэх">
+                            <button type="button" onclick="moveSequentialGoal(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="w-7 h-7 rounded-lg bg-[#192940] hover:bg-slate-700 disabled:opacity-30 text-slate-200 flex items-center justify-center" title="Дээшлүүлэх">
                                 ↑
                             </button>
-                            <button type="button" onclick="moveSequentialGoal(${idx}, 1)" ${idx === m.goals.length - 1 ? "disabled" : ""} class="w-7 h-7 rounded-lg bg-[#131d31] hover:bg-slate-700 disabled:opacity-30 text-slate-200 flex items-center justify-center" title="Доошлуулах">
+                            <button type="button" onclick="moveSequentialGoal(${idx}, 1)" ${idx === m.goals.length - 1 ? "disabled" : ""} class="w-7 h-7 rounded-lg bg-[#192940] hover:bg-slate-700 disabled:opacity-30 text-slate-200 flex items-center justify-center" title="Доошлуулах">
                                 ↓
                             </button>
-                            <button type="button" onclick="editSequentialGoal(${idx})" class="w-8 h-8 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 flex items-center justify-center" aria-label="${idx + 1}-р гоол засах" title="Гоол засах">✎</button>
+                            <button type="button" onclick="editSequentialGoal(${idx})" class="w-8 h-8 rounded-lg bg-brand-500/15 hover:bg-brand-500/30 text-brand-300 flex items-center justify-center" aria-label="${idx + 1}-р гоол засах" title="Гоол засах">✎</button>
                             <button type="button" onclick="deleteSequentialGoal(${idx})" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 flex items-center justify-center" title="Устгах">
                                 ✕
                             </button>
@@ -3006,7 +3158,7 @@
                         </div>
                         <div class="flex flex-col items-center">
                             <span class="text-[10px] font-bold text-slate-400 mb-1">НИЙТ ГООЛ</span>
-                            <div id="admScoreDisplay" class="px-3 py-1.5 rounded-xl bg-[#070c18] border border-emerald-500/35 font-mono font-extrabold text-lg sm:text-2xl text-emerald-400 whitespace-nowrap">
+                            <div id="admScoreDisplay" class="px-3 py-1.5 rounded-xl bg-[#0b1525] border border-brand-500/35 font-mono font-extrabold text-lg sm:text-2xl text-brand-400 whitespace-nowrap">
                                 ${m.homeScore} : ${m.awayScore}
                             </div>
                         </div>
@@ -3038,16 +3190,16 @@
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" onclick="setGoalBuilderTeam('${home.id}')" class="py-2.5 px-3 rounded-xl font-display font-bold text-xs border transition-all flex items-center justify-center gap-2 ${
                                 goalBuilderTeamId === home.id
-                                    ? "bg-emerald-600/20 border-emerald-500 text-emerald-300"
-                                    : "bg-[#0f172a] border-white/[0.08] text-slate-300 hover:border-white/20"
+                                    ? "bg-brand-600/20 border-brand-500 text-brand-300"
+                                    : "bg-[#142237] border-white/[0.08] text-slate-300 hover:border-white/20"
                             }">
                                 <span>${esc(home.emoji)}</span>
                                 <span class="truncate">${esc(home.name)}</span>
                             </button>
                             <button type="button" onclick="setGoalBuilderTeam('${away.id}')" class="py-2.5 px-3 rounded-xl font-display font-bold text-xs border transition-all flex items-center justify-center gap-2 ${
                                 goalBuilderTeamId === away.id
-                                    ? "bg-emerald-600/20 border-emerald-500 text-emerald-300"
-                                    : "bg-[#0f172a] border-white/[0.08] text-slate-300 hover:border-white/20"
+                                    ? "bg-brand-600/20 border-brand-500 text-brand-300"
+                                    : "bg-[#142237] border-white/[0.08] text-slate-300 hover:border-white/20"
                             }">
                                 <span>${esc(away.emoji)}</span>
                                 <span class="truncate">${esc(away.name)}</span>
@@ -3056,7 +3208,7 @@
                     </div>
 
                     <!-- Step 2: Optional Own Goal Checkbox -->
-                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0f172a] border border-white/[0.07] text-xs cursor-pointer select-none">
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#142237] border border-white/[0.07] text-xs cursor-pointer select-none">
                         <input type="checkbox" ${goalBuilderOwnGoal ? "checked" : ""} onchange="setGoalBuilderOwnGoal(this.checked)" class="rounded accent-rose-500">
                         <span class="text-slate-200 font-medium">
                             Авто гоол <span class="text-rose-400 text-[11px]">(Эсрэг багийн тоглогч өөрийн хаалганд — мэргэн буучид тооцохгүй)</span>
@@ -3065,7 +3217,7 @@
 
                     <!-- Step 3: Select Player & Append to Sequence -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <select id="goalBuilderPlayerSelect" class="flex-1 bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-semibold text-white">
+                        <select id="goalBuilderPlayerSelect" class="flex-1 bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-semibold text-white">
                             ${poolPlayers.length === 0
                                 ? `<option value="">Идэвхтэй тоглогч алга</option>`
                                 : poolPlayers.map(p => `
@@ -3075,10 +3227,10 @@
                                 `).join("")
                             }
                         </select>
-                        <button type="button" onclick="appendSequentialGoal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs whitespace-nowrap shadow">
+                        <button type="button" onclick="appendSequentialGoal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-extrabold text-xs whitespace-nowrap shadow">
                             ${goalEdit ? "✓ Гоолын засвар баталгаажуулах" : `+ ${m.goals.length+1}-р гоол нэмэх`}
                         </button>
-                        ${goalEdit ? `<button type="button" onclick="cancelGoalEdit()" class="px-3 py-2 rounded-xl bg-[#0f172a] border border-white/[0.1] text-xs text-slate-300">Болих</button>` : ""}
+                        ${goalEdit ? `<button type="button" onclick="cancelGoalEdit()" class="px-3 py-2 rounded-xl bg-[#142237] border border-white/[0.1] text-xs text-slate-300">Болих</button>` : ""}
                     </div>
 
                     <!-- Ordered List of Goals -->
@@ -3094,17 +3246,17 @@
                 <div class="fotmob-card rounded-2xl p-4 space-y-3">
                     <div class="text-xs font-display font-extrabold text-white">🟨🟥 Шар / Улаан карт бүртгэх</div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <select id="cardBuilderPlayerSelect" class="flex-1 bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+                        <select id="cardBuilderPlayerSelect" class="flex-1 bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
                             ${allMatchPlayers.map(p => {
                                 const t = getTeamById(p.teamId, adminDraft);
                                 return `<option value="${p.id}">${esc(t.emoji)} #${esc(p.number)} ${esc(p.name)}</option>`;
                             }).join("")}
                         </select>
-                        <select id="cardBuilderTypeSelect" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-bold text-white">
+                        <select id="cardBuilderTypeSelect" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-bold text-white">
                             <option value="yellow">🟨 Шар карт</option>
                             <option value="red">🟥 Улаан карт</option>
                         </select>
-                        <button type="button" onclick="appendMatchCard()" class="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-white/[0.1] text-amber-400 font-display font-bold text-xs whitespace-nowrap">
+                        <button type="button" onclick="appendMatchCard()" class="px-3.5 py-2 rounded-xl bg-[#142237] hover:bg-slate-800 border border-white/[0.1] text-amber-400 font-display font-bold text-xs whitespace-nowrap">
                             + Карт нэмэх
                         </button>
                     </div>
@@ -3115,7 +3267,7 @@
                                 const t = getTeamById(c.teamId, adminDraft);
                                 const p = getPlayerById(c.playerId, adminDraft);
                                 return `
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f172a] border border-white/[0.08] text-xs">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#142237] border border-white/[0.08] text-xs">
                                         <span>${c.type === "red" ? "🟥" : "🟨"}</span>
                                         <span>${esc(t.emoji)} ${p ? `#${esc(p.number)} ${esc(p.name)}` : "Тоглогч"}</span>
                                         <button type="button" onclick="deleteMatchCard(${idx})" class="text-rose-400 hover:text-rose-300 ml-1">✕</button>
@@ -3326,7 +3478,7 @@
                     <div class="fotmob-card rounded-2xl p-3.5 sm:p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
                             <div class="flex items-center gap-2">
-                                <span class="font-display font-extrabold text-xs sm:text-sm text-emerald-400">${esc(r.title || `${r.round}-р тойрог`)}</span>
+                                <span class="font-display font-extrabold text-xs sm:text-sm text-brand-400">${esc(r.title || `${r.round}-р тойрог`)}</span>
                                 ${isSuper ? `
                                     <button type="button" onclick="deleteDraftRound(${rIdx})" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-display font-bold" title="Тойрог устгах">
                                         Устгах
@@ -3334,11 +3486,11 @@
                                 ` : ""}
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="date" value="${esc(r.dateISO || "")}" onchange="updateDraftRoundDateISO(${rIdx}, this.value)" title="Календараас өдөр сонгох" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-mono text-emerald-300">
+                                <input type="date" value="${esc(r.dateISO || "")}" onchange="updateDraftRoundDateISO(${rIdx}, this.value)" title="Календараас өдөр сонгох" class="bg-[#142237] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-mono text-brand-300">
                                 <span class="px-2 py-1.5 text-xs font-semibold text-slate-200">${esc(formatISOToMongolianDate(r.dateISO) || r.dateLabel)}</span>
                                 <div class="flex items-center gap-1.5 text-xs">
                                     <span class="text-slate-400">Өнжих:</span>
-                                    <select onchange="updateDraftRoundBye(${rIdx}, this.value)" class="bg-[#0f172a] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-display font-bold text-amber-400">
+                                    <select onchange="updateDraftRoundBye(${rIdx}, this.value)" class="bg-[#142237] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-display font-bold text-amber-400">
                                         <option value="NONE" ${!r.resting ? "selected" : ""}>Байхгүй (Бүгд)</option>
                                         ${teamOpts(r.resting)}
                                     </select>
@@ -3356,16 +3508,16 @@
                                         : "Оноо";
                                 return `
                                     <div class="space-y-1">
-                                        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 p-2.5 rounded-xl bg-[#0f172a] border ${restingConflict ? "border-amber-500/45" : "border-white/[0.06]"} text-xs">
-                                            <select onchange="updateScheduleMatch('${m.id}', 'homeTeamId', this.value)" class="sm:col-span-4 bg-[#131d31] border border-white/[0.08] rounded-lg px-2.5 py-1.5 font-display font-bold text-white">
+                                        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 p-2.5 rounded-xl bg-[#142237] border ${restingConflict ? "border-amber-500/45" : "border-white/[0.06]"} text-xs">
+                                            <select onchange="updateScheduleMatch('${m.id}', 'homeTeamId', this.value)" class="sm:col-span-4 bg-[#192940] border border-white/[0.08] rounded-lg px-2.5 py-1.5 font-display font-bold text-white">
                                                 ${teamOpts(m.homeTeamId)}
                                             </select>
-                                            <input type="time" value="${esc(m.time)}" oninput="updateScheduleMatch('${m.id}', 'time', this.value)" class="sm:col-span-2 bg-[#131d31] border border-white/[0.08] rounded-lg px-2 py-1.5 font-mono font-bold text-center text-emerald-400">
-                                            <select onchange="updateScheduleMatch('${m.id}', 'awayTeamId', this.value)" class="sm:col-span-4 bg-[#131d31] border border-white/[0.08] rounded-lg px-2.5 py-1.5 font-display font-bold text-white">
+                                            <input type="time" value="${esc(m.time)}" oninput="updateScheduleMatch('${m.id}', 'time', this.value)" class="sm:col-span-2 bg-[#192940] border border-white/[0.08] rounded-lg px-2 py-1.5 font-mono font-bold text-center text-brand-400">
+                                            <select onchange="updateScheduleMatch('${m.id}', 'awayTeamId', this.value)" class="sm:col-span-4 bg-[#192940] border border-white/[0.08] rounded-lg px-2.5 py-1.5 font-display font-bold text-white">
                                                 ${teamOpts(m.awayTeamId)}
                                             </select>
                                             <div class="sm:col-span-2 flex items-center justify-end gap-1">
-                                                <button type="button" onclick="jumpToMatchScoring('${m.id}')" class="px-2 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-display font-bold whitespace-nowrap">
+                                                <button type="button" onclick="jumpToMatchScoring('${m.id}')" class="px-2 py-1.5 rounded-lg bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/30 text-[11px] font-display font-bold whitespace-nowrap">
                                                     ⚽ ${scoreTag}
                                                 </button>
                                                 ${isSuper ? `
@@ -3375,7 +3527,7 @@
                                                 ` : ""}
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-2 px-1 text-xs"><label class="text-slate-400" for="status-${esc(m.id)}">Төлөв</label><select id="status-${esc(m.id)}" onchange="updateScheduleMatch('${m.id}', 'status', this.value)" class="flex-1 bg-[#131d31] border border-white/[0.08] rounded-lg px-2 py-1.5 text-white font-bold"><option value="upcoming" ${m.status==='upcoming'?'selected':''}>🕒 Товлогдсон</option><option value="live" ${m.status==='live'?'selected':''}>🔴 LIVE</option><option value="finished" ${m.status==='finished'?'selected':''}>🏁 Дууссан (FT)</option></select></div>
+                                        <div class="flex items-center gap-2 px-1 text-xs"><label class="text-slate-400" for="status-${esc(m.id)}">Төлөв</label><select id="status-${esc(m.id)}" onchange="updateScheduleMatch('${m.id}', 'status', this.value)" class="flex-1 bg-[#192940] border border-white/[0.08] rounded-lg px-2 py-1.5 text-white font-bold"><option value="upcoming" ${m.status==='upcoming'?'selected':''}>🕒 Товлогдсон</option><option value="live" ${m.status==='live'?'selected':''}>🔴 LIVE</option><option value="finished" ${m.status==='finished'?'selected':''}>🏁 Дууссан (FT)</option></select></div>
                                         ${restingConflict ? `<div class="text-[11px] text-amber-400 px-1">⚠️ Анхаар: Энэ тойрогт өнжихөөр тэмдэглэгдсэн баг тоглолтод орсон байна.</div>` : ""}
                                     </div>
                                 `;
@@ -3384,7 +3536,7 @@
 
                         ${isSuper ? `
                             <div class="pt-1">
-                                <button type="button" onclick="addDraftMatch(${rIdx})" class="px-3 py-1.5 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-white/[0.1] text-emerald-400 text-xs font-display font-bold">
+                                <button type="button" onclick="addDraftMatch(${rIdx})" class="px-3 py-1.5 rounded-xl bg-[#142237] hover:bg-slate-800 border border-white/[0.1] text-brand-400 text-xs font-display font-bold">
                                     + Энэ тойрогт тоглолт нэмэх
                                 </button>
                             </div>
@@ -3559,7 +3711,7 @@
             const pTeamSel = document.getElementById("admPTeam");
 
             tGrid.innerHTML = adminDraft.teams.map((t, idx) => `
-                <div class="p-3 rounded-xl bg-[#0f172a] border border-white/[0.07] space-y-2">
+                <div class="p-3 rounded-xl bg-[#142237] border border-white/[0.07] space-y-2">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">${esc(t.emoji)}</span>
                         <span class="flex-1 font-bold text-white break-words">${esc(t.name)}</span>
@@ -3640,9 +3792,9 @@
                             <span class="ml-2 text-[11px] text-slate-400">${esc(p.position)}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="loadDraftPlayerForEdit('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#0f172a] border border-white/[0.08] text-slate-300 hover:text-emerald-400 font-semibold">Засах</button>
+                            <button type="button" onclick="loadDraftPlayerForEdit('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#142237] border border-white/[0.08] text-slate-300 hover:text-brand-400 font-semibold">Засах</button>
                             ${p.isLeft ? `
-                                <button type="button" onclick="restoreDraftPlayer('${p.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 font-semibold" title="Багт буцаан оруулах">Буцаах</button>
+                                <button type="button" onclick="restoreDraftPlayer('${p.id}')" class="px-2 py-1 rounded-lg bg-brand-500/15 text-brand-300 hover:bg-brand-500/25 font-semibold" title="Багт буцаан оруулах">Буцаах</button>
                                 ${!hasStats ? `<button type="button" onclick="permanentlyDeleteDraftPlayer('${p.id}')" class="px-2 py-1 rounded-lg text-rose-400 hover:bg-rose-500/15 font-semibold" title="Статистикгүй тул бүрмөсөн устгах">Бүр устгах</button>` : ""}
                             ` : `
                                 <button type="button" onclick="removeDraftPlayer('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/25 font-semibold" title="Устгах (Улирал дуустал 'Гарсан' төлөвтэй үлдэнэ)">🗑️ Устгах</button>
@@ -3787,8 +3939,8 @@
                 <div class="${f.wide ? "sm:col-span-2" : ""}">
                     <label class="block text-[11px] text-slate-400 mb-1">${esc(f.label)}</label>
                     ${f.textarea
-                        ? `<textarea rows="3" oninput="updateDraftSetting('${f.key}', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">${esc(s[f.key] ?? "")}</textarea>`
-                        : `<input type="text" value="${esc(s[f.key] ?? "")}" oninput="updateDraftSetting('${f.key}', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">`
+                        ? `<textarea rows="3" oninput="updateDraftSetting('${f.key}', this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">${esc(s[f.key] ?? "")}</textarea>`
+                        : `<input type="text" value="${esc(s[f.key] ?? "")}" oninput="updateDraftSetting('${f.key}', this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">`
                     }
                 </div>
             `).join("");
@@ -3797,19 +3949,19 @@
             document.getElementById("admPrizeInputs").innerHTML = `
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1">Багуудын бооцоо (₮)</label>
-                    <input type="number" value="${p.teamFeeTotal}" oninput="updateDraftPrize('teamFeeTotal', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-white">
+                    <input type="number" value="${p.teamFeeTotal}" oninput="updateDraftPrize('teamFeeTotal', this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-white">
                 </div>
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1">Байгууллагын санхүүжилт (₮)</label>
-                    <input type="number" value="${p.companySupport}" oninput="updateDraftPrize('companySupport', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-white">
+                    <input type="number" value="${p.companySupport}" oninput="updateDraftPrize('companySupport', this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-white">
                 </div>
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1">Лигийн аварга баг (₮)</label>
-                    <input type="number" value="${p.championPrize}" oninput="updateDraftPrize('championPrize', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-amber-400">
+                    <input type="number" value="${p.championPrize}" oninput="updateDraftPrize('championPrize', this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-amber-400">
                 </div>
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1">Мэргэн бууч (₮)</label>
-                    <input type="number" value="${p.topScorerPrize}" oninput="updateDraftPrize('topScorerPrize', this.value)" class="w-full bg-[#0f172a] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-emerald-400">
+                    <input type="number" value="${p.topScorerPrize}" oninput="updateDraftPrize('topScorerPrize', this.value)" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-xs text-brand-400">
                 </div>
             `;
         }
@@ -3858,7 +4010,7 @@
                 const dt = new Date(item.createdAt || Date.now());
                 const timeStr = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
                 return `
-                    <div class="p-3 rounded-xl bg-[#0f172a] border border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div class="p-3 rounded-xl bg-[#142237] border border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                         <div class="min-w-0 space-y-0.5">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-display font-bold text-amber-300">@${esc(item.submittedBy)}</span>
@@ -3867,7 +4019,7 @@
                             <div class="text-[11px] text-slate-300">${esc(item.diffSummary)}</div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="restoreConflictArchiveItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 font-display font-bold">
+                            <button type="button" onclick="restoreConflictArchiveItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/35 text-brand-300 border border-brand-500/30 font-display font-bold">
                                 Draft руу татах
                             </button>
                             <button type="button" onclick="deleteConflictArchiveItem('${item.id}')" class="px-2 py-1 rounded-lg text-rose-400 hover:bg-rose-500/15">✕</button>
@@ -3952,11 +4104,11 @@
         }
 
         function checkHashRoute() {
-            const hash = (window.location.hash || "").toLowerCase();
-            if (hash === "#score" || hash === "#admin") {
-                if (currentUser) openAdminModal();
-                else openLoginModal();
-            }
+            const route=(window.location.hash||'').slice(1), [part,id]=route.split('/');
+            if(part==='score'||part==='admin'){if(currentUser)openAdminModal();else openLoginModal();return;}
+            const tab=part==='statistics'?'stats':part;
+            newsDetailId=tab==='news'&&newsValidId(id)?id:'';
+            switchMainTab(tab||'schedule',false);
         }
 
         // V4.1: derived, read-only stats and calendar. No new API fields.
@@ -4061,12 +4213,12 @@
             }
             return {ms,teams,players,total,draws,own,y,r,complete,recorded};
         }
-        const statKpi=(label,value)=>`<div class="stat-card"><div class="text-[11px] text-slate-400">${esc(label)}</div><div class="text-xl sm:text-2xl font-display font-extrabold text-emerald-400 mt-1 break-words">${esc(String(value))}</div></div>`;
+        const statKpi=(label,value)=>`<div class="stat-card"><div class="text-[11px] text-slate-400">${esc(label)}</div><div class="text-xl sm:text-2xl font-display font-extrabold text-brand-400 mt-1 break-words">${esc(String(value))}</div></div>`;
         const statGrid=(pairs)=>`<div class="stat-grid">${pairs.map(([l,v])=>statKpi(l,v)).join('')}</div>`;
         const statBox=(title,body)=>`<div class="fotmob-card rounded-2xl p-3 sm:p-5 space-y-3"><h3 class="font-display font-extrabold text-white text-sm">${esc(title)}</h3>${body}</div>`;
         const statTable=(headers,rows)=>`<div class="overflow-x-auto"><table class="stat-table"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-        function statBar(label,val,max){return `<div class="flex items-center gap-2 text-xs"><span class="w-28 sm:w-40 break-words">${esc(label)}</span><div class="flex-1 h-3 rounded-full bg-slate-700 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${max?100*val/max:0}%"></div></div><strong class="w-8 text-right font-mono">${esc(String(val))}</strong></div>`;}
-        function statSelect(key,items,label){return `<label class="flex flex-col gap-1 text-[11px] text-slate-400 min-w-0">${esc(label)}<select onchange="setStatsFilter('${key}',this.value)" class="max-w-full bg-[#131d31] border border-white/[0.1] rounded-lg px-2 py-2 text-xs text-white">${items.map(([v,l])=>`<option value="${esc(v)}" ${String(statFilters[key])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;}
+        function statBar(label,val,max){return `<div class="flex items-center gap-2 text-xs"><span class="w-28 sm:w-40 break-words">${esc(label)}</span><div class="flex-1 h-3 rounded-full bg-slate-700 overflow-hidden"><div class="h-full bg-brand-500 rounded-full" style="width:${max?100*val/max:0}%"></div></div><strong class="w-8 text-right font-mono">${esc(String(val))}</strong></div>`;}
+        function statSelect(key,items,label){return `<label class="flex flex-col gap-1 text-[11px] text-slate-400 min-w-0">${esc(label)}<select onchange="setStatsFilter('${key}',this.value)" class="max-w-full bg-[#192940] border border-white/[0.1] rounded-lg px-2 py-2 text-xs text-white">${items.map(([v,l])=>`<option value="${esc(v)}" ${String(statFilters[key])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;}
         function setStatsView(view){if(statViewLabels.some(x=>x[0]===view)){statsView=view;renderStatistics();}}
         function setStatsFilter(key,value){if(key in statFilters){statFilters[key]=value;if(key==='a'&&value===statFilters.b)statFilters.b=appState.teams.find(t=>t.id!==value)?.id||'';if(key==='b'&&value===statFilters.a)statFilters.a=appState.teams.find(t=>t.id!==value)?.id||'';renderStatistics();}}
         function renderStatistics(){
@@ -4091,7 +4243,7 @@
                 const rr=state.rounds.filter(r=>statsView==='league'||statFilters.round==='ALL'||String(r.round)===statFilters.round).map(r=>({label:r.title,v:scope.ms.filter(m=>m.round===r.round).reduce((n,m)=>n+m.homeScore+m.awayScore,0),n:scope.ms.filter(m=>m.round===r.round).length}));
                 const max=Math.max(1,...rr.map(r=>r.v));
                 html+=statBox('Тойрог бүрийн нийт гоол',rr.map(r=>statBar(`${r.label} (${r.n})`,r.v,max)).join(''));
-                html+=statBox('Мэргэн бууч',`<p class="text-emerald-400 font-bold">${esc(leader)}</p>`);
+                html+=statBox('Мэргэн бууч',`<p class="text-brand-400 font-bold">${esc(leader)}</p>`);
                 html+=statBox('Багийн үзүүлэлт',statTable(['Баг','ТГ','Х','Т','ХГ','ОГ–АГ','Оноо'],Object.values(scope.teams).sort((a,b)=>b.pts-a.pts||b.gf-b.ga-(a.gf-a.ga)||b.gf-a.gf).map(t=>[teamText(t.id),t.n,t.w,t.d,t.l,`${t.gf}–${t.ga}`,t.pts])));
                 if(statsView==='round')html+=statBox('Тоглолтын үр дүн',scope.ms.length?scope.ms.map(m=>`<div class="stat-card text-xs">${esc(statMatchLabel(m))}</div>`).join(''):'<p class="text-slate-400 text-xs">Тоглолт дуусаагүй.</p>');
                 if(!scope.ms.length)html+=blank;
@@ -4122,7 +4274,7 @@
                 const biggest=Math.max(0,...ms.map(m=>Math.abs(m.homeScore-m.awayScore))),most=Math.max(0,...ms.map(m=>m.homeScore+m.awayScore));
                 const records=[['Golden Boot / Мэргэн бууч',leaders(p,'goals',pname)],['Hat-trick',leaders(p,'hat',pname)],['Нэг тоглолтын дээд гоол',leaders(p,'best',pname)],['Эхний гоол',leaders(p,'first',pname)],['Шийдвэрлэх гоол',leaders(p,'winner',pname)],['Хамгийн олон гоолтой баг',leaders(t,'gf',id=>teamText(id))],['Comeback',leaders(t,'comeback',id=>teamText(id))],['Дараалсан хожил',leaders(t,'winRun',id=>teamText(id))],['Clean sheet',leaders(t,'cs',id=>teamText(id))],['Хамгийн том хожил',biggest?ms.filter(m=>Math.abs(m.homeScore-m.awayScore)===biggest).map(m=>statMatchLabel(m)).join(' · '):'—'],['Хамгийн олон гоолтой тоглолт',ms.length?ms.filter(m=>m.homeScore+m.awayScore===most).map(m=>statMatchLabel(m)).join(' · '):'—']];
                 const played=t.filter(x=>x.n>0);if(played.length){const min=Math.min(...played.map(x=>x.ga/x.n)),fair=Math.min(...played.map(x=>(x.y+3*x.r)/x.n));records.push(['Шилдэг хамгаалалт (алдсан гоол / тоглолт)',played.filter(x=>x.ga/x.n===min).map(x=>teamText(x.id)).join(', ')+' · '+sfNum(min)],['Fair Play (торгууль / тоглолт)',played.filter(x=>(x.y+3*x.r)/x.n===fair).map(x=>teamText(x.id)).join(', ')+' · '+sfNum(fair)]);}
-                html=records.map(([l,v])=>statBox(l,`<p class="font-bold text-emerald-400 break-words">${esc(v)}</p>`)).join('');
+                html=records.map(([l,v])=>statBox(l,`<p class="font-bold text-brand-400 break-words">${esc(v)}</p>`)).join('');
             }
             const notesData=statsView==='h2h'?statData({...state,matches:all.ms.filter(m=>[m.homeTeamId,m.awayTeamId].includes(statFilters.a)&&[m.homeTeamId,m.awayTeamId].includes(statFilters.b))}):statsView==='match'?statData({...state,matches:all.ms.filter(m=>m.id===statFilters.match)}):(statsView==='league'||statsView==='records')?all:d;
             out.innerHTML=html+note.replace(`Дууссан ${d.ms.length} тоглолтоос ${d.complete}`,`Дууссан ${notesData.ms.length} тоглолтоос ${notesData.complete}`);
@@ -4143,17 +4295,243 @@
             for(let i=0;i<offset;i++)cells.push('<div class="calendar-day empty"></div>');
             for(let day=1;day<=last;day++){
                 const iso=`${calendarMonth}-${String(day).padStart(2,'0')}`,rs=appState.rounds.filter(r=>r.dateISO===iso),ms=appState.matches.filter(m=>rs.some(r=>r.round===m.round));
-                cells.push(`<button type="button" class="calendar-day ${rs.length?'event':''} ${iso===calendarSelected?'selected':''}" onclick="selectCalendarDate('${iso}')" aria-label="${esc(iso+(rs.length?' '+rs.map(r=>r.title).join(', '):''))}" aria-pressed="${iso===calendarSelected}"><span class="calendar-date ${iso===today?'text-emerald-400':''}">${day}</span>${rs.map(r=>`<span class="calendar-tag">${r.round}-р тойрог</span>`).join('')}${ms.length?`<span class="text-[10px] text-slate-400">${ms.length} ⚽</span>`:''}</button>`);
+                cells.push(`<button type="button" class="calendar-day ${rs.length?'event':''} ${iso===calendarSelected?'selected':''}" onclick="selectCalendarDate('${iso}')" aria-label="${esc(iso+(rs.length?' '+rs.map(r=>r.title).join(', '):''))}" aria-pressed="${iso===calendarSelected}"><span class="calendar-date ${iso===today?'text-brand-400':''}">${day}</span>${rs.map(r=>`<span class="calendar-tag">${r.round}-р тойрог</span>`).join('')}${ms.length?`<span class="text-[10px] text-slate-400">${ms.length} ⚽</span>`:''}</button>`);
             }
             grid.innerHTML=cells.join('');
             const rs=appState.rounds.filter(r=>r.dateISO===calendarSelected);
-            details.innerHTML=rs.length?rs.map(r=>statBox(`${r.title} · ${formatISOToMongolianDate(r.dateISO)}`,`<p class="text-xs text-slate-400">Ирэх: ${esc(r.attending.map(id=>teamText(id)).join(' · '))}</p><p class="text-xs text-amber-300">Өнжих: ${esc(teamText(r.resting))}</p>${appState.matches.filter(m=>m.round===r.round).slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`<div class="stat-card text-xs flex items-center gap-2 justify-between"><span>${esc(teamText(m.homeTeamId))}</span><strong class="whitespace-nowrap font-mono text-emerald-400">${esc(m.status==='upcoming'?m.time:`${m.homeScore}:${m.awayScore}`)}</strong><span class="text-right">${esc(teamText(m.awayTeamId))}</span></div>`).join('')}<button class="stat-chip active" onclick="openCalendarRound(${r.round})">Тойргийн хуваарь нээх →</button>`)).join(''):'<p class="text-xs text-slate-400">'+(calendarSelected?'Энэ өдөр тоглолт товлоогүй.':'Тоглолттой өдрөө сонгоно уу.')+'</p>';
+            details.innerHTML=rs.length?rs.map(r=>statBox(`${r.title} · ${formatISOToMongolianDate(r.dateISO)}`,`<p class="text-xs text-slate-400">Ирэх: ${esc(r.attending.map(id=>teamText(id)).join(' · '))}</p><p class="text-xs text-amber-300">Өнжих: ${esc(teamText(r.resting))}</p>${appState.matches.filter(m=>m.round===r.round).slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`<div class="stat-card text-xs flex items-center gap-2 justify-between"><span>${esc(teamText(m.homeTeamId))}</span><strong class="whitespace-nowrap font-mono text-brand-400">${esc(m.status==='upcoming'?m.time:`${m.homeScore}:${m.awayScore}`)}</strong><span class="text-right">${esc(teamText(m.awayTeamId))}</span></div>`).join('')}<button class="stat-chip active" onclick="openCalendarRound(${r.round})">Тойргийн хуваарь нээх →</button>`)).join(''):'<p class="text-xs text-slate-400">'+(calendarSelected?'Энэ өдөр тоглолт товлоогүй.':'Тоглолттой өдрөө сонгоно уу.')+'</p>';
+        }
+
+        // V4.3: scanned guideline pages, hosted alongside index.html on GitHub Pages.
+        // Use contiguous lower-case filenames udirdamj-1.jpg (or .png/.jpeg/.webp), etc.
+        const GUIDELINE_MAX_PAGES = 30;
+        const GUIDELINE_EXTENSIONS = ['jpg','png','jpeg','webp'];
+        let guidelinesLoading = false, guidelinesLoaded = false;
+        function probeGuidelinePage(number, version) {
+            return new Promise(resolve => {
+                let pending = GUIDELINE_EXTENSIONS.length, finished = false;
+                const probes = GUIDELINE_EXTENSIONS.map(ext => {
+                    const filename = `udirdamj-${number}.${ext}`;
+                    const img = new Image();
+                    return {filename, img};
+                });
+                const finish = result => {
+                    if (finished) return;
+                    finished = true; clearTimeout(timer);
+                    probes.forEach(p => {p.img.onload = null; p.img.onerror = null;});
+                    resolve(result);
+                };
+                const timer = setTimeout(() => finish(null), 10000);
+                probes.forEach(({filename, img}) => {
+                    img.onload = () => { if(img.naturalWidth > 0) finish({filename,img}); else if(--pending === 0) finish(null); };
+                    img.onerror = () => {if(--pending === 0) finish(null);};
+                    img.src = `./${filename}?v=${version}`;
+                });
+            });
+        }
+        async function loadGuidelines(force = false) {
+            if (guidelinesLoading || (guidelinesLoaded && !force)) return;
+            const root = document.getElementById('guidelinesPages');
+            const status = document.getElementById('guidelinesStatus');
+            const refresh = document.getElementById('guidelinesRefresh');
+            if(!root || !status || !refresh) return;
+            guidelinesLoading = true; refresh.disabled = true;
+            const version = force ? String(Date.now()) : '4.3';
+            status.textContent = 'Удирдамж ачаалж байна…';
+            root.replaceChildren();
+            let count = 0;
+            try {
+                for(let number = 1; number <= GUIDELINE_MAX_PAGES; number++) {
+                    const page = await probeGuidelinePage(number,version);
+                    if(!page) break;
+                    count++;
+                    const fig = document.createElement('figure');
+                    fig.className = 'guideline-page';
+                    const caption = document.createElement('figcaption');
+                    const label = document.createElement('span');
+                    label.textContent = `Хуудас ${number}`;
+                    const actions = document.createElement('div');
+                    actions.className = 'guideline-actions';
+                    const open = document.createElement('a');
+                    open.className = 'news-button'; open.href = page.img.src;
+                    open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Томоор харах ↗';
+                    const download = document.createElement('a');
+                    download.className = 'news-button'; download.href = page.img.src;
+                    download.download = page.filename; download.textContent = 'Татах';
+                    actions.append(open,download); caption.append(label,actions);
+                    const scan = document.createElement('a');
+                    scan.className = 'guideline-scan'; scan.href = page.img.src;
+                    scan.target = '_blank'; scan.rel = 'noopener noreferrer';
+                    scan.setAttribute('aria-label', `Удирдамжийн ${number}-р хуудсыг томоор харах`);
+                    page.img.alt = `Тэмцээний удирдамж — ${number}-р хуудас`;
+                    page.img.width = page.img.naturalWidth; page.img.height = page.img.naturalHeight;
+                    scan.append(page.img); fig.append(caption,scan); root.append(fig);
+                    status.textContent = `${count} хуудас ачааллаа…`;
+                }
+                status.textContent = count ? `Нийт ${count} хуудас · Зураг дээр дарж томоор харах боломжтой.` : 'Удирдамжийн зураг хараахан оруулаагүй байна, эсвэл ачаалагдсангүй. Дараа дахин шалгана уу.';
+            } catch (_) {status.textContent = count ? `${count} хуудас ачааллаа. Үлдсэн хуудсыг уншиж чадсангүй.` : 'Удирдамжийг ачаалж чадсангүй. Дахин шинэчилнэ үү.';}
+            finally {guidelinesLoading = false; guidelinesLoaded = true; refresh.disabled = false;}
+        }
+
+        // V4.2: separate News/Drive API. League state and news drafts do not mix.
+        const NEWS_CATEGORIES = ['Тойргийн тойм','Зарлал','Ярилцлага','Статистик','Бусад'];
+        let newsDetailId = '', newsEntries = [], newsLoaded = false, newsError = '', newsLoading = false, newsFetchedAt = 0, newsRefreshAgain=false;
+        let newsAdminEntries = [], newsAdminLoaded = false, newsAdminReady = false, newsAdminLoading = false, newsAdminError = '';
+        let newsDraft = null, newsDirty = false, newsBusy = false, newsSaveAttempt = null;
+        const newsImageCache = new Map();
+        const newsImageJobs = new Map();
+        const newsPhotoObservers = new WeakMap();
+        const newsUid = prefix => prefix+'_'+(globalThis.crypto?.randomUUID?.() || `${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/[^a-zA-Z0-9_-]/g,'');
+        const newsDate = t => t ? new Intl.DateTimeFormat('mn-MN',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Ulaanbaatar'}).format(new Date(t)) : '';
+        const newsValidId = id => typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+        function newsRoute(tab,id='') {return '#'+(tab==='stats'?'statistics':tab)+(tab==='news'&&id?'/'+id:'');}
+        function setPublicRoute(tab,id='') {const hash=newsRoute(tab,id);if(location.hash!==hash)history.pushState(null,'',hash);}
+        async function newsPublicRequest(params) {
+            const u=new URL(API_URL);Object.entries({...params,t:Date.now()}).forEach(([k,v])=>u.searchParams.set(k,v));
+            const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+            try {const r=await fetch(u,{signal:controller.signal,credentials:'omit',redirect:'follow',cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return requireOk(await r.json());}
+            finally{clearTimeout(timer);}
+        }
+        async function refreshPublicNews(force=false) {
+            if(newsLoading){if(force)newsRefreshAgain=true;return;}if(!force&&Date.now()-newsFetchedAt<40000)return;
+            newsLoading=true;if(activeMainTab==='news'&&!newsLoaded)renderNewsContent();
+            let changed=false;
+            try {
+                const r=await newsPublicRequest({news:'1'});
+                if(r.newsVersion!==1||!Array.isArray(r.entries))throw new Error('Code.gs V2.2-г Deploy хийж, prepareNewsDrive ажиллуулна уу.');
+                const next=r.entries.filter(a=>a.status==='published'&&newsValidId(a.id));
+                changed=JSON.stringify(next)!==JSON.stringify(newsEntries)||!newsLoaded||!!newsError;
+                newsEntries=next;newsLoaded=true;newsError=r.ready?'':'Мэдээний сан бэлтгэгдээгүй байна.';newsFetchedAt=Date.now();
+            }catch(e){newsError=e.message||'Мэдээ татаж чадсангүй.';changed=true;newsFetchedAt=Date.now();}
+            finally{newsLoading=false;if(activeMainTab==='news'&&(changed||!newsLoaded))renderNewsContent();if(newsRefreshAgain){newsRefreshAgain=false;refreshPublicNews(true);}}
+        }
+        function newsImageMarkup(a,img,admin=false,cover=false){
+            if(!newsValidId(a.id)||!newsValidId(img?.id))return '';
+            return `<div class="news-photo ${cover?'news-cover':''}"><img data-news-article="${esc(a.id)}" data-news-image="${esc(img.id)}" data-news-admin="${admin?'1':'0'}" alt="${esc(img.name||'Тоглолтын зураг')}" hidden><span class="news-photo-label">Зураг ачаалж байна…</span></div>`;
+        }
+        function mountNewsImages(root){
+            if(!root)return;
+            const load=async img=>{
+                if(img.dataset.loading)return;img.dataset.loading='1';
+                const article=img.dataset.newsArticle,image=img.dataset.newsImage,admin=img.dataset.newsAdmin==='1';
+                const key=(admin?'admin:':'public:')+article+'/'+image;
+                try {
+                    let src=newsImageCache.get(key);
+                    if(!src){
+                        if(!newsImageJobs.has(key))newsImageJobs.set(key,(async()=>{
+                            const r=admin?requireOk(await apiRequest('newsImageAdmin',{article,image})):await newsPublicRequest({newsImage:'1',article,image});
+                            if(r.mime!=='image/jpeg'||typeof r.base64!=='string'||r.base64.length>540000||!/^[A-Za-z0-9+/]+={0,2}$/.test(r.base64))throw new Error('Invalid image');
+                            const value='data:image/jpeg;base64,'+r.base64;
+                            if(!admin){if(newsImageCache.size>=24)newsImageCache.delete(newsImageCache.keys().next().value);newsImageCache.set(key,value);}
+                            return value;
+                        })().finally(()=>newsImageJobs.delete(key)));
+                        src=await newsImageJobs.get(key);
+                    }
+                    if(!img.isConnected)return;
+                    img.onload=()=>{img.hidden=false;img.nextElementSibling.hidden=true;};
+                    img.onerror=()=>{img.hidden=true;img.nextElementSibling.textContent='Зураг нээгдсэнгүй.';};
+                    img.src=src;
+                }catch(e){if(img.isConnected)img.nextElementSibling.textContent='Зураг татагдсангүй.';}
+            };
+            newsPhotoObservers.get(root)?.disconnect();
+            const images=root.querySelectorAll('img[data-news-image]:not([data-loading])');
+            if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const img=e.target.querySelector('img[data-news-image]');if(img)load(img);}}),{rootMargin:'160px'});images.forEach(img=>io.observe(img.parentElement));newsPhotoObservers.set(root,io);}
+            else images.forEach(load);
+        }
+        function newsResults(a){
+            if(!a.includeResults||!a.round)return '';
+            const round=appState.rounds.find(r=>r.round===a.round);if(!round)return '<p class="news-muted">Холбогдох тойргийн хуваарь олдсонгүй.</p>';
+            const ms=appState.matches.filter(m=>m.round===a.round).slice().sort((x,y)=>x.time.localeCompare(y.time));
+            const done=ms.filter(m=>m.status==='finished'), scored={};
+            // Use the same status as the league stats engine (supports legacy completed aliases only through normalization).
+            done.forEach(m=>(m.goals||[]).filter(g=>!g.isOwnGoal).forEach(g=>{scored[g.playerId]=(scored[g.playerId]||0)+1;}));
+            const max=Math.max(0,...Object.values(scored)), leaders=Object.keys(scored).filter(id=>scored[id]===max).map(id=>appState.players.find(p=>p.id===id)?.name||'Тоглогч');
+            const results=ms.map(m=>{const h=getTeamById(m.homeTeamId),v=getTeamById(m.awayTeamId);return `<div class="news-result"><span>${esc(h.emoji)} ${esc(h.name)}</span><strong>${esc(m.status==='upcoming'?m.time:`${m.homeScore} : ${m.awayScore}`)}</strong><span>${esc(v.name)} ${esc(v.emoji)}</span></div>`;}).join('');
+            return `<aside class="news-box news-results"><h3>${esc(round.title)} — хуваарь & үр дүн</h3><p class="news-muted">${esc(formatISOToMongolianDate(round.dateISO))} · ${done.length}/${ms.length} дууссан${synced?'':' · сүүлд татсан мэдээлэл'}</p>${results}<p class="news-muted">Өнжих: ${esc(getTeamById(round.resting).name)}</p>${done.length?`<p>Дууссан тоглолтын нийт гоол: <strong>${done.reduce((n,m)=>n+m.homeScore+m.awayScore,0)}</strong></p>`:''}${max?`<p>Бүртгэгдсэн гоолоор: <strong>${esc(leaders.join(', '))} — ${max} гоол</strong></p>`:''}<p class="news-muted">Үр дүнг одоогийн лигийн мэдээллээс автоматаар харуулж байна.</p><button type="button" class="news-button" onclick="openCalendarRound(${round.round})">Тойргийн хуваарь →</button></aside>`;
+        }
+        function renderNewsContent(){
+            const root=document.getElementById('newsContent');if(!root)return;
+            const notice=newsError?`<div class="news-box news-muted" role="status">${esc(newsError)} ${newsLoaded?'Сүүлд татсан мэдээг харуулж байна.':''} <button type="button" class="news-button" onclick="refreshPublicNews(true)">Дахин татах</button></div>`:'';
+            if(!newsLoaded){root.innerHTML=notice||'<p class="news-muted">Мэдээ ачаалж байна…</p>';return;}
+            if(newsDetailId){
+                const a=newsEntries.find(x=>x.id===newsDetailId);
+                if(!a){root.innerHTML=notice+'<div class="news-box"><p>Энэ мэдээ олдсонгүй эсвэл нийтлэгдээгүй байна.</p><button class="news-button" onclick="switchMainTab(\'news\')">← Бүх мэдээ</button></div>';return;}
+                root.innerHTML=notice+`<article class="news-box news-article"><div class="news-actions"><button class="news-button" onclick="switchMainTab('news')">← Бүх мэдээ</button><button class="news-button" onclick="copyNewsLink()">Холбоос хуулах</button></div><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h1>${esc(a.title)}</h1>${a.summary?`<p class="news-lead">${esc(a.summary)}</p>`:''}${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-body">${esc(a.body)}</div>${newsResults(a)}${(a.images||[]).slice(1).map(img=>newsImageMarkup(a,img)).join('')}</article>`;
+                mountNewsImages(root);return;
+            }
+            root.innerHTML=notice+(newsEntries.length?`<div class="news-grid">${newsEntries.map((a,i)=>`<article class="news-box news-card ${i===0?'news-feature':''}"><a href="${newsRoute('news',a.id)}" class="news-card-link" data-news-open="${esc(a.id)}">${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-card-text"><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h3>${esc(a.title)}</h3>${a.summary?`<p class="news-muted">${esc(a.summary)}</p>`:''}<span class="news-more">Дэлгэрэнгүй унших →</span></div></a></article>`).join('')}</div>`:'<div class="news-box news-muted">Одоогоор нийтэлсэн мэдээ байхгүй байна.</div>');
+            mountNewsImages(root);
+        }
+        function openNewsArticle(id){if(!newsValidId(id))return;newsDetailId=id;switchMainTab('news',false);setPublicRoute('news',id);window.scrollTo({top:0,behavior:'smooth'});}
+        async function copyNewsLink(){try{await navigator.clipboard.writeText(location.href);showToast('Мэдээний холбоос хуулагдлаа.');}catch(_){window.prompt('Мэдээний холбоос',location.href);}}
+        function newsSetDirty(v){newsDirty=!!v;const b=document.getElementById('unsavedIndicator');if(b)b.classList.toggle('hidden',!(newsDirty||hasUnsavedChanges));}
+        function resetNewsAdmin(){newsAdminEntries=[];newsAdminLoaded=false;newsAdminReady=false;newsAdminError='';newsDraft=null;newsSaveAttempt=null;newsSetDirty(false);const root=document.getElementById('newsAdminContent');if(root)root.innerHTML='';}
+        function newNewsDraft(){return {id:newsUid('news'),revision:0,title:'',summary:'',body:'',category:NEWS_CATEGORIES[0],round:0,includeResults:true,status:'draft',images:[]};}
+        async function loadNewsAdmin(force=false){
+            if(currentUser?.role!=='superadmin'||newsAdminLoading||(!force&&newsAdminLoaded))return;
+            const token=currentUser.token;newsAdminLoading=true;renderNewsAdmin();
+            try{const r=requireOk(await apiRequest('newsList'));if(r.newsVersion!==1||!Array.isArray(r.entries))throw new Error('Code.gs V2.2 шаардлагатай.');if(currentUser?.token!==token||!adminDraft)return;newsAdminEntries=r.entries;newsAdminLoaded=true;newsAdminReady=r.ready===true;newsAdminError=newsAdminReady?'':'prepareNewsDrive функцийг ажиллуулна уу.';if(!newsDraft)newsDraft=newNewsDraft();}
+            catch(e){if(currentUser?.token===token){newsAdminError=e.message||'Мэдээний сан холбогдсонгүй.';}}
+            finally{newsAdminLoading=false;if(currentUser?.token===token&&adminDraft)renderNewsAdmin();}
+        }
+        function renderNewsAdmin(){
+            const root=document.getElementById('newsAdminContent');if(!root||currentUser?.role!=='superadmin')return;
+            if(!newsAdminReady){root.innerHTML=`<div class="news-box"><h3>Мэдээний сан</h3><p class="news-muted">${esc(newsAdminLoading?'Ачаалж байна…':newsAdminError||'Мэдээний сан бэлтгэж байна.')}</p><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>Дахин шалгах</button></div>`;return;}
+            const a=newsDraft||newNewsDraft();newsDraft=a;
+            root.innerHTML=`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээ удирдах</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')">+ Шинэ мэдээ</button></div><p class="news-muted">Мэдээний текст Google Sheets-д, зураг Google Drive-д хадгалагдана. Ноорог нийтэд харагдахгүй.</p>${newsAdminEntries.length?`<div class="news-admin-items">${newsAdminEntries.map(item=>`<button type="button" class="news-admin-item ${a.id===item.id?'selected':''}" data-news-edit="${esc(item.id)}"><strong>${esc(item.title)}</strong><span>${item.status==='published'?'Нийтэлсэн':'Ноорог'} · ${esc(newsDate(item.updatedAt))}</span></button>`).join('')}</div>`:'<p class="news-muted">Мэдээ байхгүй.</p>'}</div>
+            <div class="news-box news-form"><h3>${a.revision?'Мэдээ засах':'Шинэ мэдээ'}</h3><label>Гарчиг *<input class="news-field" maxlength="180" data-news-field="title" value="${esc(a.title)}" placeholder="Мэдээний гарчиг"></label><label>Товч агуулга<textarea class="news-field" rows="3" maxlength="600" data-news-field="summary" placeholder="Мэдээний товч оршил">${esc(a.summary)}</textarea></label><label>Дэлгэрэнгүй мэдээ *<textarea class="news-field" rows="12" maxlength="15000" data-news-field="body" placeholder="Мэргэжлийн спортын мэдээг энд бичнэ…">${esc(a.body)}</textarea></label><div class="news-form-grid"><label>Ангилал<select class="news-field" data-news-field="category">${NEWS_CATEGORIES.map(c=>`<option ${a.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Холбогдох тойрог<select class="news-field" data-news-field="round"><option value="0">Тойрог сонгохгүй</option>${appState.rounds.map(r=>`<option value="${r.round}" ${a.round===r.round?'selected':''}>${esc(r.title)}</option>`).join('')}${a.round&&!appState.rounds.some(r=>r.round===a.round)?`<option selected value="${a.round}">${a.round}-р тойрог (олдсонгүй)</option>`:''}</select></label></div><label class="news-check"><input type="checkbox" data-news-field="includeResults" ${a.includeResults?'checked':''}> Тойргийн үр дүн, гоолын статистик автоматаар хавсаргах</label><label>Төлөв<select class="news-field" data-news-field="status"><option value="draft" ${a.status==='draft'?'selected':''}>Ноорог — зөвхөн админ</option><option value="published" ${a.status==='published'?'selected':''}>Нийтэлсэн — бүх хэрэглэгч</option></select></label><div><h4>Мэдээний зураг (${a.images.length}/4)</h4><p class="news-muted">Эхний зураг нь нүүр зураг болно. JPG, PNG, WebP файлыг автоматаар жижигрүүлж JPEG болгоно.</p><div class="news-admin-images">${a.images.map((img,i)=>`<div class="news-image-edit">${img.base64?`<div class="news-photo"><img src="data:image/jpeg;base64,${img.base64}" alt="${esc(img.name)}"></div>`:newsImageMarkup(a,img,true)}<div class="news-actions"><span class="news-muted">${i===0?'Нүүр зураг':'Зураг '+(i+1)}</span>${i>0?`<button type="button" class="news-button" data-news-cover="${esc(img.id)}">Нүүр</button>`:''}<button type="button" class="news-button news-danger" data-news-remove="${esc(img.id)}">Устгах</button></div></div>`).join('')}</div><label class="news-file-label">+ Зураг сонгох<input id="newsFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple ${a.images.length>=4?'disabled':''}></label></div><div class="news-actions"><span class="news-muted">${a.revision?'Хадгалсан хувилбар: '+a.revision:'Хадгалаагүй шинэ мэдээ'}</span>${a.revision?'<button type="button" class="news-button news-danger" onclick="deleteCurrentNews()">Мэдээ устгах</button>':''}</div><p class="news-muted">Доорх үндсэн хадгалах товчоор мэдээг хадгална. Тоглолтын засвар өөрийн цэсний мастер товчоор хадгалагдана.</p></div>`;
+            mountNewsImages(root);
+            updateNewsSaveLabel();
+        }
+        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady;b.textContent=newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
+        function selectNewsDraft(id){
+            if(newsBusy||currentUser?.role!=='superadmin')return;
+            const change=()=>{const item=newsAdminEntries.find(a=>a.id===id);newsDraft=item?JSON.parse(JSON.stringify(item)):newNewsDraft();newsSaveAttempt=null;newsSetDirty(false);renderNewsAdmin();};
+            if(newsDirty)askConfirmation('Хадгалаагүй мэдээ байна','Одоогийн мэдээг хадгалалгүй солих уу?','Солих',change);else change();
+        }
+        function updateNewsField(el){if(!newsDraft||newsBusy)return;const key=el.dataset.newsField;if(!['title','summary','body','category','round','includeResults','status'].includes(key))return;newsDraft[key]=el.type==='checkbox'?el.checked:key==='round'?Number(el.value):el.value;newsSaveAttempt=null;newsSetDirty(true);updateNewsSaveLabel();}
+        function updateNewsImage(id,cover){if(!newsDraft||newsBusy)return;const i=newsDraft.images.findIndex(x=>x.id===id);if(i<0)return;const [img]=newsDraft.images.splice(i,1);if(cover)newsDraft.images.unshift(img);newsSaveAttempt=null;newsSetDirty(true);renderNewsAdmin();}
+        async function resizeNewsPhoto(file){
+            if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>16*1024*1024)throw new Error('JPG, PNG эсвэл WebP зураг (16 MB хүртэл) сонгоно уу.');
+            const url=URL.createObjectURL(file);
+            try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Зураг нээгдсэнгүй.'));image.src=url;});if(image.naturalWidth*image.naturalHeight>50000000)throw new Error('Зургийн хэмжээ хэт том.');
+                let scale=Math.min(1,1280/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');let result='';
+                for(let attempt=0;attempt<6;attempt++){
+                    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+                    result=canvas.toDataURL('image/jpeg',Math.max(.52,.86-attempt*.07)).split(',')[1];if(result&&result.length<=Math.floor(400000/3)*4)return {id:newsUid('img'),name:(file.name||'photo.jpg').slice(0,120),base64:result};scale*=.8;
+                }throw new Error('Зургийг багасгаж чадсангүй.');
+            }finally{URL.revokeObjectURL(url);}
+        }
+        async function addNewsPhotos(files){
+            if(!newsDraft||newsBusy||currentUser?.role!=='superadmin')return;
+            const allowed=4-newsDraft.images.length;if(files.length>allowed){showToast(`Дээд тал нь 4 зураг. ${allowed} зураг нэмж болно.`,'warning');return;}
+            newsBusy=true;updateNewsSaveLabel();const draft=newsDraft;document.getElementById('newsAdminContent').inert=true;
+            try{for(const file of files){draft.images.push(await resizeNewsPhoto(file));newsSetDirty(true);newsSaveAttempt=null;}}
+            catch(e){showToast(e.message,'error');}finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;renderNewsAdmin();}
+        }
+        async function saveNews(){
+            if(newsBusy||saving||currentUser?.role!=='superadmin'||!newsAdminReady||!newsDraft)return;
+            if(!newsDraft.title.trim()||!newsDraft.body.trim()){showToast('Гарчиг, дэлгэрэнгүй мэдээг бичнэ үү.','warning');return;}
+            const article=JSON.parse(JSON.stringify(newsDraft));const signature=JSON.stringify(article);
+            if(!newsSaveAttempt||newsSaveAttempt.signature!==signature)newsSaveAttempt={signature,id:newsUid('ns')};
+            newsBusy=true;updateNewsSaveLabel();document.getElementById('newsAdminContent').inert=true;document.getElementById('adminSubTabs').inert=true;
+            try{const r=requireOk(await apiRequest('newsSave',{article,baseRevision:article.revision||0,saveId:newsSaveAttempt.id}));if(r.newsVersion!==1||!r.article)throw new Error('Хадгалалтын хариу буруу байна.');newsDraft=r.article;newsSaveAttempt=null;newsSetDirty(false);newsAdminEntries=[r.article,...newsAdminEntries.filter(x=>x.id!==r.article.id)];showToast(r.article.status==='published'?'Мэдээ нийтлэгдлээ.':'Ноорог хадгалагдлаа.');await refreshPublicNews(true);}
+            catch(e){showToast('Мэдээ хадгалагдаагүй: '+e.message,'error');newsSetDirty(true);}
+            finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();}
+        }
+        function deleteCurrentNews(){
+            if(newsBusy||!newsDraft?.revision||currentUser?.role!=='superadmin')return;
+            const a=newsDraft;askConfirmation('Мэдээ устгах уу?','Вебээс мэдээг устгана. Зургийн нөөц Drive-д үлдэнэ.','Устгах',async()=>{
+                newsBusy=true;updateNewsSaveLabel();document.getElementById('newsAdminContent').inert=true;document.getElementById('adminSubTabs').inert=true;
+                try{requireOk(await apiRequest('newsDelete',{id:a.id,baseRevision:a.revision}));newsAdminEntries=newsAdminEntries.filter(x=>x.id!==a.id);newsDraft=newNewsDraft();newsSetDirty(false);newsSaveAttempt=null;showToast('Мэдээ устгагдлаа.');await refreshPublicNews(true);}
+                catch(e){showToast(e.message,'error');}finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;document.getElementById('adminSubTabs').inert=false;renderNewsAdmin();}
+            });
         }
 
         function renderAllViews() {
             renderSettingsTexts();
             renderHeaderAuth();
-            switchMainTab(activeMainTab);
+            switchMainTab(activeMainTab, false);
             renderScheduleTab();
             renderStandingsTab();
             renderScorersTab();
@@ -4163,7 +4541,8 @@
 
         // Expose Global Handlers
         Object.assign(window, {
-            switchMainTab,
+            switchMainTab, loadGuidelines,
+            refreshPublicNews, openNewsArticle, copyNewsLink, loadNewsAdmin, selectNewsDraft, deleteCurrentNews,
             setStatsView, setStatsFilter, renderStatistics, changeCalendarMonth, calendarToday, selectCalendarDate, openCalendarRound, extendSeasonTo12, editDraftTeamName,
             selectRoundFilter,
             filterScheduleByTeam,
@@ -4227,7 +4606,7 @@
         });
 
         // Prevent loss of unconfirmed admin changes on refresh or navigation.
-        window.addEventListener("beforeunload", event => { if (hasUnsavedChanges || saving || goalEdit) { event.preventDefault(); event.returnValue = ""; } });
+        window.addEventListener("beforeunload", event => { if (hasUnsavedChanges || saving || goalEdit || newsDirty || newsBusy) { event.preventDefault(); event.returnValue = ""; } });
         document.addEventListener("click", e => {
             const target = e.target.closest?.('[data-profile-id]');
             if (target) openPlayerProfile(target.dataset.profileId, target);
@@ -4245,8 +4624,18 @@
             else if(id) Array.from(document.querySelectorAll('[data-profile-id]')).find(el=>el.dataset.profileId===id && el.getClientRects().length)?.focus({preventScroll:true});
             profileOpener = null;
         });
+        document.addEventListener('click',e=>{
+            const t=e.target.closest?.('[data-news-open],[data-news-edit],[data-news-remove],[data-news-cover]');if(!t)return;
+            if(t.dataset.newsOpen){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openNewsArticle(t.dataset.newsOpen);}
+            else if(t.dataset.newsEdit)selectNewsDraft(t.dataset.newsEdit);
+            else if(t.dataset.newsRemove)updateNewsImage(t.dataset.newsRemove,false);
+            else if(t.dataset.newsCover)updateNewsImage(t.dataset.newsCover,true);
+        });
+        document.getElementById('newsAdminContent').addEventListener('input',e=>{if(e.target.dataset.newsField)updateNewsField(e.target);});
+        document.getElementById('newsAdminContent').addEventListener('change',e=>{if(e.target.dataset.newsField)updateNewsField(e.target);else if(e.target.id==='newsFileInput')addNewsPhotos(Array.from(e.target.files||[]));});
         // Boot Application
         renderAllViews();
+        if(!/^#(?:score|admin)$/i.test(location.hash))checkHashRoute();
         initSheetsConnection();
         window.addEventListener("hashchange", checkHashRoute);
         window.addEventListener("keydown", (e) => {
