@@ -1,0 +1,68 @@
+--- a/Code.gs
++++ b/Code.gs
+@@ -255,7 +255,22 @@
+   if(!state.settings||typeof state.settings!=='object')invalid_('Invalid settings.');Object.values(state.settings).forEach(v=>plain_(v,5000));
+   return state;
+ }
+-function sameIds_(a,b,key) {return a.length===b.length&&a.map(x=>String(x[key])).sort().join('|')===b.map(x=>String(x[key])).sort().join('|');}
++function scoreAdminSchedule_(state) {
++  // Compare the fields the site edits, independently of list order or legacy metadata.
++  return {
++    rounds:state.rounds.map(r=>[r.round,r.title,r.dateISO,r.dateLabel,r.resting]).sort((a,b)=>a[0]-b[0]),
++    matches:state.matches.map(m=>[m.id,m.round,m.homeTeamId,m.awayTeamId,m.time]).sort((a,b)=>a[0].localeCompare(b[0]))
++  };
++}
++function scoreAdminResult_(current, draft) {
++  const results=new Map(draft.matches.map(match=>[match.id,match]));
++  return {...current,rounds:clone_(current.rounds),matches:current.matches.map(match=>{
++    const result=results.get(match.id);
++    if(!result)return match;
++    const {homeScore,awayScore,status,goals,cards}=result;
++    return {...match,homeScore,awayScore,status,goals,cards};
++  })};
++}
+ // A revision is changed only inside the script lock. For concurrent edits,
+ // merge independent changes from a verified login's baseline; never silently
+ // overwrite a field edited by someone else. Ordered goals/cards are atomic arrays.
+@@ -311,14 +326,15 @@
+   const proposed=validateState_(clone_(req.data));
+   const current=leagueFields_(prior);
+   const base=req.base?validateState_(clone_(req.base)):null;
++  const stale=req.baseRevision!==prior.revision, scoreAdmin=user.role==='scoreadmin';
+   const restricted=['teams','players','prizes','settings'];
+-  if(user.role==='scoreadmin') {
+-    const baseline=base||current;
+-    if(!sameIds_(baseline.rounds,proposed.rounds,'round')||!sameIds_(baseline.matches,proposed.matches,'id'))return err_('Only Super Admin can add or remove rounds/matches.','FORBIDDEN');
++  const scheduleDenied=err_('Тойрог болон тоглолтын хуваарийг зөвхөн Super Admin өөрчилнө.','FORBIDDEN');
++  if(scoreAdmin) {
++    const baseline=stale&&base?base:current;
++    if(!equal_(scoreAdminSchedule_(baseline),scoreAdminSchedule_(proposed)))return scheduleDenied;
+     restricted.forEach(k=>{proposed[k]=clone_(current[k]);if(base)base[k]=clone_(current[k]);});
+   }
+   let next=proposed;
+-  const stale=req.baseRevision!==prior.revision;
+   if(stale) {
+     try {
+       if(equal_(current,proposed))return {ok:true,data:prior,warning:''};
+@@ -327,15 +343,16 @@
+       next=validateState_(next);
+     } catch(e) {
+       if(e.name!=='MergeConflict' && e.name!=='ValidationError')throw e;
+-      archive_(ss,proposed,user.username,user.role,prior.updatedBy,String(e.message));
++      archive_(ss,scoreAdmin?scoreAdminResult_(current,proposed):proposed,user.username,user.role,prior.updatedBy,String(e.message));
+       SpreadsheetApp.flush();
+       return {...err_('Concurrent edit. Draft archived.','CONFLICT'),data:prior};
+     }
+   } else next=validateState_(next);
+-  if(user.role==='scoreadmin') {
+-    if(!sameIds_(current.rounds,next.rounds,'round')||!sameIds_(current.matches,next.matches,'id'))return err_('Only Super Admin can add or remove rounds/matches.','FORBIDDEN');
+-    restricted.forEach(k=>next[k]=clone_(current[k]));
+-    next=validateState_(next);
++  if(scoreAdmin) {
++    if(!equal_(scoreAdminSchedule_(current),scoreAdminSchedule_(next)))return scheduleDenied;
++    next=validateState_(scoreAdminResult_(current,next));
++    // Validation derives attendance. A score save must preserve the stored rounds as-is.
++    next.rounds=current.rounds;
+   }
+   if(equal_(current,next))return {ok:true,data:prior,warning:''};
+   const saved={...next,revision:prior.revision+1,updatedAt:Date.now(),updatedBy:user.username,updatedByRole:user.role,lastSaveId:saveId};
