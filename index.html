@@ -1009,7 +1009,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col items-center justify-center gap-2 text-center">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.1</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.1.1</span>
         </div>
         <details id="trafficPrivacy" class="mt-3 text-center" style="font-size:12px;line-height:1.6">
             <summary style="cursor:pointer;color:var(--news-accent);text-decoration:underline">Мэдээлэл ашиглалт</summary>
@@ -1382,6 +1382,7 @@
         let serverMatchStatusVersion = 0;
         let serverAssistVersion = 0;
         let serverClockVersion = 0;
+        let serverTimerResetVersion = 0;
         let timeAnchor = null;
         function apiConfigured() {
             return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);
@@ -1407,7 +1408,10 @@
                 serverMatchStatusVersion = Number(body.matchStatusVersion || 0);
                 serverAssistVersion = Number(body.assistVersion || 0);
                 serverClockVersion = Number(body.matchClockVersion || 0);
-                if (Number.isSafeInteger(body.serverTime)) timeAnchor = {value:body.serverTime,local:performance.now()};
+                serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
+                if (Number.isSafeInteger(body.serverTime) && (!timeAnchor || body.serverTime >= timeAnchor.value)) {
+                    timeAnchor = {value:body.serverTime,local:performance.now()};
+                }
                 return body;
             } catch (err) {
                 if (err.name === "AbortError") throw new Error("Серверийн хариу удааширлаа. Дахин оролдоно уу.");
@@ -1998,12 +2002,12 @@
             refreshOpenAdminViews();
         }
         async function refreshFromSheets() {
-            if (pollBusy || saving) return;
+            if (pollBusy || saving || timerBusy) return;
             const epoch = syncEpoch;
             pollBusy = true;
             try {
                 const r = requireOk(await apiRequest());
-                if (saving || epoch !== syncEpoch) return; // ignore a response started before a save
+                if (saving || timerBusy || epoch !== syncEpoch) return; // Ignore reads started before a write.
                 if (Number(r.apiVersion) !== 2) throw new Error("Code.gs V2-г Deploy → Manage deployments → New version хийж нийтэлнэ үү.");
                 if (!r.data || !Number.isInteger(r.data.revision) || r.data.revision<1) throw new Error("Мэдээллийн сан хоосон эсвэл бүтэц нь буруу байна. setupLeague ажилласан эсэхийг шалгана уу.");
                 if (!synced || Number(r.data.revision) > Number(appState.revision)) {
@@ -2056,7 +2060,8 @@
             try { conflictArchiveCache = requireOk(await apiRequest("archiveList")).entries || []; renderConflictArchiveList(); }
             catch (err) { showToast(err.message, "error"); }
         }
-        async function handleMasterSave() {
+        async function handleMasterSave(fromTimer=false) {
+            if (timerBusy && !fromTimer) return;
             if(activeAdminSubTab==='news')return saveNews();
             if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges)return;
             if (!adminDraft || !currentUser || saving) return;
@@ -3360,7 +3365,7 @@
                     </div>
                     ${timerPanel(m)}
                     ${currentUser?.role==='scoreadmin'&&m.finishedAt?'<p id="v51ScoreDeadline" class="v51-warning"></p>':''}
-                    <div class="match-status-editor"><label for="admMatchStatus" class="block text-xs font-bold text-slate-300 mb-1">Тоглолтын статус</label><select id="admMatchStatus" class="v5-select" onchange="setAdminMatchStatus(this.value)" ${m.clock?'disabled':''}>${matchStatusOptions(m)}</select></div>
+                    <div class="match-status-editor"><label for="admMatchStatus" class="block text-xs font-bold text-slate-300 mb-1">Тоглолтын статус</label><select id="admMatchStatus" class="v5-select" onchange="setAdminMatchStatus(this.value)" ${hasStartedMatchClock(m)?'disabled':''}>${matchStatusOptions(m)}</select></div>
                     ${m.status==='postponed'?'<p class="text-xs text-amber-400">Хойшилсон тоглолтын гоол, карт хадгалагдана.</p>':''}
                     ${!m.goals.length&&(m.homeScore||m.awayScore)?'<p class="text-xs text-amber-400">Өмнөх нийт оноог хадгалж байна.</p>':''}
                 </div>
@@ -3726,7 +3731,7 @@
             const m = adminDraft.matches.find(x => x.id === matchId);
             if (!m) return;
             if (matchLocked(m)) {showToast('Энэ тоглолт зөвхөн харах горимтой.','warning');renderAdminScheduleEditor();return;}
-            if(field==='status' && m.clock && val!==m.status){showToast('Цагтай тоглолтын төлөвийг таймерээр удирдана уу.','warning');renderAdminScheduleEditor();return;}
+            if(field==='status' && hasStartedMatchClock(m) && val!==m.status){showToast('Цагтай тоглолтын төлөвийг таймерээр удирдана уу.','warning');renderAdminScheduleEditor();return;}
 
             if (field === "homeTeamId" || field === "awayTeamId") {
                 const ok = applySafeTeamSwapOrReplace(m, field, val);
@@ -4964,7 +4969,12 @@ function validateRichBody(input) {
         }
 
         const matchDetailTabs = new Map();
-        let timerBusy = false, timerRequest = null, cardForm = null, lastTimerAlert = '';
+        let timerBusy = false, timerRequest = null, pendingMatchClock = null, cardForm = null;
+        let timerSound, timerTone;
+        const timerAudioPref = 'fc_suu_timer_sound_v1';
+        const timerAlerts = new Set();
+        let timerSoundEnabled = true;
+        try { timerSoundEnabled = localStorage.getItem(timerAudioPref) !== 'off'; } catch (_) {}
         let exportOpen = false, exportRound = '', exportCompact = false;
         const exportGroups = new Set(Object.keys(SuuV51.labels));
         const scoreWindow = 12 * 60 * 60 * 1000;
@@ -5048,7 +5058,7 @@ function validateRichBody(input) {
                 const halfEvents = n => [...report.goals.filter(g=>g.half===n), ...report.cards.filter(c=>c.half===n)]
                     .sort((a,b)=>a.halfElapsedSeconds-b.halfElapsedSeconds).map(event).join('') || '<p>Үйл явдал бүртгэлгүй.</p>';
                 const unknown = [...report.goals,...report.cards].filter(e=>!e.half).map(event).join('');
-                const anyTimed = report.goals.some(g=>g.half) || report.cards.some(c=>c.half) || match.clock;
+                const anyTimed = report.goals.some(g=>g.half) || report.cards.some(c=>c.half) || hasStartedMatchClock(match);
                 body = (anyTimed ? '<h4>I хагас</h4>' + halfEvents(1) + '<h4>Завсарлага · ' + pair(report.halfTimeScore) + '</h4>' +
                     '<h4>II хагас</h4>' + halfEvents(2) : '') +
                     (unknown ? '<h4>Хагас, цаг бүртгэлгүй</h4>' + unknown : '') +
@@ -5061,23 +5071,101 @@ function validateRichBody(input) {
                 body + (currentUser ? '<button type="button" class="news-button" onclick="openAdminForMatch(\'' + esc(match.id) + '\')">Админ хэсэг</button>' : '') + '</div>';
         }
 
+        const hasStartedMatchClock = match => Boolean(match.clock && match.clock.phase !== 'notStarted');
+        const timerCanReset = match => serverTimerResetVersion === 1 && match.status === 'live' &&
+            ['first','interval','second'].includes(match.clock?.phase) && match.finishedAt == null &&
+            match.homeScore === 0 && match.awayScore === 0 && !match.goals.length && !match.cards.length;
+
+        function displayedMatchClock(match) {
+            const pending = pendingMatchClock?.matchId === match.id ? pendingMatchClock : null;
+            return pending ? {clock:pending.clock,now:pending.serverAtClick + performance.now() - pending.localAtClick} :
+                {clock:match.clock,now:serverNow()};
+        }
+
+        function projectMatchClock(match, command, halfMinutes) {
+            if (!['start','pause','resume'].includes(command)) return null;
+            const serverAtClick = serverNow(), localAtClick = performance.now();
+            let clock;
+            if (command === 'start') {
+                clock = {phase:'first',halfSeconds:halfMinutes * 60,elapsedMs:0,runningSince:serverAtClick};
+            } else {
+                clock = {...match.clock};
+                if (command === 'pause') {
+                    clock.elapsedMs = Math.min(clock.halfSeconds * 1000,
+                        clock.elapsedMs + Math.max(0, serverAtClick - clock.runningSince));
+                    clock.runningSince = null;
+                } else clock.runningSince = serverAtClick;
+            }
+            return {matchId:match.id,clock,serverAtClick,localAtClick};
+        }
+
         function timerPanel(match) {
             if (serverClockVersion !== 1) return '';
-            const clock = match.clock;
+            const {clock,now} = displayedMatchClock(match);
             const button = (command, label) => '<button type="button" class="news-button" onclick="changeMatchTimer(\'' + command + '\')" ' + (timerBusy?'disabled':'') + '>' + label + '</button>';
+            const notStarted = !clock || clock.phase === 'notStarted';
+            const halfMinutes = (clock?.halfSeconds ?? 480) / 60;
             let controls = '';
-            if (!clock) {
-                if (['upcoming','live'].includes(match.status)) controls = '<label>Нэг хагас (минут) <input id="v51HalfMinutes" class="news-field" type="number" min="1" max="60" step="1" value="8"></label>' + button('start','Тоглолт эхлүүлэх');
+            if (notStarted) {
+                if (['upcoming','live'].includes(match.status)) controls = '<label>Нэг хагас (минут) <input id="v51HalfMinutes" class="news-field" type="number" min="1" max="60" step="1" value="' + halfMinutes + '" ' + (timerBusy?'disabled':'') + '></label>' + button('start','Тоглолт эхлүүлэх');
             } else if (clock.phase === 'interval') controls = button('secondHalf','Хоёрдугаар хагас эхлүүлэх');
             else if (clock.phase === 'finished') controls = button('reopen','Тоглолтыг дахин нээх');
             else controls =
                 '<span id="v51TimerRunning">' + (clock.runningSince != null ? button('pause','Түр зогсоох') : button('resume','Үргэлжлүүлэх')) + '</span>' +
                 button('restart','Дахин эхлүүлэх') + (clock.phase === 'first' ? button('halfTime','Эхний хагас дуусгах') : button('finish','Тоглолт дуусгах'));
+            if (timerCanReset(match)) controls += button('reset','Шинээр эхлэх');
             const phase = {first:'Нэгдүгээр хагас',interval:'Завсарлага (HT)',second:'Хоёрдугаар хагас',finished:'Дууссан (FT)'};
-            return '<div class="v51-clock"><strong id="v51ClockDisplay">' +
-                (clock ? SuuV51.clockText(clock.phase === 'interval' || clock.phase === 'finished' ? 0 : SuuV51.remaining(clock,serverNow())) : '08:00') +
-                '</strong><span>' + (clock ? phase[clock.phase] : 'Эхлээгүй') + '</span><p id="v51ClockNotice" role="status"></p>' +
+            const seconds = notStarted ? halfMinutes * 60 : ['interval','finished'].includes(clock.phase) ? 0 : SuuV51.remaining(clock,now);
+            const label = timerSoundEnabled ? 'Таймерийн дууг унтраах' : 'Таймерийн дууг асаах';
+            return '<div class="v51-clock" aria-busy="' + timerBusy + '"><strong id="v51ClockDisplay">' + SuuV51.clockText(seconds) +
+                '</strong><span>' + (notStarted ? 'Эхлээгүй (NS)' : phase[clock.phase]) + '</span>' +
+                '<button type="button" class="news-button" onclick="toggleTimerSound()" aria-label="' + label + '" title="' + label +
+                '" aria-pressed="' + timerSoundEnabled + '">' + (timerSoundEnabled ? '🔊' : '🔇') + '</button>' +
+                '<p id="v51ClockNotice" role="status">' + (timerBusy ? 'Таймерийг синхрончилж байна…' : '') + '</p>' +
                 '<div class="news-actions">' + controls + '</div></div>';
+        }
+
+        function unlockTimerSound() {
+            if (!timerSoundEnabled || !window.AudioContext) return;
+            try {
+                timerSound ||= new AudioContext();
+                if (timerSound.state !== 'running') timerSound.resume().catch(()=>{});
+            } catch (_) {}
+        }
+
+        function toggleTimerSound() {
+            timerSoundEnabled = !timerSoundEnabled;
+            try { localStorage.setItem(timerAudioPref,timerSoundEnabled ? 'on' : 'off'); } catch (_) {}
+            if (timerSoundEnabled) unlockTimerSound();
+            else if (timerTone) timerTone.stop();
+            renderAdminMatchEditor();
+        }
+
+        function signalMatchHalfEnd(match, clock) {
+            const key = 'fc_suu_timer_end_v1:' + match.id + ':' + clock.phase;
+            const run = String(clock.startedAt ?? 0);
+            const alert = key + ':' + run;
+            if (timerAlerts.has(alert)) return;
+            timerAlerts.add(alert);
+            try {
+                if (localStorage.getItem(key) === run) return;
+                localStorage.setItem(key,run);
+            } catch (_) {}
+            if (!timerSoundEnabled || timerSound?.state !== 'running') return;
+            const tone = timerSound.createOscillator(), gain = timerSound.createGain();
+            const now = timerSound.currentTime;
+            gain.gain.setValueAtTime(0.11,now);
+            gain.gain.setValueAtTime(0.11,now + 2.95);
+            gain.gain.linearRampToValueAtTime(0,now + 3);
+            tone.frequency.value = 700;
+            tone.connect(gain).connect(timerSound.destination);
+            timerTone = tone;
+            tone.onended = () => {
+                tone.disconnect();gain.disconnect();
+                if (timerTone === tone) timerTone = null;
+            };
+            tone.start(now);
+            tone.stop(now + 3);
         }
 
         function tickMatchClock() {
@@ -5090,73 +5178,99 @@ function validateRichBody(input) {
                 deadline.textContent = 'Засах хугацаа үлдсэн · ' + Math.floor(seconds/3600) + ':' + SuuV51.clockText(seconds%3600);
             }
             const display = document.getElementById('v51ClockDisplay');
-            if (!display || !m.clock || !['first','second'].includes(m.clock.phase)) return;
-            const left = SuuV51.remaining(m.clock,serverNow());
+            const {clock,now} = displayedMatchClock(m);
+            if (!display || !clock || !['first','second'].includes(clock.phase)) return;
+            const left = SuuV51.remaining(clock,now);
             display.textContent = SuuV51.clockText(left);
-            document.getElementById('v51ClockNotice').textContent = left === 0 ? 'Цаг дууссан. Үйл явдлаа бүртгээд хагас эсвэл тоглолтыг дуусгана уу.' : '';
+            if (!timerBusy) document.getElementById('v51ClockNotice').textContent =
+                left === 0 ? 'Цаг дууссан. Үйл явдлаа бүртгээд хагас эсвэл тоглолтыг дуусгана уу.' : '';
             const running = document.getElementById('v51TimerRunning');
             if (running) running.hidden = left === 0;
-            const alert = m.id + ':' + m.clock.phase + ':' + m.clock.version;
-            if (left === 0 && alert !== lastTimerAlert) {
-                lastTimerAlert = alert;
-                if (timerSound?.state === 'running') {
-                    const tone = timerSound.createOscillator(), gain = timerSound.createGain();
-                    gain.gain.value = 0.11;
-                    tone.frequency.value = 700;
-                    tone.connect(gain).connect(timerSound.destination);
-                    tone.start(); tone.stop(timerSound.currentTime + 0.25);
-                }
-            }
+            if (left === 0 && !timerBusy) signalMatchHalfEnd(m,clock);
         }
 
-        let timerSound;
         async function changeMatchTimer(command, confirmed=false) {
             let match = getDraftMatch();
-            if (!match || matchLocked(match) || timerBusy || serverClockVersion!==1) return;
-            if (['restart','reopen'].includes(command) && !confirmed) {
-                const restart = command==='restart';
-                askConfirmation(restart?'Таймерийг дахин эхлүүлэх үү?':'Тоглолтыг дахин нээх үү?',
-                    restart?'Өмнөх үйл явдал, оноо хадгалагдана. Цагийн зөрчилтэй бол дахин эхлэхгүй.':'Үр дүн LIVE болно. Анхны FT цаг болон засварын хугацаа хэвээр байна.',
-                    restart?'Дахин эхлүүлэх':'Дахин нээх', () => changeMatchTimer(command,true));
+            if (!match || matchLocked(match) || timerBusy || serverClockVersion !== 1) return;
+            if (command === 'reset' && !timerCanReset(match)) return;
+            if (['restart','reopen','reset'].includes(command) && !confirmed) {
+                const prompts = {
+                    restart:['Таймерийг дахин эхлүүлэх үү?','Өмнөх үйл явдал, оноо хадгалагдана. Цагийн зөрчилтэй бол дахин эхлэхгүй.','Дахин эхлүүлэх'],
+                    reopen:['Тоглолтыг дахин нээх үү?','Үр дүн LIVE болно. Анхны FT цаг болон засварын хугацаа хэвээр байна.','Дахин нээх'],
+                    reset:['Тоглолтыг шинээр эхлүүлэх үү?','Цаг, хагас, төлөвийг NS-д буцаана. Тохируулсан хугацаа хэвээр үлдэнэ.','Шинээр эхлэх']
+                };
+                askConfirmation(...prompts[command], () => {
+                    if (getDraftMatch()?.id === match.id) changeMatchTimer(command,true);
+                });
                 return;
             }
             if (goalForm || cardForm) { showToast('Үйл явдлын маягтыг эхлээд дуусгана уу.','warning'); return; }
-            const halfMinutes=Number(document.getElementById('v51HalfMinutes')?.value || 8);
+            const halfMinutes = Number(document.getElementById('v51HalfMinutes')?.value ?? ((match.clock?.halfSeconds ?? 480) / 60));
             if (command==='start' && !(Number.isInteger(halfMinutes)&&halfMinutes>=1&&halfMinutes<=60)) {
                 showToast('Хагасын хугацаа 1–60 бүхэл минут байна.','warning'); return;
             }
-            if (window.AudioContext) {
-                try { timerSound ||= new AudioContext(); timerSound.resume().catch(()=>{}); } catch (_) {}
+            if (['pause','resume'].includes(command)) {
+                const clock = match.clock;
+                if (!clock || !['first','second'].includes(clock.phase) || SuuV51.remaining(clock,serverNow())<=0 ||
+                    (command==='pause' ? clock.runningSince==null : clock.runningSince!=null)) return;
             }
+            unlockTimerSound();
             timerBusy = true;
+            syncEpoch++;
+            pendingMatchClock = projectMatchClock(match,command,halfMinutes);
+            renderAdminMatchEditor();
+
+            const workspace = document.getElementById('adminWorkspace');
+            const tabs = document.getElementById('adminSubTabs');
+            let awaitingWrite = false;
             try {
-                if (hasUnsavedChanges) await handleMasterSave();
+                if (hasUnsavedChanges) await handleMasterSave(true);
                 if (hasUnsavedChanges || getDraftMatch()?.id !== match.id) return;
+                workspace.inert = true;
+                tabs.inert = true;
                 match = getDraftMatch();
                 const signature = [match.id,match.clock?.version??0,command,halfMinutes,draftBaseRevision].join(':');
                 if (timerRequest?.signature !== signature) timerRequest = {signature,id:'timer_' + crypto.randomUUID()};
+                awaitingWrite = true;
                 const result = await apiRequest('matchTimer',{matchId:match.id,command,halfMinutes,requestId:timerRequest.id,
                     clockVersion:match.clock?.version??0,baseRevision:draftBaseRevision});
-                if(result.data){applyServerState(result.data);resetDraftFromServer(match.id);}
-                requireOk(result);
+                awaitingWrite = false;
                 timerRequest = null;
-                if(result.warning)showToast(result.warning,'warning');
-            } catch(error) {
+                pendingMatchClock = null;
+                if (result.data && applyServerState(result.data)) resetDraftFromServer(match.id);
+                requireOk(result);
+                if (result.warning) showToast(result.warning,'warning');
+            } catch (error) {
+                pendingMatchClock = null;
+                renderAdminMatchEditor();
                 showToast(error.message,'warning');
+                if (awaitingWrite) {
+                    // A response can be lost after the server writes. Keep the request ID for a safe retry.
+                    try {
+                        const newest = requireOk(await apiRequest());
+                        if (applyServerState(newest.data)) resetDraftFromServer(match.id);
+                    } catch (_) {}
+                }
             } finally {
-                timerBusy=false; renderAdminMatchEditor();
+                pendingMatchClock = null;
+                timerBusy = false;
+                workspace.inert = false;
+                tabs.inert = false;
+                renderAdminMatchEditor();
+                const duration = document.getElementById('v51HalfMinutes');
+                if (command==='start' && duration && getDraftMatch()?.id===match.id) duration.value=String(halfMinutes);
             }
         }
 
         function captureEventTime(match) {
-            if (!match.clock) return {};
+            if (!hasStartedMatchClock(match)) return {};
             if (!['first','second'].includes(match.clock.phase)) return {needsManual:true};
             const half = match.clock.phase === 'first' ? 1 : 2;
             const seconds = match.clock.halfSeconds - SuuV51.remaining(match.clock,serverNow());
             return {half,halfElapsedSeconds:seconds,needsConfirmation:seconds===match.clock.halfSeconds,confirmed:false};
         }
         function eventTimeFields(form, match, kind) {
-            if (!match.clock) return '';
+            if (!hasStartedMatchClock(match)) return '';
             const half = form.half || '';
             return '<div class="v51-event-time"><label>Хагас <select class="news-field" onchange="setMatchEventTime(\'' + kind + '\',\'half\',this.value)">' +
                 '<option value="">Цаггүй</option>' + [1,2].map(n=>'<option value="'+n+'" '+(half===n?'selected':'')+'>'+n+'-р хагас</option>').join('') +
@@ -5180,7 +5294,7 @@ function validateRichBody(input) {
             }
         }
         function eventTimePayload(form, match) {
-            if (!match.clock) return {};
+            if (!hasStartedMatchClock(match)) return {};
             if (!form.half && !form.timeText && form.halfElapsedSeconds==null && !form.needsManual) return {};
             const end=form.half===1 ? match.clock.firstHalfEnd : match.clock.secondHalfEnd;
             const limit=end ?? match.clock.halfSeconds;
@@ -5259,7 +5373,7 @@ function validateRichBody(input) {
 
         // Expose Global Handlers
         Object.assign(window, {
-            setMatchDetailTab, changeMatchTimer, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
+            setMatchDetailTab, changeMatchTimer, toggleTimerSound, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
             toggleAiExport, changeAiExport, copyAiExport, downloadAiExport,
             switchMainTab, loadGuidelines,
             refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,
