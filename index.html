@@ -201,29 +201,13 @@
         .live-dot {
             animation: pulseLive 1.3s infinite ease-in-out;
         }
-        /* Responsive league UI: compact table must fit even at 320px. */
+        /* Responsive league UI. */
         #roundPillsBar { scroll-padding-inline: 8px; }
         #roundPillsBar button { flex: 0 0 auto; }
         .match-row { width: 100%; text-align: inherit; border: 0; }
         .match-row:focus-visible, #roundPillsBar button:focus-visible { outline: 2px solid #53b7ff; outline-offset: -2px; }
         .match-row .team-name { white-space: normal; overflow-wrap: anywhere; }
-        .compact-league { width: 100%; table-layout: fixed; border-collapse: collapse; }
-        .compact-league col.rank { width: 30px; }
-        .compact-league col.stat { width: 32px; }
-        .compact-league col.points { width: 51px; }
-        .compact-league .team-name { overflow-wrap: anywhere; white-space: normal; }
         @media (max-width: 639px) {
-            .compact-league col.rank { width: 23px; }
-            .compact-league col.stat { width: 27px; }
-            .compact-league col.points { width: 43px; }
-            .compact-league th, .compact-league td { padding: 12px 2px !important; }
-            .compact-league th { font-size: 10px; white-space: nowrap; }
-            .compact-league td { font-size: 11px; }
-            .compact-league .rank-badge { width: 19px; height: 21px; }
-            .compact-league .team-cell { gap: 4px; }
-            .compact-league .team-name { font-size: 11px; line-height: 1.25; }
-            .compact-league .team-emoji { font-size: 12px; }
-            .compact-league .points-cell { font-size: 13px; }
             .round-heading { flex-wrap: wrap; }
             .round-heading .round-bye { white-space: normal; flex-shrink: 1; }
             .match-row { padding: 12px 8px; }
@@ -243,10 +227,6 @@
         #roundPillsBar button { min-width:0; padding:9px 4px; white-space:normal; line-height:1.2; }
         #roundPillsBar button:last-child { white-space:normal; }
         #scheduleCardsContainer { scroll-margin-top:150px; }
-        #standingsTableWrapper[data-mode="compact"] { overflow-x:hidden; }
-        .compact-league th, .compact-league td { box-sizing:border-box; }
-        .compact-league th { width:auto !important; }
-        .compact-league .team-name { min-width:0; overflow-wrap:anywhere; }
         #syncStatusBadge { cursor:pointer; }
         #syncStatusBadge:focus-visible { outline:2px solid #53b7ff; outline-offset:2px; }
         .goal-admin-line button { min-width:32px; min-height:32px; }
@@ -265,13 +245,8 @@
             #leagueNav button { padding:6px 2px; min-width:0; flex-direction:column; gap:3px; text-align:center; font-size:10px; line-height:1.2; white-space:normal; }
             #leagueNav button .nav-label { overflow-wrap:anywhere; }
             #leagueNav button .nav-icon { font-size:15px; }
-            #standingsModes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+            #standingsModes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
             #standingsModes button { min-width:0; padding:8px 3px; font-size:11px; line-height:1.2; white-space:normal; }
-            .compact-league col.rank { width:22px; }
-            .compact-league col.stat { width:25px; }
-            .compact-league col.points { width:44px; }
-            .compact-league td { font-size:11px; }
-            .compact-league .team-cell { gap:3px; }
             .match-row { min-height:52px; }
             .match-row > div { min-width:0; }
             .goal-line { padding:8px; }
@@ -517,8 +492,8 @@
         #tab-schedule .schedule-round-finished {border-color:var(--schedule-done-border);box-shadow:none;}
         #tab-schedule .schedule-round-finished .schedule-round-header {background:var(--schedule-done-header) !important;border-color:var(--schedule-done-border);}
         #tab-schedule .schedule-round-finished .schedule-round-title {color:var(--schedule-done) !important;background:var(--schedule-done-score);border-color:var(--schedule-done-border);}
-        #tab-schedule #roundPillsBar[hidden],#tab-schedule #mobileRoundControl[hidden],#homeScheduleLink[hidden],.public-view-tabs[hidden]{display:none!important}
-        .public-view-tabs a[aria-current="page"]{border-color:var(--news-accent);background:var(--news-hover);color:var(--news-accent)}
+        #tab-schedule #roundPillsBar[hidden],#tab-schedule #mobileRoundControl[hidden],#homeScheduleLink[hidden],#mobileHomeStandings[hidden]{display:none!important}
+        @media(min-width:640px){#scheduleHeading{scroll-margin-top:9rem}}
         .schedule-match-card{color:var(--news-text);border:1px solid var(--news-border);border-radius:14px;overflow:hidden;margin:8px}
         #tab-schedule .schedule-match-card .v51-detail{margin:0 8px 8px}
         .round-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:var(--news-text)}
@@ -563,7 +538,7 @@
         #roundPillsBar {display:flex;flex-wrap:wrap;overflow:visible;}
         #roundPillsBar button {white-space:normal;}
         @media(min-width:640px) {
-          #leagueNav{grid-template-columns:repeat(5,minmax(0,1fr));}
+          #leagueNav{grid-template-columns:repeat(6,minmax(0,1fr));}
           #leagueNav button{min-height:42px;font-size:13px;padding:8px 6px;}
           #adminSubTabs{display:flex;flex-wrap:nowrap;align-items:center;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;}
           #adminSubTabs button{flex:none;width:auto;min-height:34px;padding:5px 7px;white-space:nowrap;}
@@ -800,6 +775,7 @@
             <nav id="leagueNav" aria-label="Үндсэн цэс" class="border-t border-white/[0.06] py-2 font-display font-bold">
                 <button type="button" onclick="switchMainTab('schedule')" id="nav-schedule" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">⚽</span><span class="nav-label">Хуваарь &amp; Хүснэгт</span></button>
                 <button type="button" onclick="switchMainTab('teams')" id="nav-teams" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Баг &amp; Тоглогчид</span></button>
+                <button type="button" onclick="switchMainTab('scorers')" id="nav-scorers" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">🎯</span><span class="nav-label">Мэргэн буучид</span></button>
                 <button type="button" onclick="switchMainTab('stats')" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Статистик</span></button>
 
                 <button type="button" onclick="switchMainTab('media')" id="nav-media" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">LIVE &amp; Бичлэг</span></button>
@@ -819,44 +795,6 @@
             </div>
         </div>
 
-        <nav class="news-actions public-view-tabs" aria-label="Хуваарь ба байрын хүснэгт" data-public-views="schedule" hidden>
-            <a class="news-button" data-public-view="schedule" href="#schedule">Хуваарь</a>
-            <a class="news-button" data-public-view="standings" href="#standings">Байрын хүснэгт</a>
-        </nav>
-        <nav class="news-actions public-view-tabs" aria-label="Статистик ба мэргэн буучид" data-public-views="stats" hidden>
-            <a class="news-button" data-public-view="stats" href="#statistics">Статистик</a>
-            <a class="news-button" data-public-view="scorers" href="#scorers">Мэргэн буучид</a>
-        </nav>
-
-        <!-- ================= TAB 1: ТОГЛОЛТЫН ХУВААРЬ ================= -->
-        <section id="tab-schedule">
-          <div class="home-layout"><div class="home-schedule space-y-3.5">
-            <!-- Schedule Header -->
-            <div id="scheduleHeading" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h2 id="schedTitle" class="text-lg sm:text-xl font-display font-extrabold text-white">
-                        Тоглолтын хуваарь & Үр дүн
-                    </h2>
-                    <p id="schedSubtitle" class="text-xs text-slate-400">
-                        Пүрэв гараг бүр • 3 баг ирж тойргоор тоглоно, 1 баг өнжинө
-                    </p>
-                </div>
-                <a id="homeScheduleLink" class="news-button" href="#schedule" hidden>Бүх тоглолтын хуваарь →</a>
-            </div>
-
-            <!-- Horizontal Round Filter Pills -->
-            <div id="roundPillsBar" aria-label="Тойрог сонгох"></div>
-            <div id="mobileRoundControl" hidden></div>
-
-            <!-- Active Team Filter Banner (Shown when user clicks "Хуваарь харах →" from Teams tab) -->
-            <div id="teamScheduleFilterBanner" class="hidden"></div>
-
-            <!-- FotMob Round Cards & Expandable Match Rows -->
-            <div id="scheduleCardsContainer" class="space-y-4"></div>
-            <div id="mobileHomeStandings" hidden></div>
-          </div><aside id="homeOverview" class="home-overview" aria-label="Лигийн товч статистик"><div class="home-overview-card"><h3 class="home-overview-title">⚽ Нийт явагдсан тоглолт</h3><p class="home-overview-note">Мэдээлэл ачаалж байна…</p></div></aside><aside class="news-box home-news" aria-label="Сүүлийн мэдээ"><div class="news-actions"><h3>📰 Сүүлийн мэдээ</h3></div><div id="homeNewsContent" aria-live="polite"></div><button type="button" class="news-button home-news-all" onclick="switchMainTab('news');window.scrollTo({top:0,behavior:'smooth'})">Бүх мэдээ →</button></aside></div>
-        </section>
-
         <!-- ================= TAB 2: БАЙРЫН ХҮСНЭГТ + ШАГНАЛЫН САН ================= -->
         <section id="tab-standings" class="hidden space-y-6">
             <div class="space-y-3.5">
@@ -870,11 +808,8 @@
                         </p>
                     </div>
 
-                    <!-- 3 View Modes Segmented Bar: Товч | Дэлгэрэнгүй | Сүүлийн 5 тоглолт -->
+                    <!-- Standings view modes -->
                     <div id="standingsModes" class="inline-flex p-1 rounded-xl bg-[#142237] border border-white/[0.08] self-start sm:self-auto">
-                        <button type="button" onclick="setTableMode('compact')" id="tmode-compact" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all">
-                            Товч
-                        </button>
                         <button type="button" onclick="setTableMode('detailed')" id="tmode-detailed" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all">
                             Дэлгэрэнгүй
                         </button>
@@ -910,9 +845,39 @@
                     </p>
                 </div>
             </div>
+        </section>
 
-            <!-- INTEGRATED PRIZE POOL SECTION (Below League Table) -->
-            <div class="pt-2 border-t border-white/[0.08] space-y-4">
+        <!-- ================= TAB 1: ТОГЛОЛТЫН ХУВААРЬ ================= -->
+        <section id="tab-schedule">
+          <div class="home-layout"><div class="home-schedule space-y-3.5">
+            <!-- Schedule Header -->
+            <div id="scheduleHeading" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 id="schedTitle" class="text-lg sm:text-xl font-display font-extrabold text-white">
+                        Тоглолтын хуваарь & Үр дүн
+                    </h2>
+                    <p id="schedSubtitle" class="text-xs text-slate-400">
+                        Пүрэв гараг бүр • 3 баг ирж тойргоор тоглоно, 1 баг өнжинө
+                    </p>
+                </div>
+                <a id="homeScheduleLink" class="news-button" href="#schedule" hidden>Бүх тоглолтын хуваарь →</a>
+            </div>
+
+            <!-- Horizontal Round Filter Pills -->
+            <div id="roundPillsBar" aria-label="Тойрог сонгох"></div>
+            <div id="mobileRoundControl" hidden></div>
+
+            <!-- Active Team Filter Banner (Shown when user clicks "Хуваарь харах →" from Teams tab) -->
+            <div id="teamScheduleFilterBanner" class="hidden"></div>
+
+            <!-- FotMob Round Cards & Expandable Match Rows -->
+            <div id="scheduleCardsContainer" class="space-y-4"></div>
+            <div id="mobileHomeStandings" hidden></div>
+          </div><aside id="homeOverview" class="home-overview" aria-label="Лигийн товч статистик"><div class="home-overview-card"><h3 class="home-overview-title">⚽ Нийт явагдсан тоглолт</h3><p class="home-overview-note">Мэдээлэл ачаалж байна…</p></div></aside><aside class="news-box home-news" aria-label="Сүүлийн мэдээ"><div class="news-actions"><h3>📰 Сүүлийн мэдээ</h3></div><div id="homeNewsContent" aria-live="polite"></div><button type="button" class="news-button home-news-all" onclick="switchMainTab('news');window.scrollTo({top:0,behavior:'smooth'})">Бүх мэдээ →</button></aside></div>
+        </section>
+
+        <section id="schedulePrizePool" class="hidden pt-2 border-t border-white/[0.08]">
+            <div class="space-y-4">
                 <div>
                     <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
                         <span>🏆</span>
@@ -1029,7 +994,6 @@
             <div id="mediaTabs" class="news-actions" aria-label="Дамжуулалт ба бичлэг">
                 <button type="button" class="news-button" data-media-tab="live" aria-pressed="true">Шууд дамжуулалт</button>
                 <button type="button" class="news-button" data-media-tab="archive" aria-pressed="false">Бичлэгүүд</button>
-                <button type="button" class="news-button" data-media-tab="highlights" aria-pressed="false">Хайлайт</button>
             </div>
             <p id="mediaLoadStatus" class="news-muted" role="status" hidden></p>
             <div id="mediaPlayer" class="media-player" hidden></div>
@@ -1052,7 +1016,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col items-center justify-center gap-2 text-center">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.2.1</span>
+            <span><span id="footerText">© 2026 он · Сүү ХК-ийн сонирхлын клуб</span> · V5.2.2</span>
             <a id="footerGuidelinesLink" class="home-overview-link" href="#guidelines">Удирдамж</a>
         </div>
         <details id="trafficPrivacy" class="mt-3 text-center" style="font-size:12px;line-height:1.6">
@@ -1491,13 +1455,13 @@
         const PUBLIC_NAV = [
             {id:"schedule",icon:"⚽",key:"navMain_schedule",label:"Хуваарь"},
             {id:"teams",icon:"👥",key:"navMain_teams",label:"Баг & Тоглогчид"},
+            {id:"scorers",icon:"🎯",key:"navMain_scorers",label:"Мэргэн буучид"},
             {id:"stats",icon:"📊",key:"navMain_stats",label:"Статистик"},
             {id:"media",icon:"▶",key:"navMain_media",label:"LIVE & Бичлэг"},
             {id:"news",icon:"📰",key:"navMain_news",label:"Мэдээ"}
         ];
         const PUBLIC_SUB_NAV = [
             {id:"standings",icon:"📋",key:"navMain_standings",label:"Байрын хүснэгт"},
-            {id:"scorers",icon:"🎯",key:"navMain_scorers",label:"Мэргэн буучид"},
             {id:"guidelines",icon:"📄",key:"navMain_guidelines",label:"Удирдамж"}
         ];
         const ADMIN_NAV = [
@@ -1532,7 +1496,7 @@
             companySupportNote: "Компанийн зүгээс дэмжсэн төсөв",
             totalPoolNote: "Аварга баг + Мэргэн буучийн шагнал",
             teamsSubtitle: "Баг бүрийн бүрэлдэхүүн, өнжих тойрог болон тоглолтын хуваарь",
-            footerText: "© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг"
+            footerText: "© 2026 он · Сүү ХК-ийн сонирхлын клуб"
         };
 
         function formatISOToMongolianDate(isoStr) {
@@ -1850,7 +1814,7 @@
         let expandedMatchId = null;
         let homeOpenRound;
         let adminOpenRound;
-        let activeTableMode = "compact"; // Default to 'Товч' so mobile table has 0 horizontal scroll
+        let activeTableMode = "detailed";
 
         // Admin Draft States (For 1 Master Save Button + Concurrency Control)
         let adminDraft = null;
@@ -2229,7 +2193,8 @@
             setText("prizeSecTitle", s.prizeSecTitle);
             setText("prizeSecSubtitle", s.prizeSecSubtitle);
             setText("teamsSubtitle", `Нийт ${appState.teams.length} баг • ${s.teamsSubtitle}`);
-            setText("footerText", s.footerText);
+            const legacyFooter="© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг";
+            setText("footerText", s.footerText===legacyFooter ? DEFAULT_SETTINGS.footerText : s.footerText);
             document.title = `${s.leagueTitle} • ${s.seasonBadge}`;
             PUBLIC_NAV.forEach(it=>{
                 const label=navLabel(s,it);
@@ -2238,15 +2203,12 @@
                 btn.querySelector('.nav-label').textContent=groupLabel;
                 btn.title=groupLabel;
             });
-            for(const it of [...PUBLIC_NAV,...PUBLIC_SUB_NAV]){
-                const link=document.querySelector('[data-public-view="'+it.id+'"]');
-                if(link)link.textContent=navLabel(s,it);
-            }
             document.getElementById('footerGuidelinesLink').textContent=s.navMain_guidelines.trim()||'Удирдамж';
         }
 
         function switchMainTab(tabId, updateUrl = true) {
             const tabs = ["home", "schedule", "standings", "scorers", "teams", "stats", "calendar", "media", "news", "guidelines"];
+            if(tabId==='standings')tabId='schedule';
             if(!tabs.includes(tabId))tabId='home';
             if(updateUrl){setMobileMenu('main',false);newsDetailId='';setPublicRoute(tabId,tabId==='media'?mediaTab:'');}
             const changed=activeMainTab!==tabId;
@@ -2259,19 +2221,15 @@
                 player.replaceChildren(); player.dataset.video='';
             }
             activeMainTab = tabId;
-            const group = ({standings:'schedule',scorers:'stats'})[tabId] || tabId;
-            document.querySelectorAll('[data-public-views]').forEach(view=>{view.hidden=view.dataset.publicViews!==group;});
-            document.querySelectorAll('[data-public-view]').forEach(link=>{
-                if(link.dataset.publicView===tabId)link.setAttribute('aria-current','page');
-                else link.removeAttribute('aria-current');
-            });
+            document.getElementById('schedulePrizePool').classList.toggle('hidden',tabId!=='schedule');
             tabs.forEach(t => {
                 const navBtn = document.getElementById(`nav-${t}`);
                 const sec = document.getElementById(`tab-${t}`);
-                if (sec) sec.classList.toggle("hidden", t !== tabId && !(t==="schedule" && tabId==="home"));
+                const visible=t===tabId || (t==='schedule' && tabId==='home') || (t==='standings' && tabId==='schedule');
+                if(sec)sec.classList.toggle('hidden',!visible);
                 if (navBtn) {
-                    navBtn.setAttribute("aria-current",t===group?"page":"false");
-                    navBtn.className = t === group
+                    navBtn.setAttribute("aria-current",t===tabId?"page":"false");
+                    navBtn.className = t === tabId
                         ? "px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 bg-brand-500/15 text-brand-400 border border-brand-500/35"
                         : "px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 text-slate-400 hover:text-white border border-transparent";
                 }
@@ -2282,6 +2240,7 @@
             if (tabId === "media") {renderPublicMedia();refreshPublicMedia();}
             if (tabId === "schedule" || tabId === "home") {
                 if(changed)renderScheduleTab();
+                if(tabId==='schedule' && (changed||updateUrl))window.scrollTo({top:0});
                 renderHomeNews();refreshPublicNews();
             }
             if (tabId === "guidelines") loadGuidelines();
@@ -2304,7 +2263,7 @@
             selectedRoundFilter = "ALL";
             switchMainTab("schedule");
             renderScheduleTab();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            document.getElementById('scheduleHeading').scrollIntoView({behavior:'smooth'});
         }
 
         function clearTeamScheduleFilter() {
@@ -2320,8 +2279,11 @@
         }
 
         // V4.4: group by actual saved match status, not by date alone.
+        function compareRoundDates(a,b) {
+            return String(a.round.dateISO || '9999-12-31').localeCompare(String(b.round.dateISO || '9999-12-31')) || a.round.round-b.round.round;
+        }
+
         function buildHomeScheduleEntries(rounds, matches, roundFilter, teamFilter, today) {
-            const compareDate = (a,b) => String(a.round.dateISO || '9999-12-31').localeCompare(String(b.round.dateISO || '9999-12-31')) || Number(a.round.round)-Number(b.round.round);
             const entries = rounds.filter(r => roundFilter === "ALL" || teamFilter || String(r.round) === String(roundFilter)).map(r => {
                 const roundMatches = matches.filter(m => Number(m.round) === Number(r.round) && (!teamFilter || m.homeTeamId === teamFilter || m.awayTeamId === teamFilter)).sort((a,b)=>String(a.time || '').localeCompare(String(b.time || '')));
                 const done = roundMatches.filter(m=>m.status === 'finished').length;
@@ -2335,12 +2297,12 @@
                 return {round:r,matches:roundMatches,done,live,allDone,overdue,future,postponed};
             }).filter(e=>!teamFilter || e.matches.length);
             // Choose the next round from all upcoming rounds in the current view.
-            const next = entries.filter(e=>e.future).sort(compareDate)[0];
+            const next = entries.filter(e=>e.future).sort(compareRoundDates)[0];
             for (const e of entries) {
                 e.isNext = e === next;
                 e.group = e.live ? 0 : e.isNext ? 1 : e.future ? 2 : e.overdue ? 3 : e.allDone ? 5 : 4;
             }
-            return entries.sort((a,b)=>a.group-b.group || (a.group===5 ? compareDate(b,a) : compareDate(a,b)));
+            return entries.sort((a,b)=>a.group-b.group || (a.group===5 ? compareRoundDates(b,a) : compareRoundDates(a,b)));
         }
 
         // V4.9: use saved FT results, independent of the selected schedule filter.
@@ -2409,39 +2371,50 @@
                 entries.find(entry=>entry.postponed) || entries.find(entry=>entry.allDone) || entries[0];
         }
 
-        function roundSummary(entry, state) {
+        function roundSummary(entry, state, expandable=true) {
             const {round,live,done,allDone,overdue,isNext,postponed,matches}=entry;
             const status=allDone?'✓ Дууссан':live?'LIVE':isNext?'Дараагийн тойрог':overdue?'Үр дүн хүлээгдэж байна':postponed?'Хойшилсон тоглолттой':'Товлогдсон';
             const resting=round.resting ? 'Өнжих: '+getTeamById(round.resting,state).name : 'Өнжих баггүй';
             return `<span><strong>${esc(round.title||round.round+'-р тойрог')}</strong><span class="round-toggle-meta">
                 <span>${esc(round.dateLabel)}</span><span>${esc(resting)}</span>
                 <span>${status} · ${done}/${matches.length} тоглолт дууссан</span></span></span>
-                <span class="round-chevron" aria-hidden="true">▾</span>`;
+                ${expandable?'<span class="round-chevron" aria-hidden="true">▾</span>':''}`;
         }
         function renderMobileStandings(){
             const root=document.getElementById('mobileHomeStandings'); if(!root)return;
-            root.hidden=!mobileScheduleMedia.matches;if(root.hidden){root.innerHTML='';return;}
+            root.hidden=activeMainTab!=='home'||!mobileScheduleMedia.matches;
+            if(root.hidden){root.innerHTML='';return;}
             const rows=calculateStandings();
             root.innerHTML=`<div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-display font-extrabold text-white text-base">Байрын хүснэгт</h3><button type="button" class="home-overview-link" onclick="switchMainTab('standings');window.scrollTo({top:0,behavior:'smooth'})">Бүрэн хүснэгт →</button></div><div class="fotmob-card rounded-xl overflow-hidden"><table class="v5-standings-table" aria-label="Байрын товч хүснэгт"><thead><tr><th>#</th><th>Баг</th><th title="Тоглосон">ТГ</th><th title="Хожил">Х</th><th title="Тэнцээ">Т</th><th title="Хожигдол">ХГ</th><th>Оноо</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><span aria-hidden="true">${esc(r.team.emoji)}</span> <strong>${esc(r.team.name)}</strong></td><td>${r.played}</td><td>${r.wins}</td><td>${r.draws}</td><td>${r.losses}</td><td>${r.pts}</td></tr>`).join('')}</tbody></table></div>`;
         }
         function renderHomeRounds(entries) {
-            const initial=preferredRound(entries)?.round.round;
-            const open=homeOpenRound===null || entries.some(entry=>entry.round.round===homeOpenRound) ? homeOpenRound : initial;
-            const selected=entries.find(entry=>entry.round.round===open);
+            const ordered=entries.slice().sort(compareRoundDates);
+            const today=todayISO();
+            const next=ordered.find(entry=>/^\d{4}-\d{2}-\d{2}$/.test(entry.round.dateISO) &&
+                entry.round.dateISO>=today && entry.matches.some(match=>match.status==='upcoming'||match.status==='live'));
+            const mobile=mobileScheduleMedia.matches;
+            const shown=mobile ? (next?[next]:[]) : ordered;
+            const initial=next?.round.round;
+            const manualSelection=homeOpenRound===null || ordered.some(entry=>entry.round.round===homeOpenRound);
+            const open=mobile || !manualSelection ? initial : homeOpenRound;
+            const selected=shown.find(entry=>entry.round.round===open);
             if(!selected?.matches.some(match=>match.id===expandedMatchId))expandedMatchId=null;
-            document.getElementById('scheduleCardsContainer').innerHTML=entries.map(entry=>{
+            document.getElementById('scheduleCardsContainer').innerHTML=shown.map(entry=>{
                 const round=entry.round.round;
                 const expanded=round===open;
-                return `<section class="fotmob-card rounded-2xl overflow-hidden ${entry.allDone?'schedule-round-finished':''}" data-schedule-round="${round}">
-                    <button type="button" id="home-round-${round}" class="round-toggle schedule-round-header px-3.5 sm:px-5 py-3"
+                const summary=roundSummary({...entry,isNext:entry===next},appState,!mobile);
+                const header=mobile ? `<div class="round-toggle schedule-round-header px-3.5 py-3">${summary}</div>` :
+                    `<button type="button" id="home-round-${round}" class="round-toggle schedule-round-header px-3.5 sm:px-5 py-3"
                         onclick="toggleHomeRound(${round})" aria-expanded="${expanded}" aria-controls="home-round-matches-${round}">
-                        ${roundSummary(entry,appState)}
-                    </button>
+                        ${summary}
+                    </button>`;
+                return `<section class="fotmob-card rounded-2xl overflow-hidden ${entry.allDone?'schedule-round-finished':''}" data-schedule-round="${round}">
+                    ${header}
                     <div id="home-round-matches-${round}" ${expanded?'':'hidden'}>
                         ${expanded?entry.matches.map(renderMatchRowAndDetails).join('')||'<p class="p-4 text-xs">Энэ тойрогт тоглолт бүртгэгдээгүй байна.</p>':''}
                     </div>
                 </section>`;
-            }).join('') || '<p class="news-box">Тойрог бүртгэгдээгүй байна.</p>';
+            }).join('') || '<p class="news-box">Ойрын тойрог товлогдоогүй байна.</p>';
         }
 
         function toggleHomeRound(round) {
@@ -2635,15 +2608,15 @@
         }
 
         function setTableMode(mode) {
+            if(mode!=='detailed' && mode!=='form')return;
             activeTableMode = mode;
             renderStandingsTab();
         }
 
         function renderStandingsTab() {
-            // Update 3-button toggle style
-            ["compact", "detailed", "form"].forEach(m => {
+            ["detailed", "form"].forEach(m => {
                 const btn = document.getElementById(`tmode-${m}`);
-                if (!btn) return;
+                btn.setAttribute('aria-pressed',String(m===activeTableMode));
                 btn.className = m === activeTableMode
                     ? "px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all bg-brand-600 text-white shadow"
                     : "px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all text-slate-400 hover:text-white";
@@ -2657,43 +2630,7 @@
                 ? `<span class="rank-badge w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono font-bold text-xs inline-flex items-center justify-center">1</span>`
                 : `<span class="font-mono font-semibold text-slate-400 text-xs">${idx + 1}</span>`;
 
-            if (activeTableMode === "compact") {
-                // DEFAULT: Zero horizontal scroll on narrow mobile screens! (# | БАГ | ТГ | Х | Т | ХГ | ОНОО)
-                wrapper.innerHTML = `
-                    <table class="compact-league w-full text-left text-xs sm:text-sm" aria-label="Байрын товч хүснэгт">
-                        <colgroup><col class="rank"><col><col class="stat"><col class="stat"><col class="stat"><col class="stat"><col class="points"></colgroup>
-                        <thead class="bg-[#142237] text-[10px] sm:text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
-                            <tr>
-                                <th class="py-3 pl-2.5 pr-1 text-center w-8">#</th>
-                                <th class="py-3 px-2">БАГ</th>
-                                <th class="py-3 px-1.5 text-center w-8" title="Тоглосон">ТГ</th>
-                                <th class="py-3 px-1.5 text-center w-8" title="Хожил">Х</th>
-                                <th class="py-3 px-1.5 text-center w-8" title="Тэнцээ">Т</th>
-                                <th class="py-3 px-1.5 text-center w-8" title="Хожигдол">ХГ</th>
-                                <th class="py-3 pl-1.5 pr-3 text-center w-14 text-brand-400 font-extrabold">ОНОО</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-white/[0.06]">
-                            ${rows.map((r, idx) => `
-                                <tr onclick="filterScheduleByTeam('${r.team.id}')" class="cursor-pointer hover:bg-white/[0.03] transition-colors">
-                                    <td class="py-3.5 pl-2.5 pr-1 text-center">${renderRankCell(idx)}</td>
-                                    <td class="py-3.5 px-2 max-w-[130px] sm:max-w-none">
-                                        <div class="team-cell flex items-center gap-2 min-w-0">
-                                            <span class="team-emoji text-base leading-none shrink-0">${esc(r.team.emoji)}</span>
-                                            <span class="team-name min-w-0 font-display font-bold text-white text-xs sm:text-sm">${esc(r.team.name)}</span>
-                                        </div>
-                                    </td>
-                                    <td class="py-3.5 px-1.5 text-center font-mono text-slate-200">${r.played}</td>
-                                    <td class="py-3.5 px-1.5 text-center font-mono text-emerald-400 font-semibold">${r.wins}</td>
-                                    <td class="py-3.5 px-1.5 text-center font-mono text-slate-400">${r.draws}</td>
-                                    <td class="py-3.5 px-1.5 text-center font-mono text-rose-400">${r.losses}</td>
-                                    <td class="points-cell py-3.5 pl-1.5 pr-3 text-center font-mono font-extrabold text-sm text-brand-400 bg-brand-500/[0.06]">${r.pts}</td>
-                                </tr>
-                            `).join("")}
-                        </tbody>
-                    </table>
-                `;
-            } else if (activeTableMode === "detailed") {
+            if (activeTableMode === "detailed") {
                 // DETAILED: # | БАГ | ТГ | Х | Т | ХГ | ОГ-АГ | ГЗ | ОНОО
                 wrapper.innerHTML = `
                     <table class="w-full text-left text-xs sm:text-sm">
@@ -4435,7 +4372,7 @@
             if(part==='score'||part==='admin'){if(currentUser)openAdminModal();else openLoginModal();return;}
             const tab=part==='statistics'?'stats':part;
             newsDetailId=tab==='news'&&newsValidId(id)?id:'';
-            if(tab==='media')mediaTab=Object.hasOwn(mediaTabs,id)?id:'live';
+            if(tab==='media')mediaTab=id==='highlights'?'archive':Object.hasOwn(mediaTabs,id)?id:'live';
             switchMainTab(tab||'home',false);
         }
 
@@ -4615,7 +4552,7 @@
         function calendarToday(){calendarSelected=todayISO();calendarMonth=calendarSelected.slice(0,7);renderCalendar();}
         function changeCalendarMonth(delta){const [y,m]=(calendarMonth||todayISO().slice(0,7)).split('-').map(Number);const date=new Date(Date.UTC(y,m-1+delta,1));calendarMonth=date.toISOString().slice(0,7);calendarSelected='';renderCalendar();}
         function selectCalendarDate(iso){calendarSelected=iso;calendarMonth=iso.slice(0,7);renderCalendar();}
-        function openCalendarRound(round){switchMainTab('schedule');selectRoundFilter(String(round));window.scrollTo({top:0,behavior:'smooth'});}
+        function openCalendarRound(round){switchMainTab('schedule');selectRoundFilter(String(round));document.getElementById('scheduleHeading').scrollIntoView({behavior:'smooth'});}
         function renderCalendar(){
             const grid=document.getElementById('calendarGrid'),details=document.getElementById('calendarDetails');if(!grid)return;
             const today=todayISO();if(!calendarMonth){const first=appState.rounds.find(r=>r.dateISO>=today)||appState.rounds[0];calendarSelected=first?.dateISO||today;calendarMonth=calendarSelected.slice(0,7);}
@@ -5170,7 +5107,7 @@ function validateRichBody(input) {
           return path ? 'https://www.youtube.com/' + path : null;
         }
 
-        const mediaTabs = {live:'Шууд дамжуулалт',archive:'Бичлэгүүд',highlights:'Хайлайт'};
+        const mediaTabs = {live:'Шууд дамжуулалт',archive:'Бичлэгүүд'};
         const broadcastLabels = {upcoming:'Удахгүй',live:'LIVE',finished:'Дууссан'};
         let mediaTab = 'live', publicMedia = null, publicMediaError = '', publicMediaFetched = 0, publicMediaBusy = false;
         let adminMedia = null, mediaAdminLoading = false, mediaAdminError = '', mediaSaving = false, mediaDirty = false;
@@ -5231,7 +5168,7 @@ function validateRichBody(input) {
             const thumbnail='https://i.ytimg.com/vi/'+encodeURIComponent(item.videoId)+'/mqdefault.jpg';
             return `<article class="news-box media-card"><img src="${esc(thumbnail)}" alt="" loading="lazy" width="320" height="180">
                 <div><h4>${esc(item.title)}</h4><p class="news-muted">${esc(detail)}</p>
-                ${mediaLink(youtubeWatch(item.videoId,item.seconds),'YouTube дээр үзэх')}${extras}</div></article>`;
+                ${mediaLink(youtubeWatch(item.videoId),'YouTube дээр үзэх')}${extras}</div></article>`;
         }
 
         function renderPublicMedia() {
@@ -5278,7 +5215,7 @@ function validateRichBody(input) {
                     <span class="schedule-state-label ${current.status==='live'?'schedule-state-live':''}">${esc(broadcastLabels[current.status])}</span></div>
                     <p class="news-muted">${current.round}-р тойрог · ${esc(mediaDate(current.startsAt))}</p>
                     <ul class="media-match-list">${schedule}</ul><div class="news-actions">${videoId?mediaLink(youtubeWatch(videoId),'YouTube дээр үзэх'):''}${channel}</div></article>`;
-            } else if (mediaTab==='archive') {
+            } else {
                 const groups=new Map();
                 for(const item of broadcasts.filter(item=>item.status==='finished').sort(recent)){
                     if(!groups.has(item.round))groups.set(item.round,[]);
@@ -5290,11 +5227,6 @@ function validateRichBody(input) {
                 }
                 content.innerHTML=[...groups].map(([round,cards])=>`<section class="media-round"><h3>${round}-р тойрог</h3>${cards.join('')}</section>`).join('') ||
                     (publicMedia?'<div class="news-box"><p>Нийтэлсэн бичлэг алга.</p></div>':'');
-            } else {
-                content.innerHTML=(publicMedia?.highlights||[]).slice().sort((a,b)=>b.updatedAt-a.updatedAt).map(item=>{
-                    const match=appState.matches.find(match=>match.id===item.matchId && match.round===item.round);
-                    return mediaListCard(item,item.round+'-р тойрог'+(match?' · '+mediaMatchName(match):''));
-                }).join('') || (publicMedia?'<div class="news-box"><p>Нийтэлсэн хайлайт алга.</p></div>':'');
             }
         }
 
@@ -5328,17 +5260,16 @@ function validateRichBody(input) {
         }
 
         function openMediaEditor(kind,id='') {
-            if(mediaSaving||!adminMedia||mediaAdminLoading||currentUser?.role!=='superadmin')return;
+            if(mediaSaving||!adminMedia||mediaAdminLoading||currentUser?.role!=='superadmin'||!['broadcast','channel'].includes(kind))return;
             discardMediaDraft(()=>{
-                const entries=kind==='broadcast'?adminMedia.broadcasts:adminMedia.highlights;
-                const prior=entries.find(item=>item.id===id);
+                const prior=adminMedia.broadcasts.find(item=>item.id===id);
                 const round=prior?.round??appState.rounds.find(item=>item.dateISO>=todayISO())?.round??appState.rounds[0]?.round;
                 const local=prior?.startsAt?new Date(prior.startsAt+8*3600000).toISOString().slice(0,16):'';
                 mediaEditor=kind==='channel'?{kind,channelUrl:adminMedia.channelUrl}:{
                     kind,id:prior?.id||'media_'+crypto.randomUUID(),title:prior?.title||'',round,
-                    videoUrl:prior?youtubeWatch(prior.videoId,prior.seconds):'',status:prior?.status||'upcoming',
+                    videoUrl:prior?youtubeWatch(prior.videoId):'',status:prior?.status||'upcoming',
                     date:local.slice(0,10)||appState.rounds.find(item=>item.round===round)?.dateISO||'',
-                    time:local.slice(11),timestamps:{...(prior?.timestamps||{})},matchId:prior?.matchId||'',
+                    time:local.slice(11),timestamps:{...(prior?.timestamps||{})},
                     published:prior?.published??false
                 };
                 mediaDirty=false; mediaSaveAttempt=null;
@@ -5355,16 +5286,14 @@ function validateRichBody(input) {
                 updateNewsSaveLabel();
                 return;
             }
-            const listing=(kind,rows)=>rows.map(item=>`<li><span>${item.round}-р тойрог · ${esc(item.title)} · ${item.published?'Нийтэлсэн':'Нуусан'}</span>
-                <button class="news-button" data-media-action="${kind}" data-media-id="${esc(item.id)}" type="button">Засах<span class="sr-only"> · ${esc(item.title)}</span></button></li>`).join('');
+            const listing=adminMedia.broadcasts.slice().sort((a,b)=>b.startsAt-a.startsAt).map(item=>`<li><span>${item.round}-р тойрог · ${esc(item.title)} · ${item.published?'Нийтэлсэн':'Нуусан'}</span>
+                <button class="news-button" data-media-action="broadcast" data-media-id="${esc(item.id)}" type="button">Засах<span class="sr-only"> · ${esc(item.title)}</span></button></li>`).join('');
             root.innerHTML=`<section class="news-box"><h3>LIVE удирдлага</h3><div class="news-actions">
                 <button type="button" class="news-button" data-media-action="channel">YouTube суваг тохируулах</button>
-                <button type="button" class="news-button" data-media-action="broadcast">+ Дамжуулалт нэмэх</button>
-                <button type="button" class="news-button" data-media-action="highlight">+ Хайлайт нэмэх</button></div>
+                <button type="button" class="news-button" data-media-action="broadcast">+ Дамжуулалт нэмэх</button></div>
                 ${mediaAdminError?`<p role="alert">${esc(mediaAdminError)}</p><button class="news-button" data-media-action="reload" type="button">Серверийн хувилбар унших</button>`:''}
                 <div id="mediaEditor"></div>
-                <h4>Дамжуулалт, бичлэг</h4><ul class="media-match-list">${listing('broadcast',adminMedia.broadcasts.slice().sort((a,b)=>b.startsAt-a.startsAt))}</ul>
-                <h4>Хайлайт</h4><ul class="media-match-list">${listing('highlight',adminMedia.highlights.slice().sort((a,b)=>b.updatedAt-a.updatedAt))}</ul></section>`;
+                <h4>Дамжуулалт, бичлэг</h4><ul class="media-match-list">${listing}</ul></section>`;
             renderMediaEditor();
             updateNewsSaveLabel();
         }
@@ -5380,17 +5309,15 @@ function validateRichBody(input) {
             else {
                 const round=`<label>Тойрог <select class="news-field" name="round" required>${appState.rounds.map(item=>option(item.round,item.title||item.round+'-р тойрог',draft.round)).join('')}</select></label>`;
                 const matches=matchesInMediaRound(draft.round);
-                const detail=draft.kind==='broadcast' ?
-                    field('date','Огноо (Улаанбаатар)','date')+field('time','Эхлэх цаг','time')+
+                const detail=field('date','Огноо (Улаанбаатар)','date')+field('time','Эхлэх цаг','time')+
                     `<label>Төлөв <select class="news-field" name="status">${Object.entries(broadcastLabels).map(([key,label])=>option(key,label,draft.status)).join('')}</select></label>
                     <fieldset><legend>Тоглолтын эхлэх цаг (секунд)</legend>${matches.map(match=>`<label>${esc(mediaMatchName(match))}
-                    <input class="news-field" data-match-time="${esc(match.id)}" type="number" min="0" max="604800" step="1" value="${esc(draft.timestamps[match.id]??'')}"></label>`).join('')}</fieldset>` :
-                    `<label>Тоглолт <select class="news-field" name="matchId" required>${option('','Тоглолт сонгох',draft.matchId)}${matches.map(match=>option(match.id,mediaMatchName(match),draft.matchId)).join('')}</select></label>`;
+                    <input class="news-field" data-match-time="${esc(match.id)}" type="number" min="0" max="604800" step="1" value="${esc(draft.timestamps[match.id]??'')}"></label>`).join('')}</fieldset>`;
                 fields=field('title','Гарчиг','text',true,120)+field('videoUrl','YouTube бичлэгийн холбоос','url')+round+detail+
                     `<label class="media-check"><input type="checkbox" name="published" ${draft.published?'checked':''}> Нийтлэх</label>`;
             }
             holder.innerHTML=`<form id="mediaAdminForm" class="media-editor"><fieldset ${mediaSaving?'disabled':''}>
-                <legend>${draft.kind==='channel'?'YouTube суваг':draft.kind==='broadcast'?'Дамжуулалтын тохиргоо':'Хайлайтын тохиргоо'}</legend>
+                <legend>${draft.kind==='channel'?'YouTube суваг':'Дамжуулалтын тохиргоо'}</legend>
                 <div class="media-fields">${fields}</div><div class="news-actions"><button class="news-button news-primary" type="submit">Хадгалах</button>
                 <button class="news-button" data-media-action="cancel" type="button">Болих</button></div></fieldset></form>`;
         }
@@ -5407,8 +5334,7 @@ function validateRichBody(input) {
                 if(event.type!=='change')return;
                 draft.round=Number(el.value);
                 draft.timestamps={};
-                draft.matchId='';
-                if(draft.kind==='broadcast')draft.date=appState.rounds.find(item=>item.round===draft.round)?.dateISO||'';
+                draft.date=appState.rounds.find(item=>item.round===draft.round)?.dateISO||'';
                 renderMediaEditor();
                 document.querySelector('#mediaAdminForm [name="round"]')?.focus();
             }else if(el.name){
@@ -5428,11 +5354,8 @@ function validateRichBody(input) {
                 fields.channelUrl=draft.channelUrl;
             } else {
                 if(!youtubeVideo(draft.videoUrl)){showToast('YouTube бичлэгийн холбоос буруу байна.','warning');return;}
-                const item={id:draft.id,title:draft.title,round:draft.round,videoUrl:draft.videoUrl,published:draft.published};
-                if(draft.kind==='broadcast')Object.assign(item,{status:draft.status,
-                    startsAt:Date.parse(draft.date+'T'+draft.time+':00+08:00'),timestamps:draft.timestamps});
-                else item.matchId=draft.matchId;
-                fields.item=item;
+                fields.item={id:draft.id,title:draft.title,round:draft.round,videoUrl:draft.videoUrl,published:draft.published,
+                    status:draft.status,startsAt:Date.parse(draft.date+'T'+draft.time+':00+08:00'),timestamps:draft.timestamps};
             }
             const signature=JSON.stringify(fields);
             if(mediaSaveAttempt?.signature!==signature)mediaSaveAttempt={signature,id:'mediasave_'+crypto.randomUUID()};
@@ -6030,7 +5953,7 @@ function validateRichBody(input) {
         window.addEventListener("hashchange", () => {
             checkHashRoute();
             setMobileMenu('main',false);
-            if (activeMainTab==='guidelines' || activeMainTab==='home') window.scrollTo({top:0});
+            if (['guidelines','home','schedule'].includes(activeMainTab)) window.scrollTo({top:0});
         });
         window.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") return;
