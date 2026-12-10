@@ -703,6 +703,28 @@
           .v5-goal-row{grid-template-columns:20px 38px minmax(0,1fr) 32px 32px;gap:4px;padding:7px 5px;}.v5-goal-row button{width:32px;}
           .v5-scorer-table td,.v5-scorer-table th{padding:8px 4px!important;}.v5-scorer-table{font-size:11px;}.v5-scorer-table .v5-team-text{white-space:normal;overflow-wrap:anywhere;}
         }
+        /* V5.1 match details retain the existing match card width and themes. */
+        .v51-compact{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:0 12px 8px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+        .v51-compact>div:first-child{text-align:right}
+        .v51-stat-toggle{display:block;margin:0 auto 8px}
+        .v51-detail{margin:0 8px 8px;display:grid;gap:9px;overflow-wrap:anywhere}
+        .v51-detail h4{font-size:.86rem;font-weight:750}
+        .v51-detail [aria-pressed=true]{border-color:#006CB7;font-weight:750}
+        .v51-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
+        .v51-table :is(td,th){padding:5px 3px;border-bottom:1px solid var(--news-border);vertical-align:middle}
+        .v51-table th:nth-child(2){width:44%}
+        .v51-event{display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto;gap:7px;padding:5px 0;border-bottom:1px solid var(--news-border)}
+        .v51-event small{display:block;font-size:.76rem}
+        .v51-facts>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}
+        .v51-clock{display:grid;gap:5px;justify-items:center;border:1px solid var(--news-border);padding:8px;border-radius:12px}
+        .v51-clock strong{font:800 clamp(1.65rem,5vw,2.7rem)/1.15 monospace;color:var(--news-accent)}
+        .v51-clock .news-actions{justify-content:center}
+        #v51TimerRunning[hidden]{display:none}
+        .v51-warning{font-size:.82rem}
+        .v51-event-time{display:grid;gap:5px}
+        #v51AiExport{margin-bottom:12px}
+        #v51AiExport>*+*{margin-top:8px}
+        #v51AiText{width:100%;display:block;resize:vertical}
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
@@ -987,7 +1009,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col items-center justify-center gap-2 text-center">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.0</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.1</span>
         </div>
         <details id="trafficPrivacy" class="mt-3 text-center" style="font-size:12px;line-height:1.6">
             <summary style="cursor:pointer;color:var(--news-accent);text-decoration:underline">Мэдээлэл ашиглалт</summary>
@@ -1348,6 +1370,7 @@
     </div>
 
     <!-- ================= APPLICATION SCRIPT (GOOGLE SHEETS + STATE ENGINE) ================= -->
+    <script src="./v51-stats.js"></script>
     <script type="module">
         // STEP 1: Paste the stable Google Apps Script Web app URL here.
         const API_URL = "https://script.google.com/macros/s/AKfycbzoKZHhwPrYVYnFGBwbrAEo0Ih-XJnxKGicoj8nkDwQp2mngsNe1AtkIjtXsYCAWfcv/exec";
@@ -1358,6 +1381,8 @@
         let serverApiVersion = 0;
         let serverMatchStatusVersion = 0;
         let serverAssistVersion = 0;
+        let serverClockVersion = 0;
+        let timeAnchor = null;
         function apiConfigured() {
             return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);
         }
@@ -1381,6 +1406,8 @@
                 serverApiVersion = Number(body.apiVersion || 1);
                 serverMatchStatusVersion = Number(body.matchStatusVersion || 0);
                 serverAssistVersion = Number(body.assistVersion || 0);
+                serverClockVersion = Number(body.matchClockVersion || 0);
+                if (Number.isSafeInteger(body.serverTime)) timeAnchor = {value:body.serverTime,local:performance.now()};
                 return body;
             } catch (err) {
                 if (err.name === "AbortError") throw new Error("Серверийн хариу удааширлаа. Дахин оролдоно уу.");
@@ -1558,6 +1585,14 @@
             return "Тодорхойгүй";
         }
 
+        function preserveEventTime(event) {
+            const result={};
+            for(const key of ['half','halfElapsedSeconds','elapsedSeconds','recordedAt']) {
+                if(Number.isSafeInteger(event[key]))result[key]=event[key];
+            }
+            return result;
+        }
+
         function normalizeGoalRecord(g, homeTeamId, awayTeamId, idx) {
             const isOwnGoal = Boolean(g.isOwnGoal);
             let creditedTeamId = g.creditedTeamId ? normalizeTeamId(g.creditedTeamId) : null;
@@ -1575,7 +1610,8 @@
                 creditedTeamId,
                 playerId: String(g.playerId || ""),
                 ...(!isOwnGoal && (g.assistPlayerId===null || (typeof g.assistPlayerId==='string' && g.assistPlayerId)) ? {assistPlayerId:g.assistPlayerId} : {}),
-                isOwnGoal
+                isOwnGoal,
+                ...preserveEventTime(g)
             };
         }
 
@@ -1677,17 +1713,14 @@
                             id: String(c.id || `card_${Date.now()}_${cIdx}`),
                             teamId: normalizeTeamId(c.teamId),
                             playerId: String(c.playerId || ""),
-                            type: c.type === "red" ? "red" : "yellow"
+                            type: c.type === "red" ? "red" : "yellow",
+                            ...preserveEventTime(c)
                         }))
                         : [];
 
                     const status = ["upcoming", "live", "finished", "postponed"].includes(m.status) ? m.status : "upcoming";
                     let homeScore = Number(m.homeScore || 0);
                     let awayScore = Number(m.awayScore || 0);
-                    if (goals.length > 0) {
-                        homeScore = goals.filter(g => g.creditedTeamId === homeTeamId).length;
-                        awayScore = goals.filter(g => g.creditedTeamId === awayTeamId).length;
-                    }
                     if (status === "upcoming") {
                         homeScore = 0;
                         awayScore = 0;
@@ -1703,7 +1736,9 @@
                         homeScore,
                         awayScore,
                         goals,
-                        cards
+                        cards,
+                        ...(m.clock && {clock:{...m.clock}}),
+                        ...(Number.isSafeInteger(m.finishedAt) && {finishedAt:m.finishedAt})
                     };
                 })
                 : defaults.matches;
@@ -1951,6 +1986,7 @@
             return true;
         }
         function resetDraftFromServer(preferredMatchId) {
+            cardForm=null;
             adminDraft = JSON.parse(JSON.stringify(appState));
             draftBaseSnapshot = JSON.parse(JSON.stringify(appState));
             draftBaseRevision = appState.revision;
@@ -1973,7 +2009,7 @@
                 if (!synced || Number(r.data.revision) > Number(appState.revision)) {
                     const selected = document.getElementById("admMatchSelect")?.value;
                     applyServerState(r.data);
-                    if (adminDraft && !hasUnsavedChanges && !goalForm && !goalEdit) resetDraftFromServer(selected);
+                    if (adminDraft && !hasUnsavedChanges && !goalForm && !goalEdit && !cardForm) resetDraftFromServer(selected);
                 }
                 updateEditorLockBanner(r.lock);
                 setConnectionIndicator(true);
@@ -2028,7 +2064,7 @@
             if (!synced || !Number.isInteger(draftBaseRevision) || draftBaseRevision < 1) {
                 showToast("Google Sheets-тэй холбогдсоны дараа дахин нэвтэрнэ үү.", "error"); return;
             }
-            if (goalEdit || goalForm) {
+            if (goalEdit || goalForm || cardForm) {
                 showToast("Засаж буй гоолоо эхлээд баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return;
             }
             const proposed = JSON.parse(JSON.stringify(adminDraft));
@@ -2044,10 +2080,6 @@
             }
             proposed.matches.forEach(m => {
                 if (m.status === "upcoming") { m.homeScore=0; m.awayScore=0; m.goals=[]; m.cards=[]; }
-                else if (m.goals?.length) {
-                    m.homeScore=m.goals.filter(g=>g.creditedTeamId===m.homeTeamId).length;
-                    m.awayScore=m.goals.filter(g=>g.creditedTeamId===m.awayTeamId).length;
-                }
             });
             const data = stripMetaForCompare(proposed), base = stripMetaForCompare(draftBaseSnapshot);
             const signature = JSON.stringify([draftBaseRevision, data]);
@@ -2066,7 +2098,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -2413,108 +2445,8 @@
                 `;
             }
 
-            // Build Expanded Details Panel (Sequential Goals + Cards)
-            let detailsHtml = "";
-            if (isExpanded) {
-                const statusPill = m.status === "live"
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-display font-bold">🔴 LIVE явагдаж байна</span>`
-                    : m.status === "finished"
-                        ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-white/[0.08] text-[11px] font-display font-bold">Дууссан (FT)</span>`
-                        : m.status === "postponed"
-                            ? `<span class="schedule-state-label schedule-state-pending">Хойшилсон</span>`
-                            : `<span class="px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-400 text-[11px] font-display font-bold">Товлогдсон • <span class="font-mono">${esc(m.time)}</span></span>`;
-
-                const editShortcut = currentUser
-                    ? `<button type="button" onclick="event.stopPropagation(); openAdminForMatch('${m.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 text-[11px] font-display font-bold">
-                           ✏️ Оноо / Гоол засах
-                       </button>`
-                    : "";
-
-                // Chronological Goal Sequence Progression (1-р гоол, 2-р гоол...)
-                let runHome = 0;
-                let runAway = 0;
-                const goalsSequenceHtml = (m.goals || []).map((g, idx) => {
-                    if (g.creditedTeamId === m.homeTeamId) runHome++;
-                    else runAway++;
-
-                    const creditedTeam = getTeamById(g.creditedTeamId);
-                    const p = getPlayerById(g.playerId);
-                    const pDisplay = p
-                        ? `<span class="font-mono text-slate-400">#${esc(p.number)}</span> <strong class="text-white">${esc(p.name)}</strong>${p.isLeft ? ` <span class="px-1.5 py-0.5 rounded bg-slate-700/80 text-slate-300 text-[10px]">Гарсан</span>` : ""}`
-                        : `<strong class="text-white">Тоглогч</strong>`;
-                    const ogBadge = g.isOwnGoal
-                        ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px] font-display font-bold">(Авто гоол)</span>`
-                        : "";
-
-                    return `
-                        <div class="goal-line flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#192940] border border-white/[0.06] text-xs">
-                            <div class="goal-main min-w-0 flex items-center gap-2 flex-wrap">
-                                <span class="font-mono font-bold text-[11px] text-brand-400 shrink-0">${idx + 1}-р гоол</span>
-                                <span class="text-slate-500">•</span>
-                                <span class="font-display font-bold text-slate-200">${esc(creditedTeam.emoji)} ${esc(creditedTeam.name)}</span>
-                                <span class="text-slate-500">—</span>
-                                <span>${pDisplay}${ogBadge}${!g.isOwnGoal&&g.assistPlayerId?` <span class="text-brand-400 text-[11px]">A: ${esc(getPlayerById(g.assistPlayerId)?.name||'Тоглогч')}</span>`:''}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-md bg-[#0b1525] border border-white/[0.08] font-mono font-bold text-[11px] text-brand-400 shrink-0">
-                                [${runHome} - ${runAway}]
-                            </span>
-                        </div>
-                    `;
-                }).join("");
-
-                const cardsHtml = (m.cards || []).map(c => {
-                    const t = getTeamById(c.teamId);
-                    const p = getPlayerById(c.playerId);
-                    return `
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#192940] border border-white/[0.06] text-xs">
-                            <span>${c.type === "red" ? "🟥" : "🟨"}</span>
-                            <span>${esc(t.emoji)}</span>
-                            <span class="font-medium text-slate-200">${p ? `#${esc(p.number)} ${esc(p.name)}` : "Тоглогч"}</span>
-                        </span>
-                    `;
-                }).join("");
-
-                const hasDetails = (m.goals && m.goals.length > 0) || (m.cards && m.cards.length > 0);
-
-                detailsHtml = `
-                    <div class="px-3.5 sm:px-5 py-3.5 bg-[#101c2e] border-t border-white/[0.06] space-y-3">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div class="goal-detail-status flex items-center gap-2">
-                                ${statusPill}
-                                <span class="text-[11px] font-mono text-slate-400">Эхлэх: ${esc(m.time)}</span>
-                            </div>
-                            ${editShortcut}
-                        </div>
-
-                        ${!m.goals.length && m.homeScore + m.awayScore > 0 ? `<p class="text-xs text-amber-300">Нийт оноо бүртгэгдсэн. Гоолын дараалал, тоглогчийн мэдээлэл хараахан ороогүй.</p>` : ""}
-                        <div class="flex flex-wrap gap-3 text-[11px] text-slate-300"><span>⚽ Гоолын бүртгэл: ${m.goals.length}</span><span>🟨 Шар: ${m.cards.filter(c=>c.type==="yellow").length}</span><span>🟥 Улаан: ${m.cards.filter(c=>c.type==="red").length}</span></div>
-                        ${hasDetails ? `
-                            ${(m.goals && m.goals.length > 0) ? `
-                                <div class="space-y-1.5">
-                                    <div class="text-[11px] font-display font-bold uppercase tracking-wider text-slate-400">
-                                        ⚽ Гоолын дараалал (${m.goals.length})
-                                    </div>
-                                    <div class="space-y-1.5">${goalsSequenceHtml}</div>
-                                </div>
-                            ` : ""}
-
-                            ${(m.cards && m.cards.length > 0) ? `
-                                <div class="space-y-1.5">
-                                    <div class="text-[11px] font-display font-bold uppercase tracking-wider text-slate-400">
-                                        Картын бүртгэл
-                                    </div>
-                                    <div class="flex flex-wrap gap-1.5">${cardsHtml}</div>
-                                </div>
-                            ` : ""}
-                        ` : `
-                            <p class="text-xs text-slate-400 py-1">
-                                Тоглолтын дэлгэрэнгүй мэдээлэл (гоол, карт) одоогоор бүртгэгдээгүй байна.
-                            </p>
-                        `}
-                    </div>
-                `;
-            }
-
+            const detailsHtml = isExpanded ? matchDetailsV51(m) : "";
+            const compactGoals = m.goals.length && ["live","finished"].includes(m.status) ? compactMatchGoals(m) : "";
             return `
                 <div>
                     <button type="button" aria-expanded="${isExpanded}" onclick="toggleMatchExpand('${m.id}')" class="match-row ${m.status === 'finished' ? 'schedule-finished-row' : ''} cursor-pointer px-3 sm:px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-2">
@@ -2545,6 +2477,8 @@
                             ▾
                         </span>
                     </button>
+                    ${compactGoals}
+                    <button type="button" class="v51-stat-toggle news-button" aria-expanded="${isExpanded}" onclick="toggleMatchExpand('${m.id}')">${isExpanded ? 'Статистик хаах' : 'Статистик харах'}</button>
                     ${detailsHtml}
                 </div>
             `;
@@ -2552,105 +2486,9 @@
 
         // 9. TAB 2: COMPACT MOBILE LEAGUE TABLE (3 MODES) + INTEGRATED PRIZE POOL
         function calculateStandings() {
-            const map = {};
-            appState.teams.forEach(t => {
-                map[t.id] = {
-                    team: t,
-                    played: 0,
-                    wins: 0,
-                    draws: 0,
-                    losses: 0,
-                    gf: 0,
-                    ga: 0,
-                    gd: 0,
-                    pts: 0,
-                    fairPlay: 0,
-                    form: []
-                };
-            });
-
-            const validMatches = appState.matches
-                .filter(m => m.status === "live" || m.status === "finished")
-                .slice()
-                .sort((a, b) => Number(a.round) - Number(b.round) || String(a.time || "").localeCompare(String(b.time || "")));
-
-            validMatches.forEach(m => {
-                const h = map[m.homeTeamId];
-                const a = map[m.awayTeamId];
-                if (!h || !a) return;
-
-                const hs = Number(m.homeScore || 0);
-                const as = Number(m.awayScore || 0);
-
-                h.played++;
-                a.played++;
-                h.gf += hs;
-                h.ga += as;
-                a.gf += as;
-                a.ga += hs;
-
-                if (hs > as) {
-                    h.wins++; h.pts += 3; h.form.push("W");
-                    a.losses++; a.form.push("L");
-                } else if (as > hs) {
-                    a.wins++; a.pts += 3; a.form.push("W");
-                    h.losses++; h.form.push("L");
-                } else {
-                    h.draws++; h.pts += 1; h.form.push("D");
-                    a.draws++; a.pts += 1; a.form.push("D");
-                }
-
-                (m.cards || []).forEach(c => {
-                    if (map[c.teamId]) {
-                        map[c.teamId].fairPlay += (c.type === "red" ? -3 : -1);
-                    }
-                });
-            });
-
-            Object.values(map).forEach(row => {
-                row.gd = row.gf - row.ga;
-            });
-
-            // Group teams by equal (pts, gd, gf) to evaluate exact FIFA Head-to-Head mini-league
-            const rows = Object.values(map);
-            function computeH2H(tiedIds) {
-                const h2h = {};
-                tiedIds.forEach(id => { h2h[id] = { pts: 0, gd: 0, gf: 0 }; });
-                validMatches.forEach(m => {
-                    if (tiedIds.includes(m.homeTeamId) && tiedIds.includes(m.awayTeamId)) {
-                        const hs = Number(m.homeScore || 0);
-                        const as = Number(m.awayScore || 0);
-                        h2h[m.homeTeamId].gf += hs;
-                        h2h[m.homeTeamId].gd += (hs - as);
-                        h2h[m.awayTeamId].gf += as;
-                        h2h[m.awayTeamId].gd += (as - hs);
-                        if (hs > as) h2h[m.homeTeamId].pts += 3;
-                        else if (as > hs) h2h[m.awayTeamId].pts += 3;
-                        else { h2h[m.homeTeamId].pts += 1; h2h[m.awayTeamId].pts += 1; }
-                    }
-                });
-                return h2h;
-            }
-
-            rows.sort((a, b) => {
-                if (b.pts !== a.pts) return b.pts - a.pts;
-                if (b.gd !== a.gd) return b.gd - a.gd;
-                if (b.gf !== a.gf) return b.gf - a.gf;
-
-                const tiedGroupIds = rows
-                    .filter(r => r.pts === a.pts && r.gd === a.gd && r.gf === a.gf)
-                    .map(r => r.team.id);
-                const mini = computeH2H(tiedGroupIds);
-                const ma = mini[a.team.id], mb = mini[b.team.id];
-                if (mb.pts !== ma.pts) return mb.pts - ma.pts;
-                if (mb.gd !== ma.gd) return mb.gd - ma.gd;
-                if (mb.gf !== ma.gf) return mb.gf - ma.gf;
-
-                if (b.fairPlay !== a.fairPlay) return b.fairPlay - a.fairPlay;
-                return a.team.id.localeCompare(b.team.id);
-            });
-
-            return rows;
+            const matches = appState.matches.filter(m=>m.status==='live'||m.status==='finished')
+                .map(m=>SuuV51.matchReport(appState,m));
+            return SuuV51.standings(appState.teams,matches).map(row=>({...row,pts:row.points}));
         }
 
         function setTableMode(mode) {
@@ -3204,7 +3042,7 @@
         async function submitPasswordRecovery(e) { e.preventDefault(); switchLoginModalView("recovery"); }
 
         function logoutAdmin() {
-            if (saving || newsBusy) return;
+            if (saving || newsBusy || timerBusy) return;
             resetNewsAdmin();
             publishEditorLock(false);
             if (currentUser) apiRequest("logout").catch(() => {});
@@ -3287,7 +3125,7 @@
         }
 
         function requestCloseAdminModal() {
-            if (saving || newsBusy) return;
+            if (saving || newsBusy || timerBusy) return;
             const closeNow = () => {
                 publishEditorLock(false);
                 if (editorLockInterval) {
@@ -3344,7 +3182,7 @@
             if(newsBusy||saving)return;
             if(!['match','schedule','roster','texts','system','news','traffic'].includes(subId))return;
             if(!['match','schedule'].includes(subId)&&currentUser?.role!=='superadmin')return;
-            if ((goalEdit || goalForm) && subId !== "match") { showToast("Гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return; }
+            if ((goalEdit || goalForm || cardForm) && subId !== "match") { showToast("Гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return; }
             setMobileMenu('admin',false);
             activeAdminSubTab = subId;
             renderAdminSubTabs();
@@ -3389,28 +3227,34 @@
                 roundFilterVal = adminDraft.rounds[0] ? String(adminDraft.rounds[0].round) : "ALL";
             }
 
-            rSel.innerHTML = `<option value="ALL">Бүх тойрог (${adminDraft.rounds.length})</option>` + adminDraft.rounds.map(r =>
-                `<option value="${r.round}">${esc(r.title || `${r.round}-р тойрог`)} (${esc(r.dateLabel)})</option>`
-            ).join("");
+            rSel.innerHTML = `<option value="ALL">Бүх тойрог (${adminDraft.rounds.length})</option>` + adminDraft.rounds.map(r => {
+                const group=adminDraft.matches.filter(m=>m.round===r.round);
+                const done=group.filter(m=>m.status==='finished').length;
+                const mark=group.length&&done===group.length?'✓ ':done?done+'/'+group.length+' · ':'';
+                return `<option value="${r.round}">${mark}${esc(r.title || `${r.round}-р тойрог`)} (${esc(r.dateLabel)})</option>`;
+            }).join("");
             rSel.value = roundFilterVal;
 
             populateAdminMatchesList(preferredMatchId || mSel.value);
         }
 
         function onAdminRoundFilterChange() {
-            goalEdit = null; goalForm=null;
+            goalEdit = null; goalForm=null;cardForm=null;
             populateAdminMatchesList(null);
         }
 
-        function changeAdminMatch() { goalEdit=null; goalForm=null; goalBuilderOwnGoal=false; renderAdminMatchEditor(); }
+        function changeAdminMatch() { goalEdit=null; goalForm=null; cardForm=null; goalBuilderOwnGoal=false; renderAdminMatchEditor(); }
 
         function populateAdminMatchesList(preferredMatchId = null) {
             if (!adminDraft) return;
             const rVal = document.getElementById("admRoundFilter").value;
             const mSel = document.getElementById("admMatchSelect");
 
+            const dates=new Map(adminDraft.rounds.map(round=>[round.round,round.dateISO]));
+            const priority={live:0,upcoming:1,postponed:2,finished:3};
             const list = rVal === "ALL"
-                ? adminDraft.matches
+                ? adminDraft.matches.filter(m=>m.status!=='finished').sort((a,b)=>priority[a.status]-priority[b.status] ||
+                    (dates.get(a.round)||'').localeCompare(dates.get(b.round)||'') || a.time.localeCompare(b.time))
                 : adminDraft.matches.filter(m => String(m.round) === String(rVal));
 
             if (list.length === 0) {
@@ -3429,7 +3273,7 @@
                 const statusTag = m.status === "live"
                     ? `[LIVE ${m.homeScore}:${m.awayScore}]`
                     : m.status === "finished"
-                        ? `[FT ${m.homeScore}:${m.awayScore}]`
+                        ? `✓ [FT ${m.homeScore}:${m.awayScore}]${matchLocked(m)?' 🔒':''}`
                         : m.status === "postponed" ? "[Хойшилсон]" : `[${m.time}]`;
                 return `<option value="${m.id}">${m.round}-р тойрог • ${esc(h.emoji)} ${esc(h.name)} vs ${esc(a.emoji)} ${esc(a.name)} ${statusTag}</option>`;
             }).join("");
@@ -3467,6 +3311,12 @@
             const container = document.getElementById("admMatchEditorContainer");
             const m = getDraftMatch();
             if (!container || !m) return;
+            if(cardForm?.matchId!==m.id)cardForm=null;
+            if(matchLocked(m)){
+                goalEdit=null;goalForm=null;cardForm=null;
+                container.innerHTML='<p id="v51ScoreDeadline" data-locked="true" class="news-box">🔒 Зөвхөн харах · 12 цагийн засварын эрх хаагдсан эсвэл FT цаг бүртгэлгүй.</p>'+matchDetailsV51(m);
+                return;
+            }
             if (goalEdit && (goalEdit.matchId !== m.id || !m.goals.some(g=>g.id===goalEdit.goalId))) {goalEdit=null;goalForm=null;}
 
             if (goalBuilderTeamId !== m.homeTeamId && goalBuilderTeamId !== m.awayTeamId) {
@@ -3497,6 +3347,7 @@
                 <label for="goalBuilderAssistSelect">Ассист өгсөн тоглогч</label><select id="goalBuilderAssistSelect" class="v5-select" onchange="setGoalBuilderAssist(this.value)" ${goalBuilderOwnGoal||serverAssistVersion!==1?'disabled':''}><option value="" ${goalForm.assist===''?'selected':''}>Бүртгээгүй</option><option value=":none" ${goalForm.assist===':none'?'selected':''}>Ассистгүй</option>${assistPool.map(p=>`<option value="${esc(p.id)}" ${p.id===goalForm.assist?'selected':''}>#${esc(p.number)} ${esc(p.name)}</option>`).join('')}</select>
                 ${serverAssistVersion!==1?'<p class="text-xs text-amber-400">Ассистын бүртгэлийг идэвхжүүлэхэд Code.gs V2.8 Deploy хийнэ үү.</p>':''}
                 <label class="flex items-center gap-2"><input type="checkbox" ${goalBuilderOwnGoal?'checked':''} onchange="setGoalBuilderOwnGoal(this.checked)"> Авто гоол</label>
+                ${eventTimeFields(goalForm,m,'goal')}
                 ${goalEdit?`<label for="goalBuilderOrder">Гоолын дараалал</label><select id="goalBuilderOrder" class="v5-select" onchange="setGoalBuilderOrder(this.value)">${m.goals.map((g,i)=>`<option value="${i}" ${i===goalForm.position?'selected':''}>${i+1}-р гоол</option>`).join('')}</select>`:''}
                 <div class="flex gap-2"><button type="button" onclick="appendSequentialGoal()" class="flex-1 rounded-xl bg-brand-600 text-white font-bold px-3 py-2 text-xs">${goalEdit?'Засварыг баталгаажуулах':'+ Бүртгэх'}</button><button type="button" onclick="cancelGoalEdit()" class="rounded-xl border border-white/[0.1] text-slate-300 px-3 text-xs">Болих</button></div></div>`;
             }
@@ -3507,7 +3358,9 @@
                         <div><span class="text-[10px] text-slate-400">НИЙТ ГООЛ</span><div id="admScoreDisplay" class="px-3 py-1.5 rounded-xl bg-[#0b1525] border border-brand-500/35 font-mono font-extrabold text-xl text-brand-400 whitespace-nowrap">${m.homeScore} : ${m.awayScore}</div></div>
                         <div><div class="text-2xl">${esc(away.emoji)}</div><div class="font-display font-bold text-xs text-white">${esc(away.name)}</div></div>
                     </div>
-                    <div class="match-status-editor"><label for="admMatchStatus" class="block text-xs font-bold text-slate-300 mb-1">Тоглолтын статус</label><select id="admMatchStatus" class="v5-select" onchange="setAdminMatchStatus(this.value)">${matchStatusOptions(m)}</select></div>
+                    ${timerPanel(m)}
+                    ${currentUser?.role==='scoreadmin'&&m.finishedAt?'<p id="v51ScoreDeadline" class="v51-warning"></p>':''}
+                    <div class="match-status-editor"><label for="admMatchStatus" class="block text-xs font-bold text-slate-300 mb-1">Тоглолтын статус</label><select id="admMatchStatus" class="v5-select" onchange="setAdminMatchStatus(this.value)" ${m.clock?'disabled':''}>${matchStatusOptions(m)}</select></div>
                     ${m.status==='postponed'?'<p class="text-xs text-amber-400">Хойшилсон тоглолтын гоол, карт хадгалагдана.</p>':''}
                     ${!m.goals.length&&(m.homeScore||m.awayScore)?'<p class="text-xs text-amber-400">Өмнөх нийт оноог хадгалж байна.</p>':''}
                 </div>
@@ -3530,11 +3383,16 @@
                             <option value="yellow">🟨 Шар карт</option>
                             <option value="red">🟥 Улаан карт</option>
                         </select>
-                        <button type="button" onclick="appendMatchCard()" class="px-3.5 py-2 rounded-xl bg-[#142237] hover:bg-slate-800 border border-white/[0.1] text-amber-400 font-display font-bold text-xs whitespace-nowrap">
+                        <button type="button" onclick="showMatchCardForm()" class="px-3.5 py-2 rounded-xl bg-[#142237] hover:bg-slate-800 border border-white/[0.1] text-amber-400 font-display font-bold text-xs whitespace-nowrap">
                             + Карт нэмэх
                         </button>
                     </div>
 
+                    ${cardForm?`<div class="v5-goal-form"><label>Карт авсан тоглогч <select class="news-field" onchange="setMatchEventTime('card','playerId',this.value)">
+                    ${adminDraft.players.filter(p=>p.id===cardForm.playerId||allMatchPlayers.some(a=>a.id===p.id)).map(p=>`<option value="${esc(p.id)}" ${p.id===cardForm.playerId?'selected':''}>${esc(p.name)}</option>`).join('')}
+                    </select></label><label>Картын төрөл <select class="news-field" onchange="setMatchEventTime('card','type',this.value)">
+                    <option value="yellow" ${cardForm.type==='yellow'?'selected':''}>🟨 Шар</option><option value="red" ${cardForm.type==='red'?'selected':''}>🟥 Улаан</option></select></label>
+                    ${eventTimeFields(cardForm,m,'card')}<div class="news-actions"><button type="button" class="news-button" onclick="appendMatchCard()">Карт батлах</button><button type="button" class="news-button" onclick="closeMatchCardForm()">Болих</button></div></div>`:''}
                     ${(m.cards || []).length > 0 ? `
                         <div class="flex flex-wrap gap-2 pt-1">
                             ${m.cards.map((c, idx) => {
@@ -3544,6 +3402,8 @@
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#142237] border border-white/[0.08] text-xs">
                                         <span>${c.type === "red" ? "🟥" : "🟨"}</span>
                                         <span>${esc(t.emoji)} ${p ? `#${esc(p.number)} ${esc(p.name)}` : "Тоглогч"}</span>
+                                        ${c.elapsedSeconds!=null?esc(SuuV51.clockText(c.elapsedSeconds)):''}
+                                        <button type="button" class="news-button" onclick="editMatchCard(${idx})">Засах</button>
                                         <button type="button" onclick="deleteMatchCard(${idx})" class="text-rose-400 hover:text-rose-300 ml-1">✕</button>
                                     </span>
                                 `;
@@ -3552,17 +3412,18 @@
                     ` : ""}
                 </div>
             `;
+            tickMatchClock();
         }
 
         function openGoalForm(){
-            const m=getDraftMatch();if(!m)return;
+            const m=getDraftMatch();if(!m||matchLocked(m))return;
             goalEdit=null;goalBuilderTeamId=m.homeTeamId;goalBuilderOwnGoal=false;
-            goalForm={matchId:m.id,playerId:'',assist:'',position:m.goals.length};renderAdminMatchEditor();
+            goalForm={matchId:m.id,playerId:'',assist:'',position:m.goals.length,...captureEventTime(m)};renderAdminMatchEditor();
         }
         function editSequentialGoal(idx) {
             const m=getDraftMatch(),g=m?.goals[idx];if(!g)return;
             goalEdit={matchId:m.id,goalId:g.id,playerId:g.playerId};goalBuilderTeamId=g.creditedTeamId;goalBuilderOwnGoal=!!g.isOwnGoal;
-            goalForm={matchId:m.id,playerId:g.playerId,assist:g.assistPlayerId===null?':none':g.assistPlayerId||'',position:idx};
+            goalForm={matchId:m.id,playerId:g.playerId,assist:g.assistPlayerId===null?':none':g.assistPlayerId||'',position:idx,...preserveEventTime(g)};
             renderAdminMatchEditor();document.getElementById('v5GoalForm')?.scrollIntoView({block:'nearest',behavior:'smooth'});
         }
         function cancelGoalEdit(){goalEdit=null;goalForm=null;goalBuilderOwnGoal=false;renderAdminMatchEditor();}
@@ -3622,6 +3483,7 @@
             const m = getDraftMatch();
             if (!m) return;
 
+            if (matchLocked(m)) return;
             if (field === "homeTeamId" || field === "awayTeamId") {
                 const ok = applySafeTeamSwapOrReplace(m, field, value);
                 if (!ok) {
@@ -3663,11 +3525,15 @@
             const assist=goalBuilderOwnGoal?'':goalForm.assist;
             if(assist && serverAssistVersion!==1){showToast('Code.gs V2.8 Deploy хийнэ үү.','error');return;}
             if(assist && assist!==':none') {const a=getPlayerById(assist,adminDraft);if(!a||a.id===playerId||a.teamId!==goalBuilderTeamId){showToast('Ассист өгсөн тоглогчийг шалгана уу.','error');return;}}
+            if(matchLocked(m))return;
+            const eventTime=eventTimePayload(goalForm,m);
+            if(!eventTime)return;
             const position=goalForm.position;
-            const record = {id:editing>=0?m.goals[editing].id:`goal_${Date.now()}_${Math.random().toString(36).slice(2,10)}`,creditedTeamId:goalBuilderTeamId,playerId,isOwnGoal:goalBuilderOwnGoal,...(assist?{assistPlayerId:assist===':none'?null:assist}:{})};
+            const record = {id:editing>=0?m.goals[editing].id:`goal_${Date.now()}_${Math.random().toString(36).slice(2,10)}`,creditedTeamId:goalBuilderTeamId,playerId,isOwnGoal:goalBuilderOwnGoal,...eventTime,...(assist?{assistPlayerId:assist===':none'?null:assist}:{})};
             const apply = () => {
                 if (m.status === "upcoming") m.status = "live";
                 if (editing>=0){m.goals.splice(editing,1);m.goals.splice(Math.max(0,Math.min(m.goals.length,position)),0,record);} else m.goals.push(record);
+                m.goals=SuuV51.chronological(m.goals);
                 goalEdit=null; goalForm=null; goalBuilderOwnGoal=false;
                 recalcDraftMatchScore(m); markDraftDirty(true);
                 populateAdminMatchesList(m.id);
@@ -3702,24 +3568,18 @@
         }
 
         function appendMatchCard() {
-            const m = getDraftMatch();
-            const playerId = document.getElementById("cardBuilderPlayerSelect")?.value;
-            const cardType = document.getElementById("cardBuilderTypeSelect")?.value || "yellow";
-            if (!m || !playerId) return;
-
-            if(m.status==='postponed'){showToast("Тоглолтын статусыг Явагдаж байна болгож байж карт нэмнэ үү.","warning");return;}
-            const p = getPlayerById(playerId, adminDraft);
-            if (m.status === "upcoming") {
-                m.status = "live";
-            }
-
-            m.cards.push({
-                id: `card_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
-                teamId: p ? p.teamId : m.homeTeamId,
-                playerId,
-                type: cardType === "red" ? "red" : "yellow"
-            });
-
+            const m=getDraftMatch();
+            if(!m || !cardForm || cardForm.matchId!==m.id || matchLocked(m))return;
+            if(m.status==='postponed') {showToast('Тоглолтын статусыг шалгана уу.','warning');return;}
+            const player=getPlayerById(cardForm.playerId,adminDraft);
+            const timing=eventTimePayload(cardForm,m);
+            if(!player || !timing)return;
+            if(m.status==='upcoming')m.status='live';
+            const next={id:cardForm.id||'card_'+crypto.randomUUID(),playerId:player.id,teamId:player.teamId,type:cardForm.type==='red'?'red':'yellow',...timing};
+            const index=m.cards.findIndex(c=>c.id===next.id);
+            if(index<0)m.cards.push(next);else m.cards[index]=next;
+            m.cards=SuuV51.chronological(m.cards);
+            cardForm=null;
             markDraftDirty(true);
             populateAdminMatchesList(m.id);
             renderAdminScheduleEditor();
@@ -3865,6 +3725,8 @@
             if (!adminDraft) return;
             const m = adminDraft.matches.find(x => x.id === matchId);
             if (!m) return;
+            if (matchLocked(m)) {showToast('Энэ тоглолт зөвхөн харах горимтой.','warning');renderAdminScheduleEditor();return;}
+            if(field==='status' && m.clock && val!==m.status){showToast('Цагтай тоглолтын төлөвийг таймерээр удирдана уу.','warning');renderAdminScheduleEditor();return;}
 
             if (field === "homeTeamId" || field === "awayTeamId") {
                 const ok = applySafeTeamSwapOrReplace(m, field, val);
@@ -4960,8 +4822,8 @@ function validateRichBody(input) {
             const root=document.getElementById('newsAdminContent');if(!root||currentUser?.role!=='superadmin')return;
             if(!newsEditorOpen||!newsDraft||!newsAdminReady){
                 const total=newsAdminEntries.length,published=newsAdminEntries.filter(a=>a.status==='published').length;
-                root.innerHTML=`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээний сан</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')" ${!newsAdminReady||newsAdminLoading?'disabled':''}>+ Шинэ мэдээ</button></div><p class="news-muted">Нийт ${total} · Нийтэлсэн ${published} · Ноорог ${total-published}</p><div class="news-library-controls"><label>Мэдээ хайх<input id="newsLibrarySearch" class="news-field" type="search" placeholder="Гарчиг, ангиллаар хайх" value="${esc(newsLibrarySearch)}"></label><label>Төлөв<select id="newsLibraryFilter" class="news-field"><option value="all" ${newsLibraryFilter==='all'?'selected':''}>Бүх мэдээ</option><option value="published" ${newsLibraryFilter==='published'?'selected':''}>Нийтэлсэн</option><option value="draft" ${newsLibraryFilter==='draft'?'selected':''}>Ноорог</option></select></label></div><div class="news-actions"><span id="newsLibraryCount" class="news-library-count"></span><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>↻ ${newsAdminLoading?'Ачаалж байна…':'Жагсаалт шинэчлэх'}</button></div>${newsAdminError?`<div role="alert" class="news-library-error">${esc(newsAdminError)}${total?'<p class="news-muted">Өмнө татсан жагсаалт. Дахин холбогдох хүртэл засварлахгүй.</p>':''}</div>`:''}<div id="newsLibraryRows" class="news-library-list" aria-live="polite"></div></div><div class="news-box"><strong>Messenger / Facebook thumbnail</strong><p class="news-muted">${newsShareConfigured?'Нийтэлсэн мэдээний холбоос, нүүр зураг GitHub-д автоматаар үүснэ.':'Зурагтай холбоосын тохиргоог Code.gs V2.5 болон prepareMessengerShare-аар хийнэ.'}</p>${newsShareStatus?`<p class="news-muted">${esc(newsShareStatus)}</p>`:''}</div>`;
-                renderNewsLibraryRows();updateNewsSaveLabel();return;
+                root.innerHTML=aiExportMarkup()+`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээний сан</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')" ${!newsAdminReady||newsAdminLoading?'disabled':''}>+ Шинэ мэдээ</button></div><p class="news-muted">Нийт ${total} · Нийтэлсэн ${published} · Ноорог ${total-published}</p><div class="news-library-controls"><label>Мэдээ хайх<input id="newsLibrarySearch" class="news-field" type="search" placeholder="Гарчиг, ангиллаар хайх" value="${esc(newsLibrarySearch)}"></label><label>Төлөв<select id="newsLibraryFilter" class="news-field"><option value="all" ${newsLibraryFilter==='all'?'selected':''}>Бүх мэдээ</option><option value="published" ${newsLibraryFilter==='published'?'selected':''}>Нийтэлсэн</option><option value="draft" ${newsLibraryFilter==='draft'?'selected':''}>Ноорог</option></select></label></div><div class="news-actions"><span id="newsLibraryCount" class="news-library-count"></span><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>↻ ${newsAdminLoading?'Ачаалж байна…':'Жагсаалт шинэчлэх'}</button></div>${newsAdminError?`<div role="alert" class="news-library-error">${esc(newsAdminError)}${total?'<p class="news-muted">Өмнө татсан жагсаалт. Дахин холбогдох хүртэл засварлахгүй.</p>':''}</div>`:''}<div id="newsLibraryRows" class="news-library-list" aria-live="polite"></div></div><div class="news-box"><strong>Messenger / Facebook thumbnail</strong><p class="news-muted">${newsShareConfigured?'Нийтэлсэн мэдээний холбоос, нүүр зураг GitHub-д автоматаар үүснэ.':'Зурагтай холбоосын тохиргоог Code.gs V2.5 болон prepareMessengerShare-аар хийнэ.'}</p>${newsShareStatus?`<p class="news-muted">${esc(newsShareStatus)}</p>`:''}</div>`;
+                renderNewsLibraryRows();if(exportOpen)changeAiExport();updateNewsSaveLabel();return;
             }
             const a=newsDraft;
             root.innerHTML=`<div class="news-box news-library-editor-head"><button type="button" class="news-button" onclick="backToNewsLibrary()">← Мэдээний жагсаалт</button><span class="news-library-count">${a.revision?'Хадгалсан мэдээ засах':'Шинэ мэдээ бичих'}</span></div>${a.revision&&a.status==='published'?'<div class="news-library-share"><strong>Messenger / Facebook thumbnail</strong><button type="button" class="news-button" onclick="copySavedNewsShare()">Зурагтай холбоос шалгах / хуулах</button></div>':''}
@@ -5101,8 +4963,304 @@ function validateRichBody(input) {
             if (document.getElementById("playerProfileDialog")?.open) renderPlayerProfile();
         }
 
+        const matchDetailTabs = new Map();
+        let timerBusy = false, timerRequest = null, cardForm = null, lastTimerAlert = '';
+        let exportOpen = false, exportRound = '', exportCompact = false;
+        const exportGroups = new Set(Object.keys(SuuV51.labels));
+        const scoreWindow = 12 * 60 * 60 * 1000;
+        const serverNow = () => timeAnchor ? Math.floor(timeAnchor.value + performance.now() - timeAnchor.local) : Date.now();
+        const matchLocked = m => currentUser?.role === 'scoreadmin' &&
+            (m.finishedAt != null || m.status === 'finished') &&
+            (!Number.isSafeInteger(m.finishedAt) || serverNow() >= m.finishedAt + scoreWindow);
+
+        function compactMatchGoals(match) {
+            const report = SuuV51.matchReport(appState, match);
+            const list = team => {
+                const names = new Map();
+                for (const goal of report.goals.filter(g => g.team?.id === team.id)) {
+                    const key = goal.player.id + ':' + goal.isOwnGoal;
+                    if (!names.has(key)) names.set(key, { goal, times: [], unknown: 0 });
+                    const entry = names.get(key);
+                    if (goal.minute == null) entry.unknown++;
+                    else entry.times.push(goal.minute + '′');
+                }
+                return [...names.values()].map(({goal,times,unknown}) => {
+                    const parts = goal.player.name.trim().split(/\s+/);
+                    const name = parts.length > 1 ? parts[0][0] + '. ' + parts.slice(1).join(' ') : parts[0];
+                    const teamColor = report.homeTeam.id === goal.player.teamId ? report.homeTeam.emoji : report.awayTeam.emoji;
+                    return '<div><strong>' + esc(name) + '</strong> ' + esc(times.join(', ')) +
+                        (unknown ? ' <span>' + (times.length ? unknown + ' гоол цаггүй' : '×' + unknown) + '</span>' : '') +
+                        (goal.isOwnGoal ? ' <small>' + esc(teamColor) + ' Авто гоол</small>' : '') + '</div>';
+                }).join('');
+            };
+            return '<div class="v51-compact"><div>' + list(report.homeTeam) + '</div><span aria-hidden="true">⚽</span><div>' + list(report.awayTeam) + '</div></div>';
+        }
+
+        function setMatchDetailTab(matchId, tab) {
+            if (!['stats','timeline','players'].includes(tab)) return;
+            matchDetailTabs.set(matchId, tab);
+            renderScheduleTab();
+            if(getDraftMatch()?.id===matchId && matchLocked(getDraftMatch()))renderAdminMatchEditor();
+            document.querySelector('[data-match-tab="' + CSS.escape(matchId + '-' + tab) + '"]')?.focus();
+        }
+
+        function matchDetailsV51(match) {
+            const report = SuuV51.matchReport(appState, match);
+            const active = matchDetailTabs.get(match.id) || 'stats';
+            const tab = (key, label) => '<button type="button" class="news-button" data-match-tab="' + esc(match.id + '-' + key) +
+                '" aria-pressed="' + (active === key) + '" onclick="setMatchDetailTab(\'' + esc(match.id) + '\',\'' + key + '\')">' + label + '</button>';
+            const pair = values => values ? values.join('–') : 'Бүртгэлгүй';
+            const player = goal => goal ? goal.player.name + (goal.isOwnGoal ? ' · Авто гоол' : '') + ' · ' + SuuV51.clockText(goal.elapsedSeconds) : '—';
+            const leaders = rows => rows.map(p => p.player.name + ' (' + p.count + ')').join(', ') || 'Бүртгэлгүй';
+            const row = (name, left, right) => '<tr><td>' + esc(left) + '</td><th scope="row">' + name + '</th><td>' + esc(right) + '</td></tr>';
+            const sides = key => report.teamStats.map(s => s[key]);
+            const half = (name, values) => row(name, ...(values || ['—','—']));
+            let body;
+            if (active === 'stats') {
+                const warnings = {SCORE_MISMATCH:'Оноо ба гоолын бүртгэл зөрсөн.',MISSING_ASSIST:'Зарим ассист бүртгэлгүй.',MISSING_GOAL_TIME:'Зарим гоол цаггүй.',MISSING_CARD_TIME:'Зарим карт цаггүй.'};
+                body = '<table class="v51-table"><thead><tr><th>' + esc(report.homeTeam.name) + '</th><th>Үзүүлэлт</th><th>' + esc(report.awayTeam.name) + '</th></tr></thead><tbody>' +
+                    half('Нийт гоол', report.score) + half('I хагас', report.firstHalfScore) + half('Завсарлага', report.halfTimeScore) +
+                    half('II хагас', report.secondHalfScore) + row('Бүртгэгдсэн ассист', ...sides('assists')) +
+                    row('Бүртгэгдсэн шар карт', ...sides('yellow')) + row('Бүртгэгдсэн улаан карт', ...sides('red')) + row('Авто гоолоор авсан оноо', ...sides('ownGoals')) +
+                    row('Тэргүүлсэн хугацаа', SuuV51.clockText(report.leadDuration?.home), SuuV51.clockText(report.leadDuration?.away)) +
+                    '</tbody></table><dl class="v51-facts">' +
+                    [['Анхны гоол',player(report.firstGoal)],['Тэнцүүлсэн гоол',report.equalizers.map(player).join(', ') || '—'],
+                    ['Тэргүүлэл солигдсон',report.leadChanges ?? 'Тооцох боломжгүй'],
+                    ['Тэнцүү байсан хугацаа',SuuV51.clockText(report.leadDuration?.tied)],['Хожлын гоол',player(report.winner)],
+                    ['Гоолын тэргүүлэгч',leaders(report.goalLeaders)],['Ассистын тэргүүлэгч',leaders(report.assistLeaders)]]
+                    .map(([name,value]) => '<div><dt>' + name + '</dt><dd>' + esc(value) + '</dd></div>').join('') + '</dl>' +
+                    report.warnings.map(code => '<p class="v51-warning">' + esc(warnings[code]) + '</p>').join('');
+            } else if (active === 'players') {
+                body = [report.homeTeam, report.awayTeam].map(team => '<h4>' + esc(team.emoji + ' ' + team.name) + '</h4>' +
+                    (report.players.filter(p => p.player.teamId === team.id).map(p => '<p>' + esc(p.player.name) +
+                        ' · ⚽ ' + p.goals + ' · Ассист ' + p.assists + ' · Г+А ' + p.contributions +
+                        ' · 🟨 ' + p.yellow + ' · 🟥 ' + p.red + (p.ownGoals ? ' · Авто гоол ' + p.ownGoals : '') + '</p>').join('') || '<p>Үйл явдал бүртгэлгүй.</p>')).join('');
+            } else {
+                const event = item => '<div class="v51-event"><span>' +
+                    (item.elapsedSeconds == null && item.type === 'goal' ? item.order + '-р гоол' : '') + ' ' +
+                    esc(SuuV51.clockText(item.elapsedSeconds)) + '</span><div>' +
+                    (item.type === 'yellow' ? '🟨 ' : item.type === 'red' ? '🟥 ' : '') +
+                    esc((item.team?.emoji ?? '') + ' ' + item.player.name) +
+                    (item.isOwnGoal ? ' <small>Авто гоол</small>' : '') + (item.id === report.winner?.id ? ' <small>Хожлын гоол</small>' : '') +
+                    (item.assist?.status === 'recorded' ? '<small>Ассист · ' + esc(item.assist.player.name) + '</small>' :
+                        item.assist?.status === 'missing' ? '<small>Ассист бүртгэлгүй</small>' : item.assist?.status === 'none' ? '<small>Ассистгүй</small>' : '') +
+                    '</div><strong>' + (item.score ? pair(item.score) : '') + '</strong></div>';
+                const halfEvents = n => [...report.goals.filter(g=>g.half===n), ...report.cards.filter(c=>c.half===n)]
+                    .sort((a,b)=>a.halfElapsedSeconds-b.halfElapsedSeconds).map(event).join('') || '<p>Үйл явдал бүртгэлгүй.</p>';
+                const unknown = [...report.goals,...report.cards].filter(e=>!e.half).map(event).join('');
+                const anyTimed = report.goals.some(g=>g.half) || report.cards.some(c=>c.half) || match.clock;
+                body = (anyTimed ? '<h4>I хагас</h4>' + halfEvents(1) + '<h4>Завсарлага · ' + pair(report.halfTimeScore) + '</h4>' +
+                    '<h4>II хагас</h4>' + halfEvents(2) : '') +
+                    (unknown ? '<h4>Хагас, цаг бүртгэлгүй</h4>' + unknown : '') +
+                    '<h4>' + (report.finalized ? 'Эцсийн дүн' : 'Одоогийн дүн') + ' · ' + pair(report.score) + '</h4>' +
+                    (report.goalLeaders.length ? '<p>Хамгийн олон гоол · ' + esc(leaders(report.goalLeaders)) + '</p>' : '');
+            }
+            return '<div class="news-box v51-detail"><div class="news-actions" aria-label="Тоглолтын дэлгэрэнгүй">' +
+                tab('stats','Статистик') + tab('timeline','Тоглолтын явц') + tab('players','Тоглогчид') +
+                '</div><p>' + (report.finalized ? 'FT · Баталгаажсан' : report.status === 'live' ? 'LIVE · Түр дүн' : 'Эцсийн дүн хараахан байхгүй') + '</p>' +
+                body + (currentUser ? '<button type="button" class="news-button" onclick="openAdminForMatch(\'' + esc(match.id) + '\')">Админ хэсэг</button>' : '') + '</div>';
+        }
+
+        function timerPanel(match) {
+            if (serverClockVersion !== 1) return '';
+            const clock = match.clock;
+            const button = (command, label) => '<button type="button" class="news-button" onclick="changeMatchTimer(\'' + command + '\')" ' + (timerBusy?'disabled':'') + '>' + label + '</button>';
+            let controls = '';
+            if (!clock) {
+                if (['upcoming','live'].includes(match.status)) controls = '<label>Нэг хагас (минут) <input id="v51HalfMinutes" class="news-field" type="number" min="1" max="60" step="1" value="8"></label>' + button('start','Тоглолт эхлүүлэх');
+            } else if (clock.phase === 'interval') controls = button('secondHalf','Хоёрдугаар хагас эхлүүлэх');
+            else if (clock.phase === 'finished') controls = button('reopen','Тоглолтыг дахин нээх');
+            else controls =
+                '<span id="v51TimerRunning">' + (clock.runningSince != null ? button('pause','Түр зогсоох') : button('resume','Үргэлжлүүлэх')) + '</span>' +
+                button('restart','Дахин эхлүүлэх') + (clock.phase === 'first' ? button('halfTime','Эхний хагас дуусгах') : button('finish','Тоглолт дуусгах'));
+            const phase = {first:'Нэгдүгээр хагас',interval:'Завсарлага (HT)',second:'Хоёрдугаар хагас',finished:'Дууссан (FT)'};
+            return '<div class="v51-clock"><strong id="v51ClockDisplay">' +
+                (clock ? SuuV51.clockText(clock.phase === 'interval' || clock.phase === 'finished' ? 0 : SuuV51.remaining(clock,serverNow())) : '08:00') +
+                '</strong><span>' + (clock ? phase[clock.phase] : 'Эхлээгүй') + '</span><p id="v51ClockNotice" role="status"></p>' +
+                '<div class="news-actions">' + controls + '</div></div>';
+        }
+
+        function tickMatchClock() {
+            const m = getDraftMatch();
+            if (!m || !document.getElementById('adminModal').classList.contains('flex')) return;
+            const deadline = document.getElementById('v51ScoreDeadline');
+            if (deadline && matchLocked(m) && deadline.dataset.locked !== 'true') { renderAdminMatchEditor(); return; }
+            if (deadline && !matchLocked(m) && Number.isSafeInteger(m.finishedAt)) {
+                const seconds = Math.max(0, Math.ceil((m.finishedAt + scoreWindow - serverNow()) / 1000));
+                deadline.textContent = 'Засах хугацаа үлдсэн · ' + Math.floor(seconds/3600) + ':' + SuuV51.clockText(seconds%3600);
+            }
+            const display = document.getElementById('v51ClockDisplay');
+            if (!display || !m.clock || !['first','second'].includes(m.clock.phase)) return;
+            const left = SuuV51.remaining(m.clock,serverNow());
+            display.textContent = SuuV51.clockText(left);
+            document.getElementById('v51ClockNotice').textContent = left === 0 ? 'Цаг дууссан. Үйл явдлаа бүртгээд хагас эсвэл тоглолтыг дуусгана уу.' : '';
+            const running = document.getElementById('v51TimerRunning');
+            if (running) running.hidden = left === 0;
+            const alert = m.id + ':' + m.clock.phase + ':' + m.clock.version;
+            if (left === 0 && alert !== lastTimerAlert) {
+                lastTimerAlert = alert;
+                if (timerSound?.state === 'running') {
+                    const tone = timerSound.createOscillator(), gain = timerSound.createGain();
+                    gain.gain.value = 0.11;
+                    tone.frequency.value = 700;
+                    tone.connect(gain).connect(timerSound.destination);
+                    tone.start(); tone.stop(timerSound.currentTime + 0.25);
+                }
+            }
+        }
+
+        let timerSound;
+        async function changeMatchTimer(command, confirmed=false) {
+            let match = getDraftMatch();
+            if (!match || matchLocked(match) || timerBusy || serverClockVersion!==1) return;
+            if (['restart','reopen'].includes(command) && !confirmed) {
+                const restart = command==='restart';
+                askConfirmation(restart?'Таймерийг дахин эхлүүлэх үү?':'Тоглолтыг дахин нээх үү?',
+                    restart?'Өмнөх үйл явдал, оноо хадгалагдана. Цагийн зөрчилтэй бол дахин эхлэхгүй.':'Үр дүн LIVE болно. Анхны FT цаг болон засварын хугацаа хэвээр байна.',
+                    restart?'Дахин эхлүүлэх':'Дахин нээх', () => changeMatchTimer(command,true));
+                return;
+            }
+            if (goalForm || cardForm) { showToast('Үйл явдлын маягтыг эхлээд дуусгана уу.','warning'); return; }
+            const halfMinutes=Number(document.getElementById('v51HalfMinutes')?.value || 8);
+            if (command==='start' && !(Number.isInteger(halfMinutes)&&halfMinutes>=1&&halfMinutes<=60)) {
+                showToast('Хагасын хугацаа 1–60 бүхэл минут байна.','warning'); return;
+            }
+            if (window.AudioContext) {
+                try { timerSound ||= new AudioContext(); timerSound.resume().catch(()=>{}); } catch (_) {}
+            }
+            timerBusy = true;
+            try {
+                if (hasUnsavedChanges) await handleMasterSave();
+                if (hasUnsavedChanges || getDraftMatch()?.id !== match.id) return;
+                match = getDraftMatch();
+                const signature = [match.id,match.clock?.version??0,command,halfMinutes,draftBaseRevision].join(':');
+                if (timerRequest?.signature !== signature) timerRequest = {signature,id:'timer_' + crypto.randomUUID()};
+                const result = await apiRequest('matchTimer',{matchId:match.id,command,halfMinutes,requestId:timerRequest.id,
+                    clockVersion:match.clock?.version??0,baseRevision:draftBaseRevision});
+                if(result.data){applyServerState(result.data);resetDraftFromServer(match.id);}
+                requireOk(result);
+                timerRequest = null;
+                if(result.warning)showToast(result.warning,'warning');
+            } catch(error) {
+                showToast(error.message,'warning');
+            } finally {
+                timerBusy=false; renderAdminMatchEditor();
+            }
+        }
+
+        function captureEventTime(match) {
+            if (!match.clock) return {};
+            if (!['first','second'].includes(match.clock.phase)) return {needsManual:true};
+            const half = match.clock.phase === 'first' ? 1 : 2;
+            const seconds = match.clock.halfSeconds - SuuV51.remaining(match.clock,serverNow());
+            return {half,halfElapsedSeconds:seconds,needsConfirmation:seconds===match.clock.halfSeconds,confirmed:false};
+        }
+        function eventTimeFields(form, match, kind) {
+            if (!match.clock) return '';
+            const half = form.half || '';
+            return '<div class="v51-event-time"><label>Хагас <select class="news-field" onchange="setMatchEventTime(\'' + kind + '\',\'half\',this.value)">' +
+                '<option value="">Цаггүй</option>' + [1,2].map(n=>'<option value="'+n+'" '+(half===n?'selected':'')+'>'+n+'-р хагас</option>').join('') +
+                '</select></label><label>Хагасын өнгөрсөн цаг (MM:SS) <input class="news-field" aria-label="Хагасын өнгөрсөн цаг" value="' +
+                esc(form.timeText ?? (form.halfElapsedSeconds == null ? '' : SuuV51.clockText(form.halfElapsedSeconds))) +
+                '" placeholder="00:00" onchange="setMatchEventTime(\''+kind+'\',\'time\',this.value)"></label>' +
+                (form.needsConfirmation ? '<label><input type="checkbox" '+(form.confirmed?'checked':'')+' onchange="setMatchEventTime(\''+kind+'\',\'confirmed\',this.checked)"> Сүүлийн мөчийн цагийг баталгаажуулж байна</label>' : '') +
+                (form.needsManual ? '<small>Хагас болон бодит цагийг сонгоно уу.</small>' : '') + '</div>';
+        }
+        function setMatchEventTime(kind, field, value) {
+            const form = kind==='goal' ? goalForm : cardForm;
+            if (!form) return;
+            if (field==='confirmed') form.confirmed=value;
+            if (kind==='card' && field==='playerId') form.playerId=value;
+            if (kind==='card' && field==='type') form.type=value;
+            if (field==='half') form.half=Number(value)||null;
+            if (field==='time') {
+                form.timeText=value;
+                const parts=value.match(/^(\d{1,2}):([0-5]\d)$/);
+                form.halfElapsedSeconds=parts ? Number(parts[1])*60+Number(parts[2]) : null;
+            }
+        }
+        function eventTimePayload(form, match) {
+            if (!match.clock) return {};
+            if (!form.half && !form.timeText && form.halfElapsedSeconds==null && !form.needsManual) return {};
+            const end=form.half===1 ? match.clock.firstHalfEnd : match.clock.secondHalfEnd;
+            const limit=end ?? match.clock.halfSeconds;
+            if (![1,2].includes(form.half)||!Number.isInteger(form.halfElapsedSeconds)||form.halfElapsedSeconds<0||form.halfElapsedSeconds>limit ||
+                (form.half===2 && !['second','finished'].includes(match.clock.phase))) {
+                showToast('Хагас болон тоглолтын цагийг шалгана уу.','warning');return null;
+            }
+            if(form.needsConfirmation && !form.confirmed && form.halfElapsedSeconds===match.clock.halfSeconds) {
+                showToast('Сүүлийн мөчийн цагийг баталгаажуулна уу.','warning');return null;
+            }
+            return {half:form.half,halfElapsedSeconds:form.halfElapsedSeconds,
+                elapsedSeconds:(form.half-1)*match.clock.halfSeconds+form.halfElapsedSeconds};
+        }
+        function showMatchCardForm() {
+            const match=getDraftMatch();
+            if(!match || matchLocked(match))return;
+            const playerId=document.getElementById('cardBuilderPlayerSelect')?.value;
+            const type=document.getElementById('cardBuilderTypeSelect')?.value;
+            if(!playerId)return;
+            cardForm={matchId:match.id,playerId,type,...captureEventTime(match)};
+            renderAdminMatchEditor();
+        }
+        function closeMatchCardForm() { cardForm=null;renderAdminMatchEditor(); }
+        function editMatchCard(index) {
+            const match=getDraftMatch(), card=match?.cards[index];
+            if(!card || matchLocked(match))return;
+            cardForm={matchId:match.id,...card};
+            renderAdminMatchEditor();
+        }
+
+        function aiExportMarkup() {
+            return '<details class="news-box" id="v51AiExport" '+(exportOpen?'open':'')+' ontoggle="toggleAiExport(this.open)">' +
+                '<summary>AI-д өгөх өгөгдөл</summary><div class="news-actions"><label>Тойрог <select id="v51AiRound" class="news-field" onchange="changeAiExport()">' +
+                appState.rounds.map(r=>{
+                    const matches=appState.matches.filter(m=>m.round===r.round);
+                    const checked=matches.length&&matches.every(m=>m.status==='finished');
+                    return '<option value="'+r.round+'" '+(String(r.round)===exportRound?'selected':'')+'>'+(checked?'✓ ':'')+esc(r.title)+'</option>';
+                }).join('') +
+                '</select></label><label>Горим <select id="v51AiMode" class="news-field" onchange="changeAiExport()"><option value="full">Дэлгэрэнгүй</option><option value="short" '+(exportCompact?'selected':'')+'>Товч</option></select></label></div>' +
+                '<fieldset class="news-actions"><legend>Мэдээллийн бүлгүүд</legend>' + Object.entries(SuuV51.labels).map(([k,v])=>
+                    '<label><input type="checkbox" data-ai-section="'+k+'" onchange="changeAiExport()" '+(exportGroups.has(k)?'checked':'')+'> '+esc(v)+'</label>').join('') +
+                '</fieldset><label>Markdown урьдчилсан харагдац<textarea id="v51AiText" class="news-field" rows="10" readonly></textarea></label>' +
+                '<div class="news-actions"><button type="button" class="news-button" onclick="copyAiExport()">Бүгдийг хуулах</button>' +
+                '<button type="button" class="news-button" onclick="downloadAiExport(\'txt\')">TXT татах</button>' +
+                '<button type="button" class="news-button" onclick="downloadAiExport(\'md\')">Markdown татах</button>' +
+                '<a class="news-button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT нээх</a></div></details>';
+        }
+        function toggleAiExport(open) { exportOpen=open;if(open)changeAiExport(); }
+        function changeAiExport() {
+            if(currentUser?.role!=='superadmin')return;
+            const round=document.getElementById('v51AiRound');
+            const target=document.getElementById('v51AiText');
+            if(!round||!target)return;
+            exportRound=round.value;
+            exportCompact=document.getElementById('v51AiMode').value==='short';
+            exportGroups.clear();
+            document.querySelectorAll('[data-ai-section]:checked').forEach(el=>exportGroups.add(el.dataset.aiSection));
+            if(!synced){target.value='Баталгаажсан өгөгдөл ачаалагдаагүй байна.';return;}
+            const report=SuuV51.report(appState,{round:exportRound,today:todayISO()});
+            target.value=report.ok ? SuuV51.markdown(report,[...exportGroups],exportCompact) : 'Тойрог олдсонгүй.';
+        }
+        async function copyAiExport() {
+            const field=document.getElementById('v51AiText');
+            if(currentUser?.role!=='superadmin'||!synced||!field?.value)return;
+            try { await navigator.clipboard.writeText(field.value);showToast('Мэдээллийг хууллаа.','success'); }
+            catch (_) { field.focus();field.select();showToast('Сонгосон текстийг төхөөрөмжийн хуулах үйлдлээр хуулна уу.','warning'); }
+        }
+        function downloadAiExport(ext) {
+            const text=document.getElementById('v51AiText')?.value;
+            if(currentUser?.role!=='superadmin'||!synced||!text||!['txt','md'].includes(ext))return;
+            const link=document.createElement('a');
+            const url=URL.createObjectURL(new Blob([text],{type:(ext==='md'?'text/markdown':'text/plain')+';charset=utf-8'}));
+            link.href=url;link.download='suu-fc-'+SuuV51.season+'-round-'+exportRound+'.'+ext;
+            document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        }
+
         // Expose Global Handlers
         Object.assign(window, {
+            setMatchDetailTab, changeMatchTimer, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
+            toggleAiExport, changeAiExport, copyAiExport, downloadAiExport,
             switchMainTab, loadGuidelines,
             refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,
             setStatsView, setStatsFilter, renderStatistics, changeCalendarMonth, calendarToday, selectCalendarDate, openCalendarRound, extendSeasonTo12, editDraftTeamName,
@@ -5204,6 +5362,8 @@ function validateRichBody(input) {
         document.addEventListener('click',e=>{if(!e.target.closest('#leagueNav,#mainBurger'))setMobileMenu('main',false);if(!e.target.closest('#adminSubTabs,#adminBurger'))setMobileMenu('admin',false);});
         document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=['adminBurger','mainBurger'].map(id=>document.getElementById(id)).find(x=>x?.getAttribute('aria-expanded')==='true');if(b){e.stopImmediatePropagation();setMobileMenu(b.id==='adminBurger'?'admin':'main',false);b.focus();}}},true);
         document.addEventListener('selectionchange',rememberRichSelection);
+        setInterval(tickMatchClock,250);
+
         // Boot Application
         mobileScheduleMedia.addEventListener("change",()=>{expandedMatchIds.clear();renderScheduleTab();});
         renderAllViews();
