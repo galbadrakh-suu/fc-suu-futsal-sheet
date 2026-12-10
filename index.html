@@ -517,6 +517,28 @@
         #tab-schedule .schedule-round-finished {border-color:var(--schedule-done-border);box-shadow:none;}
         #tab-schedule .schedule-round-finished .schedule-round-header {background:var(--schedule-done-header) !important;border-color:var(--schedule-done-border);}
         #tab-schedule .schedule-round-finished .schedule-round-title {color:var(--schedule-done) !important;background:var(--schedule-done-score);border-color:var(--schedule-done-border);}
+        #tab-schedule #roundPillsBar[hidden],#tab-schedule #mobileRoundControl[hidden],#tab-schedule #scheduleHeading[hidden]{display:none!important}
+        .home-match-heading{justify-content:space-between;margin-bottom:8px}
+        .home-match-heading h2{font-weight:800;font-size:1.125rem}
+        .home-feature-match,.schedule-match-card{color:var(--news-text);border:1px solid var(--news-border);border-radius:14px;overflow:hidden}
+        .home-feature-match{background:var(--news-surface)}
+        .home-feature-match>p{padding:10px 14px 0}
+        .schedule-match-card{margin:8px}
+        #tab-schedule .schedule-match-card .v51-detail,.home-feature-match .v51-detail{margin:0 8px 8px}
+        .media-player{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--news-field)}
+        .media-player iframe{width:100%;height:100%;border:0;display:block}
+        .media-card{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px}
+        .media-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--news-field)}
+        .media-card h4,.media-round h3{font-weight:800}
+        .media-card p,.media-time-links{margin:6px 0}
+        .media-round{display:grid;gap:8px}
+        .media-match-list{display:grid;gap:8px;margin:10px 0}
+        .media-match-list li{display:flex;gap:8px;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--news-border)}
+        .media-match-list strong{flex:none}
+        .media-fields,.media-fields fieldset{display:grid;gap:8px;margin:8px 0}
+        .media-fields label{display:grid;gap:3px;min-width:0}
+        .media-fields .media-check{display:flex;align-items:center}
+        @media(max-width:600px){.media-card{grid-template-columns:minmax(0,1fr)}}
         #tab-schedule .schedule-finished-row {background:var(--schedule-done-bg);}
         #tab-schedule .schedule-finished-row:hover {background:var(--schedule-done-hover);}
         #tab-schedule .schedule-finished-row .team-name {color:var(--schedule-done) !important;}
@@ -706,7 +728,6 @@
         /* V5.1 match details retain the existing match card width and themes. */
         .v51-compact{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:0 12px 8px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
         .v51-compact>div:first-child{text-align:right}
-        .v51-stat-toggle{display:block;margin:0 auto 8px}
         .v51-detail{margin:0 8px 8px;display:grid;gap:9px;overflow-wrap:anywhere}
         .v51-detail h4{font-size:.86rem;font-weight:750}
         .v51-detail [aria-pressed=true]{border-color:#006CB7;font-weight:750}
@@ -735,7 +756,7 @@
             <!-- Top Brand & Controls Row -->
             <div class="flex items-center justify-between h-16 gap-2">
                 <!-- Left: Emblem + League Title -->
-                <div onclick="switchMainTab('schedule')" class="flex items-center gap-2.5 cursor-pointer min-w-0 group">
+                <div onclick="switchMainTab('home')" class="flex items-center gap-2.5 cursor-pointer min-w-0 group">
                     <div id="leagueEmblem" class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white font-display font-extrabold text-xs tracking-tight shadow-lg shadow-brand-500/20 shrink-0 group-hover:scale-105 transition-transform">
                         <span id="leagueEmblemFallback">SUU</span>
                     </div>
@@ -773,12 +794,14 @@
 
             <!-- 4 Clean Primary Navigation Tabs (No Separate Prize Tab) -->
             <nav id="leagueNav" aria-label="Үндсэн цэс" class="border-t border-white/[0.06] py-2 font-display font-bold">
+                <button type="button" onclick="switchMainTab('home')" id="nav-home" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Нүүр</span></button>
                 <button type="button" onclick="switchMainTab('schedule')" id="nav-schedule" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">⚽</span><span class="nav-label">Хуваарь</span></button>
                 <button type="button" onclick="switchMainTab('standings')" id="nav-standings" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📋</span><span class="nav-label">Байрын хүснэгт</span></button>
                 <button type="button" onclick="switchMainTab('scorers')" id="nav-scorers" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">🎯</span><span class="nav-label">Мэргэн буучид</span></button>
                 <button type="button" onclick="switchMainTab('teams')" id="nav-teams" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Баг &amp; Тоглогчид</span></button>
                 <button type="button" onclick="switchMainTab('stats')" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Статистик</span></button>
 
+                <button type="button" onclick="switchMainTab('media')" id="nav-media" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">LIVE &amp; Бичлэг</span></button>
                 <button type="button" onclick="switchMainTab('news')" id="nav-news" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📰</span><span class="nav-label">Мэдээ</span></button>
                 <button type="button" onclick="switchMainTab('guidelines')" id="nav-guidelines" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📄</span><span class="nav-label">Удирдамж</span></button>
             </nav>
@@ -799,8 +822,12 @@
         <!-- ================= TAB 1: ТОГЛОЛТЫН ХУВААРЬ ================= -->
         <section id="tab-schedule">
           <div class="home-layout"><div class="home-schedule space-y-3.5">
+            <div id="homeMatch" hidden>
+                <div class="news-actions home-match-heading"><h2>Ойрын тоглолт</h2><a class="news-button" href="#schedule">Бүх тоглолтын хуваарь →</a></div>
+                <div id="homeMatchCard"></div>
+            </div>
             <!-- Schedule Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div id="scheduleHeading" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <h2 id="schedTitle" class="text-lg sm:text-xl font-display font-extrabold text-white">
                         Тоглолтын хуваарь & Үр дүн
@@ -992,6 +1019,17 @@
             </div>
             <div id="calendarDetails" class="space-y-3"></div>
         </section>
+        <section id="tab-media" class="hidden space-y-4">
+            <h2 class="font-display font-extrabold text-xl">LIVE &amp; Бичлэг</h2>
+            <div id="mediaTabs" class="news-actions" aria-label="Дамжуулалт ба бичлэг">
+                <button type="button" class="news-button" data-media-tab="live" aria-pressed="true">Шууд дамжуулалт</button>
+                <button type="button" class="news-button" data-media-tab="archive" aria-pressed="false">Бичлэгүүд</button>
+                <button type="button" class="news-button" data-media-tab="highlights" aria-pressed="false">Хайлайт</button>
+            </div>
+            <p id="mediaLoadStatus" class="news-muted" role="status" hidden></p>
+            <div id="mediaPlayer" class="media-player" hidden></div>
+            <div id="mediaContent" class="space-y-3"></div>
+        </section>
         <section id="tab-news" class="hidden space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-xl font-display font-extrabold text-white">Лигийн мэдээ</h2><p class="text-xs text-slate-400 mt-1">Тойргийн тойм, онцлох амжилт, зарлал</p></div><button type="button" class="news-button" onclick="refreshPublicNews(true)">↻ Шинэчлэх</button></div>
             <div id="newsContent" class="space-y-3" aria-live="polite"><p class="news-muted">Мэдээ ачаалж байна…</p></div>
@@ -1009,7 +1047,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
         <div class="max-w-5xl mx-auto flex flex-col items-center justify-center gap-2 text-center">
-            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.1.1</span>
+            <span><span id="footerText">© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг</span> · V5.2</span>
         </div>
         <details id="trafficPrivacy" class="mt-3 text-center" style="font-size:12px;line-height:1.6">
             <summary style="cursor:pointer;color:var(--news-accent);text-decoration:underline">Мэдээлэл ашиглалт</summary>
@@ -1333,6 +1371,7 @@
                     </div>
                 </div>
 
+                <div id="aview-media" class="hidden space-y-4"><div id="mediaAdminContent"></div></div>
                 <div id="aview-news" class="hidden space-y-4"><div id="newsAdminContent"></div></div>
                 <div id="aview-traffic" class="hidden space-y-4"><div id="trafficAdminContent" class="news-box"><p class="news-muted">Хандалтын статистик</p></div></div>
             </div>
@@ -1383,6 +1422,7 @@
         let serverAssistVersion = 0;
         let serverClockVersion = 0;
         let serverTimerResetVersion = 0;
+        let serverMediaVersion = 0;
         let timeAnchor = null;
         function apiConfigured() {
             return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);
@@ -1409,6 +1449,7 @@
                 serverAssistVersion = Number(body.assistVersion || 0);
                 serverClockVersion = Number(body.matchClockVersion || 0);
                 serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
+                serverMediaVersion = Number(body.mediaVersion || 0);
                 if (Number.isSafeInteger(body.serverTime) && (!timeAnchor || body.serverTime >= timeAnchor.value)) {
                     timeAnchor = {value:body.serverTime,local:performance.now()};
                 }
@@ -1442,11 +1483,13 @@
         };
 
         const PUBLIC_NAV = [
+            {id:"home",icon:"⌂",key:"navMain_home",label:"Нүүр"},
             {id:"schedule",icon:"⚽",key:"navMain_schedule",label:"Хуваарь"},
             {id:"standings",icon:"📋",key:"navMain_standings",label:"Байрын хүснэгт"},
             {id:"scorers",icon:"🎯",key:"navMain_scorers",label:"Мэргэн буучид"},
             {id:"teams",icon:"👥",key:"navMain_teams",label:"Баг & Тоглогчид"},
             {id:"stats",icon:"📊",key:"navMain_stats",label:"Статистик"},
+            {id:"media",icon:"▶",key:"navMain_media",label:"LIVE & Бичлэг"},
             {id:"news",icon:"📰",key:"navMain_news",label:"Мэдээ"},
             {id:"guidelines",icon:"📄",key:"navMain_guidelines",label:"Удирдамж"}
         ];
@@ -1455,6 +1498,7 @@
             {id:"schedule",icon:"📅",key:"navAdmin_schedule",label:"Хуваарь & Тойрог"},
             {id:"roster",icon:"👥",key:"navAdmin_roster",label:"Баг & Тоглогчид"},
             {id:"texts",icon:"📝",key:"navAdmin_texts",label:"Веб текст & Шагнал"},
+            {id:"media",icon:"▶",key:"navAdmin_media",label:"LIVE удирдлага"},
             {id:"news",icon:"📰",key:"navAdmin_news",label:"Мэдээ удирдах"},
             {id:"system",icon:"🔐",key:"navAdmin_system",label:"Эрх & Архив"}
         ];
@@ -1790,12 +1834,12 @@
         let currentUser = null;
 
         // UI View States
-        let activeMainTab = "schedule";
+        let activeMainTab = "home";
         let selectedRoundFilter = "ALL"; // Desktop behavior remains unchanged.
         const mobileScheduleMedia = window.matchMedia("(max-width:639px)");
-        let mobileRoundFilter = "AUTO";
+        let mobileRoundFilter = "ALL";
         let selectedTeamScheduleFilter = null;
-        let expandedMatchIds = new Set();
+        let expandedMatchId = null;
         let activeTableMode = "compact"; // Default to 'Товч' so mobile table has 0 horizontal scroll
 
         // Admin Draft States (For 1 Master Save Button + Concurrency Control)
@@ -2020,7 +2064,11 @@
             } catch (err) {
                 if (epoch === syncEpoch && !saving) setConnectionIndicator(false, err.message || "Сервер хариу өгсөнгүй.");
                 console.warn("Sheets sync:", err.message);
-            } finally { pollBusy = false; if(activeMainTab==='news'||activeMainTab==='schedule')refreshPublicNews(); }
+            } finally {
+                pollBusy = false;
+                if(activeMainTab==='media')refreshPublicMedia();
+                if(activeMainTab==='news'||activeMainTab==='schedule'||activeMainTab==='home')refreshPublicNews();
+            }
         }
         async function initSheetsConnection() {
             await refreshFromSheets();
@@ -2063,6 +2111,7 @@
         async function handleMasterSave(fromTimer=false) {
             if (timerBusy && !fromTimer) return;
             if(activeAdminSubTab==='news')return saveNews();
+            if(activeAdminSubTab==='media')return document.getElementById('mediaAdminForm')?.requestSubmit();
             if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges)return;
             if (!adminDraft || !currentUser || saving) return;
             if (serverApiVersion !== 2) { showToast("Apps Script-ийн Code.gs-г шинэчлээд Deploy → Manage deployments → New version хийнэ үү.", "error"); return; }
@@ -2176,14 +2225,20 @@
         }
 
         function switchMainTab(tabId, updateUrl = true) {
-            const tabs = ["schedule", "standings", "scorers", "teams", "stats", "calendar", "news", "guidelines"];
-            if(!tabs.includes(tabId))tabId='schedule';
-            if(updateUrl){setMobileMenu('main',false);newsDetailId='';setPublicRoute(tabId);}
+            const tabs = ["home", "schedule", "standings", "scorers", "teams", "stats", "calendar", "media", "news", "guidelines"];
+            if(!tabs.includes(tabId))tabId='home';
+            if(updateUrl){setMobileMenu('main',false);newsDetailId='';setPublicRoute(tabId,tabId==='media'?mediaTab:'');}
+            const changed=activeMainTab!==tabId;
+            if(changed)expandedMatchId=null;
+            if(changed&&activeMainTab==='media') {
+                const player=document.getElementById('mediaPlayer');
+                player.replaceChildren(); player.dataset.video='';
+            }
             activeMainTab = tabId;
             tabs.forEach(t => {
                 const navBtn = document.getElementById(`nav-${t}`);
                 const sec = document.getElementById(`tab-${t}`);
-                if (sec) sec.classList.toggle("hidden", t !== tabId);
+                if (sec) sec.classList.toggle("hidden", t !== tabId && !(t==="schedule" && tabId==="home"));
                 if (navBtn) {
                     navBtn.setAttribute("aria-current",t===tabId?"page":"false");
                     navBtn.className = t === tabId
@@ -2194,7 +2249,11 @@
             if (tabId === "stats") renderStatistics();
             if (tabId === "calendar") renderCalendar();
             if (tabId === "news") {renderNewsContent();refreshPublicNews();}
-            if (tabId === "schedule") {renderHomeNews();refreshPublicNews();}
+            if (tabId === "media") {renderPublicMedia();refreshPublicMedia();}
+            if (tabId === "schedule" || tabId === "home") {
+                if(changed)renderScheduleTab();
+                renderHomeNews();refreshPublicNews();
+            }
             if (tabId === "guidelines") loadGuidelines();
             recordTrafficView();
         }
@@ -2202,16 +2261,16 @@
         // 8. TAB 1: SCHEDULE TAB
         function selectRoundFilter(roundKey) {
             const next=String(roundKey);
-            if(mobileScheduleMedia.matches) mobileRoundFilter = next === "ALL" ? "AUTO" : next;
+            if(mobileScheduleMedia.matches) mobileRoundFilter = next;
             else selectedRoundFilter = next;
             selectedTeamScheduleFilter = null;
-            expandedMatchIds.clear();
+            expandedMatchId=null;
             renderScheduleTab();
         }
 
         function filterScheduleByTeam(teamId) {
             selectedTeamScheduleFilter = teamId;
-            expandedMatchIds.clear();
+            expandedMatchId=null;
             selectedRoundFilter = "ALL";
             switchMainTab("schedule");
             renderScheduleTab();
@@ -2220,17 +2279,14 @@
 
         function clearTeamScheduleFilter() {
             selectedTeamScheduleFilter = null;
-            selectedRoundFilter = "ALL"; mobileRoundFilter="AUTO";
+            selectedRoundFilter = "ALL"; mobileRoundFilter="ALL";
             renderScheduleTab();
         }
 
         function toggleMatchExpand(matchId) {
-            if (expandedMatchIds.has(matchId)) {
-                expandedMatchIds.delete(matchId);
-            } else {
-                expandedMatchIds.add(matchId);
-            }
+            expandedMatchId=expandedMatchId===matchId?null:matchId;
             renderScheduleTab();
+            document.getElementById('match-toggle-'+matchId)?.focus({preventScroll:true});
         }
 
         // V4.4: group by actual saved match status, not by date alone.
@@ -2323,8 +2379,31 @@
             const rows=calculateStandings();
             root.innerHTML=`<div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-display font-extrabold text-white text-base">Байрын хүснэгт</h3><button type="button" class="home-overview-link" onclick="switchMainTab('standings');window.scrollTo({top:0,behavior:'smooth'})">Бүрэн хүснэгт →</button></div><div class="fotmob-card rounded-xl overflow-hidden"><table class="v5-standings-table" aria-label="Байрын товч хүснэгт"><thead><tr><th>#</th><th>Баг</th><th title="Тоглосон">ТГ</th><th title="Хожил">Х</th><th title="Тэнцээ">Т</th><th title="Хожигдол">ХГ</th><th>Оноо</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><span aria-hidden="true">${esc(r.team.emoji)}</span> <strong>${esc(r.team.name)}</strong></td><td>${r.played}</td><td>${r.wins}</td><td>${r.draws}</td><td>${r.losses}</td><td>${r.pts}</td></tr>`).join('')}</tbody></table></div>`;
         }
+        function renderHomeMatch() {
+            const entries=buildHomeScheduleEntries(appState.rounds,appState.matches,'ALL',null,todayISO());
+            const first=entries.find(entry=>entry.live) || entries.find(entry=>entry.isNext);
+            const match=first?.matches.find(item=>item.status===(first.live?'live':'upcoming'));
+            if(expandedMatchId!==match?.id)expandedMatchId=null;
+            document.getElementById('homeMatchCard').innerHTML=match?`<article class="home-feature-match"><p class="news-muted">
+                ${esc(first.round.title)} · ${esc(first.round.dateLabel)} · ${esc(match.time)}</p>${renderMatchRowAndDetails(match)}</article>`:
+                '<p class="news-box">Ойрын тоглолт товлогдоогүй байна.</p>';
+        }
+
         function renderScheduleTab() {
             renderHomeOverview();
+            renderMobileStandings();
+            const home=activeMainTab==='home';
+            document.getElementById('homeMatch').hidden=!home;
+            for(const id of ['scheduleHeading','roundPillsBar','teamScheduleFilterBanner','scheduleCardsContainer']) {
+                document.getElementById(id).hidden=home;
+            }
+            if(home) {
+                document.getElementById('mobileRoundControl').hidden=true;
+                document.getElementById('scheduleCardsContainer').replaceChildren();
+                renderHomeMatch();
+                return;
+            }
+            document.getElementById('homeMatchCard').replaceChildren();
             const pillsBar = document.getElementById("roundPillsBar");
             const teamBanner = document.getElementById("teamScheduleFilterBanner");
             const cardsContainer = document.getElementById("scheduleCardsContainer");
@@ -2333,11 +2412,10 @@
             const info = new Map(allEntries.map(e=>[String(e.round.round),e]));
             const mobile=mobileScheduleMedia.matches;
             const nextEntry=mobileDefaultRound(allEntries);
-            if(mobileRoundFilter!=='AUTO'&&!info.has(mobileRoundFilter))mobileRoundFilter='AUTO';
+            if(!['AUTO','ALL'].includes(mobileRoundFilter)&&!info.has(mobileRoundFilter))mobileRoundFilter='ALL';
             const mobileControl=document.getElementById('mobileRoundControl');
             if(mobileControl)mobileControl.hidden=!mobile;
-            if(mobileControl)mobileControl.innerHTML=mobile?`<label for="mobileRoundSelect" class="block text-xs text-slate-400 mb-1">Тойрог сонгох</label><select id="mobileRoundSelect" class="v5-select" onchange="selectRoundFilter(this.value)"><option value="AUTO" ${mobileRoundFilter==='AUTO'&&!selectedTeamScheduleFilter?'selected':''}>${esc(nextEntry ? (nextEntry.live?'Явагдаж буй':nextEntry.isNext?'Дараагийн':'Сүүлийн / хүлээгдэж буй')+' · '+nextEntry.round.round+'-р тойрог' : 'Тойрог байхгүй')}</option>${appState.rounds.map(r=>`<option value="${Number(r.round)}" ${!selectedTeamScheduleFilter&&mobileRoundFilter===String(r.round)?'selected':''}>${esc(r.title||r.round+'-р тойрог')}${info.get(String(r.round))?.allDone?' · Дууссан':''}</option>`).join('')}</select>`:'';
-            renderMobileStandings();
+            if(mobileControl)mobileControl.innerHTML=mobile?`<label for="mobileRoundSelect" class="block text-xs text-slate-400 mb-1">Тойрог сонгох</label><select id="mobileRoundSelect" class="v5-select" onchange="selectRoundFilter(this.value)"><option value="ALL" ${mobileRoundFilter==='ALL'&&!selectedTeamScheduleFilter?'selected':''}>Бүх тойрог</option><option value="AUTO" ${mobileRoundFilter==='AUTO'&&!selectedTeamScheduleFilter?'selected':''}>${esc(nextEntry ? (nextEntry.live?'Явагдаж буй':nextEntry.isNext?'Дараагийн':'Сүүлийн / хүлээгдэж буй')+' · '+nextEntry.round.round+'-р тойрог' : 'Тойрог байхгүй')}</option>${appState.rounds.map(r=>`<option value="${Number(r.round)}" ${!selectedTeamScheduleFilter&&mobileRoundFilter===String(r.round)?'selected':''}>${esc(r.title||r.round+'-р тойрог')}${info.get(String(r.round))?.allDone?' · Дууссан':''}</option>`).join('')}</select>`:'';
             const selected = key=>!selectedTeamScheduleFilter && String(selectedRoundFilter)===key;
             pillsBar.innerHTML = `<button type="button" class="round-all ${selected('ALL')?'round-selected':''}" onclick="selectRoundFilter('ALL')" aria-pressed="${selected('ALL')}">▦ Бүх тойрог</button>`+appState.rounds.map(r=>{
                 const key=String(r.round),e=info.get(key),status=e?.live?'LIVE':e?.allDone?'Дууссан':e?.isNext?'Дараагийн':e?.overdue?'Хүлээгдэж буй':e?.postponed?'Хойшилсон':'Тойрог';
@@ -2365,8 +2443,11 @@
 
             // All rounds stay accessible, with live and next fixtures first.
             let entries = buildHomeScheduleEntries(appState.rounds, appState.matches, selectedRoundFilter, selectedTeamScheduleFilter, todayISO());
-            if(mobile&&!selectedTeamScheduleFilter){const entry=mobileRoundFilter==='AUTO'?nextEntry:info.get(mobileRoundFilter);entries=entry?[entry]:[];}
-            const showGroups = mobile ? mobileRoundFilter==='AUTO'||!!selectedTeamScheduleFilter : selectedRoundFilter === 'ALL' || !!selectedTeamScheduleFilter;
+            if(mobile&&!selectedTeamScheduleFilter){
+                const entry=mobileRoundFilter==='AUTO'?nextEntry:info.get(mobileRoundFilter);
+                entries=mobileRoundFilter==='ALL'?allEntries:entry?[entry]:[];
+            }
+            const showGroups = mobile ? ['ALL','AUTO'].includes(mobileRoundFilter)||!!selectedTeamScheduleFilter : selectedRoundFilter === 'ALL' || !!selectedTeamScheduleFilter;
             const groupLabels = ['Явагдаж буй тоглолт', 'Дараагийн тоглолтууд', 'Удахгүй болох тойргууд', 'Үр дүн хүлээгдэж буй тойргууд', 'Бусад / хойшилсон тойрог', 'Дууссан тоглолтууд'];
             cardsContainer.innerHTML = entries.map((entry,index) => {
                 const {round:r,matches:roundMatches,done,live,allDone,overdue,isNext,postponed} = entry;
@@ -2418,7 +2499,8 @@
         function renderMatchRowAndDetails(m) {
             const home = getTeamById(m.homeTeamId);
             const away = getTeamById(m.awayTeamId);
-            const isExpanded = expandedMatchIds.has(m.id);
+            const isExpanded = expandedMatchId===m.id;
+            const panelId = 'match-details-'+esc(m.id);
 
             let centerBadge = "";
             if (m.status === "live") {
@@ -2450,11 +2532,11 @@
                 `;
             }
 
-            const detailsHtml = isExpanded ? matchDetailsV51(m) : "";
-            const compactGoals = m.goals.length && ["live","finished"].includes(m.status) ? compactMatchGoals(m) : "";
+            const compactGoals = isExpanded && m.goals.length && ["live","finished"].includes(m.status) ? compactMatchGoals(m) : "";
+            const detailsHtml = isExpanded ? compactGoals+matchDetailsV51(m) : "";
             return `
-                <div>
-                    <button type="button" aria-expanded="${isExpanded}" onclick="toggleMatchExpand('${m.id}')" class="match-row ${m.status === 'finished' ? 'schedule-finished-row' : ''} cursor-pointer px-3 sm:px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-2">
+                <div class="${m.status==='finished'?'schedule-match-card':''}">
+                    <button type="button" id="match-toggle-${esc(m.id)}" aria-expanded="${isExpanded}" aria-controls="${panelId}" onclick="toggleMatchExpand('${m.id}')" class="match-row ${m.status === 'finished' ? 'schedule-finished-row' : ''} cursor-pointer px-3 sm:px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-2">
                         <div class="flex-1 grid grid-cols-11 items-center gap-1.5 sm:gap-3">
                             <!-- Home Team -->
                             <div class="col-span-4 flex items-center justify-end gap-1.5 sm:gap-2 text-right min-w-0">
@@ -2482,9 +2564,7 @@
                             ▾
                         </span>
                     </button>
-                    ${compactGoals}
-                    <button type="button" class="v51-stat-toggle news-button" aria-expanded="${isExpanded}" onclick="toggleMatchExpand('${m.id}')">${isExpanded ? 'Статистик хаах' : 'Статистик харах'}</button>
-                    ${detailsHtml}
+                    <div id="${panelId}" ${isExpanded?'':'hidden'}>${detailsHtml}</div>
                 </div>
             `;
         }
@@ -3047,8 +3127,10 @@
         async function submitPasswordRecovery(e) { e.preventDefault(); switchLoginModalView("recovery"); }
 
         function logoutAdmin() {
-            if (saving || newsBusy || timerBusy) return;
+            if (saving || newsBusy || timerBusy || mediaSaving) return;
+            if(mediaDirty){discardMediaDraft(()=>{mediaDirty=false;logoutAdmin();});return;}
             resetNewsAdmin();
+            resetMediaAdmin();
             publishEditorLock(false);
             if (currentUser) apiRequest("logout").catch(() => {});
             if (editorLockInterval) {
@@ -3130,7 +3212,7 @@
         }
 
         function requestCloseAdminModal() {
-            if (saving || newsBusy || timerBusy) return;
+            if (saving || newsBusy || timerBusy || mediaSaving) return;
             const closeNow = () => {
                 publishEditorLock(false);
                 if (editorLockInterval) {
@@ -3141,13 +3223,14 @@
                 draftBaseSnapshot = null;
                 goalEdit = null; goalForm=null;
                 resetNewsAdmin();
+                resetMediaAdmin();
                 markDraftDirty(false);
                 const modal = document.getElementById("adminModal");
                 modal.classList.add("hidden");
                 modal.classList.remove("flex");
             };
 
-            if (hasUnsavedChanges || goalEdit || goalForm || newsDirty) {
+            if (hasUnsavedChanges || goalEdit || goalForm || newsDirty || mediaDirty) {
                 askConfirmation(
                     "Хадгалаагүй өөрчлөлт байна!",
                     "Та өөрчлөлтөө хадгалалгүйгээр гарах уу? Хадгалах бол 'Буцах' дараад ногоон товчийг дарна уу.",
@@ -3184,20 +3267,21 @@
         }
 
         function switchAdminSubTab(subId) {
-            if(newsBusy||saving)return;
-            if(!['match','schedule','roster','texts','system','news','traffic'].includes(subId))return;
+            if(newsBusy||saving||mediaSaving)return;
+            if(!['match','schedule','roster','texts','system','news','media','traffic'].includes(subId))return;
             if(!['match','schedule'].includes(subId)&&currentUser?.role!=='superadmin')return;
             if ((goalEdit || goalForm || cardForm) && subId !== "match") { showToast("Гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return; }
             setMobileMenu('admin',false);
             activeAdminSubTab = subId;
             renderAdminSubTabs();
-            ["match", "schedule", "roster", "texts", "system", "news", "traffic"].forEach(id => {
+            ["match", "schedule", "roster", "texts", "system", "news", "media", "traffic"].forEach(id => {
                 const el = document.getElementById(`aview-${id}`);
                 if (el) el.classList.toggle("hidden", id !== subId);
             });
             if (subId === "match") { populateAdminMatchSelectors(); }
             if (subId === "schedule") { renderAdminScheduleEditor(); }
             if(subId==='news'){renderNewsAdmin();if(!newsEditorOpen)loadNewsAdmin(true);}
+            if(subId==='media'){renderMediaAdmin();loadMediaAdmin();}
             if(subId==='traffic')loadTrafficReport();
             updateNewsSaveLabel();
             if (subId === "system" && currentUser?.role === "superadmin") {
@@ -4261,7 +4345,8 @@
             if(part==='score'||part==='admin'){if(currentUser)openAdminModal();else openLoginModal();return;}
             const tab=part==='statistics'?'stats':part;
             newsDetailId=tab==='news'&&newsValidId(id)?id:'';
-            switchMainTab(tab||'schedule',false);
+            if(tab==='media')mediaTab=Object.hasOwn(mediaTabs,id)?id:'live';
+            switchMainTab(tab||'home',false);
         }
 
         // V4.1: derived, read-only stats and calendar. No new API fields.
@@ -4675,7 +4760,7 @@ function validateRichBody(input) {
         const newsUid = prefix => prefix+'_'+(globalThis.crypto?.randomUUID?.() || `${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/[^a-zA-Z0-9_-]/g,'');
         const newsDate = t => t ? new Intl.DateTimeFormat('mn-MN',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Ulaanbaatar'}).format(new Date(t)) : '';
         const newsValidId = id => typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
-        function newsRoute(tab,id='') {return '#'+(tab==='stats'?'statistics':tab)+(tab==='news'&&id?'/'+id:'');}
+        function newsRoute(tab,id='') {return '#'+(tab==='stats'?'statistics':tab)+(['news','media'].includes(tab)&&id?'/'+id:'');}
         function setPublicRoute(tab,id='') {const hash=newsRoute(tab,id);if(location.hash!==hash)history.pushState(null,'',hash);}
         async function newsPublicRequest(params) {
             const u=new URL(API_URL);Object.entries({...params,t:Date.now()}).forEach(([k,v])=>u.searchParams.set(k,v));
@@ -4685,7 +4770,7 @@ function validateRichBody(input) {
         }
         async function refreshPublicNews(force=false) {
             if(newsLoading){if(force)newsRefreshAgain=true;return;}if(!force&&Date.now()-newsFetchedAt<40000)return;
-            newsLoading=true;if(activeMainTab==='news'&&!newsLoaded)renderNewsContent();if(activeMainTab==='schedule'&&!newsLoaded)renderHomeNews();
+            newsLoading=true;if(activeMainTab==='news'&&!newsLoaded)renderNewsContent();if(['schedule','home'].includes(activeMainTab)&&!newsLoaded)renderHomeNews();
             let changed=false;
             try {
                 const r=await newsPublicRequest({news:'1'});
@@ -4694,7 +4779,7 @@ function validateRichBody(input) {
                 changed=JSON.stringify(next)!==JSON.stringify(newsEntries)||!newsLoaded||!!newsError;
                 newsEntries=next;newsLoaded=true;newsError=r.ready?'':'Мэдээний сан бэлтгэгдээгүй байна.';newsFetchedAt=Date.now();
             }catch(e){newsError=e.message||'Мэдээ татаж чадсангүй.';changed=true;newsFetchedAt=Date.now();}
-            finally{newsLoading=false;if(activeMainTab==='news'&&(changed||!newsLoaded))renderNewsContent();if(activeMainTab==='schedule'&&(changed||!newsLoaded))renderHomeNews();if(newsRefreshAgain){newsRefreshAgain=false;refreshPublicNews(true);}recordTrafficView();}
+            finally{newsLoading=false;if(activeMainTab==='news'&&(changed||!newsLoaded))renderNewsContent();if(['schedule','home'].includes(activeMainTab)&&(changed||!newsLoaded))renderHomeNews();if(newsRefreshAgain){newsRefreshAgain=false;refreshPublicNews(true);}recordTrafficView();}
         }
         function renderHomeNews(){
             const root=document.getElementById('homeNewsContent');if(!root)return;
@@ -4837,7 +4922,7 @@ function validateRichBody(input) {
             initRichEditor();
             updateNewsSaveLabel();
         }
-        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges){b.disabled=true;b.textContent='Зөвхөн харах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
+        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else if(activeAdminSubTab==='media'){b.disabled=!mediaEditor||mediaSaving||mediaAdminLoading;b.textContent=mediaSaving?'Хадгалж байна…':'💾 LIVE тохиргоог хадгалах';}else if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges){b.disabled=true;b.textContent='Зөвхөн харах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
         function selectNewsDraft(id){
             if(newsBusy||newsAdminLoading||!newsAdminReady||currentUser?.role!=='superadmin')return;
             const item=id?newsAdminEntries.find(a=>a.id===id):null;
@@ -4908,6 +4993,7 @@ function validateRichBody(input) {
             return trafficReady&&TRAFFIC_HOST&&apiConfigured()&&!trafficBlocked()&&!document.hidden&&!currentUser&&!/^#(?:score|admin)(?:$|\/)/i.test(location.hash)&&['adminModal','loginModal'].every(id=>document.getElementById(id)?.classList.contains('hidden'));
         }
         function recordTrafficView(){
+            if(activeMainTab==='media')return;
             clearTimeout(trafficTimer);
             if(!trafficPublic())return;
             // Coalesce duplicate SPA renders and never send URL, referrer, token or browser identifiers.
@@ -4967,6 +5053,337 @@ function validateRichBody(input) {
             renderTeamsTab();
             if (document.getElementById("playerProfileDialog")?.open) renderPlayerProfile();
         }
+
+        function youtubeVideo(value) {
+          if (typeof value !== 'string' || value.length > 500) return null;
+          const url = value.trim().match(/^https:\/\/(youtube\.com|www\.youtube\.com|m\.youtube\.com|youtu\.be|www\.youtube-nocookie\.com)\/([^?#\s]+)(?:\?([^#\s]*))?(?:#([^\s]*))?$/i);
+          if (!url) return null;
+          const host = url[1].toLowerCase(), path = url[2], query = (url[3] || '').split('&');
+          const ids = path === 'watch' ? query.filter(part => part.startsWith('v=')) : [];
+          let videoId;
+          if (host === 'youtu.be') videoId = path;
+          else if (path === 'watch' && host !== 'www.youtube-nocookie.com' && ids.length === 1) videoId = ids[0].slice(2);
+          else videoId = path.match(host === 'www.youtube-nocookie.com' ? /^embed\/([^/]+)$/ : /^(?:embed|live|shorts)\/([^/]+)$/)?.[1];
+          if (!/^[A-Za-z0-9_-]{11}$/.test(videoId || '')) return null;
+          const time = [...query, url[4] || ''].find(part => /^(?:t|start)=/.test(part))?.split('=')[1] || '';
+          const units = time.match(/^(?:(\d{1,3})h)?(?:(\d{1,4})m)?(?:(\d{1,6})s)?$/i);
+          const seconds = /^\d{1,6}$/.test(time) ? Number(time) : units ?
+            Number(units[1] || 0) * 3600 + Number(units[2] || 0) * 60 + Number(units[3] || 0) : 0;
+          return {videoId, seconds:seconds <= 604800 ? seconds : 0};
+        }
+
+        function youtubeChannel(value) {
+          if (typeof value !== 'string' || value.length > 200) return null;
+          const url = value.trim();
+          if (!url) return '';
+          const path = url.match(/^https:\/\/(?:www\.|m\.)?youtube\.com\/(@[A-Za-z0-9_.-]{3,100}|channel\/UC[A-Za-z0-9_-]{22}|(?:c|user)\/[A-Za-z0-9_.-]{1,100})\/?$/i)?.[1];
+          return path ? 'https://www.youtube.com/' + path : null;
+        }
+
+        const mediaTabs = {live:'Шууд дамжуулалт',archive:'Бичлэгүүд',highlights:'Хайлайт'};
+        const broadcastLabels = {upcoming:'Удахгүй',live:'LIVE',finished:'Дууссан'};
+        let mediaTab = 'live', publicMedia = null, publicMediaError = '', publicMediaFetched = 0, publicMediaBusy = false;
+        let adminMedia = null, mediaAdminLoading = false, mediaAdminError = '', mediaSaving = false, mediaDirty = false;
+        let mediaEditor = null, mediaSaveAttempt = null;
+
+        function youtubeWatch(id, seconds = 0) {
+            return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id) + (seconds ? '&t=' + seconds + 's' : '');
+        }
+
+        function mediaLink(url, label) {
+            return `<a class="news-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+        }
+
+        function mediaDate(value) {
+            return new Intl.DateTimeFormat('mn-MN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ulaanbaatar'}).format(value);
+        }
+
+        function mediaMatchName(match) {
+            return getTeamById(match.homeTeamId).name + ' – ' + getTeamById(match.awayTeamId).name;
+        }
+
+        function matchesInMediaRound(round) {
+            return appState.matches.filter(match=>match.round===round).sort((a,b)=>a.time.localeCompare(b.time)||a.id.localeCompare(b.id));
+        }
+
+        function setMediaTab(tab, updateUrl=true) {
+            if (!Object.hasOwn(mediaTabs,tab)) return;
+            mediaTab=tab;
+            if(updateUrl)setPublicRoute('media',tab);
+            renderPublicMedia();
+        }
+
+        async function refreshPublicMedia(force=false) {
+            if (publicMediaBusy || serverApiVersion!==2 || (!force && Date.now()-publicMediaFetched<40000)) return;
+            if (serverMediaVersion!==1) {
+                if (!publicMedia) {
+                    publicMediaError='Дамжуулалтын мэдээлэл одоогоор боломжгүй байна.';
+                    renderPublicMedia();
+                }
+                return;
+            }
+            publicMediaBusy=true;
+            try {
+                const result=await newsPublicRequest({media:'1'});
+                if(result.mediaVersion!==1 || !result.media) throw new Error('Media API unavailable');
+                publicMedia=result.media;
+                publicMediaError='';
+            } catch (_) {
+                publicMediaError='Дамжуулалтын мэдээллийг шинэчилж чадсангүй.';
+            } finally {
+                publicMediaBusy=false;
+                publicMediaFetched=Date.now();
+                if(activeMainTab==='media')renderPublicMedia();
+            }
+        }
+
+        function mediaListCard(item, detail, extras='') {
+            const thumbnail='https://i.ytimg.com/vi/'+encodeURIComponent(item.videoId)+'/mqdefault.jpg';
+            return `<article class="news-box media-card"><img src="${esc(thumbnail)}" alt="" loading="lazy" width="320" height="180">
+                <div><h4>${esc(item.title)}</h4><p class="news-muted">${esc(detail)}</p>
+                ${mediaLink(youtubeWatch(item.videoId,item.seconds),'YouTube дээр үзэх')}${extras}</div></article>`;
+        }
+
+        function renderPublicMedia() {
+            const tabs=document.getElementById('mediaTabs');
+            tabs.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mediaTab===mediaTab)));
+            const player=document.getElementById('mediaPlayer'), content=document.getElementById('mediaContent');
+            const status=document.getElementById('mediaLoadStatus');
+            status.textContent=publicMediaError || (!publicMedia?'Дамжуулалтын мэдээлэл ачаалж байна…':'');
+            status.hidden=!status.textContent;
+            const broadcasts=publicMedia?.broadcasts||[];
+            const recent=(a,b)=>b.startsAt-a.startsAt || a.id.localeCompare(b.id);
+            const now=serverNow();
+            const upcoming=broadcasts.filter(item=>item.status==='upcoming');
+            const current=mediaTab==='live' && (broadcasts.filter(item=>item.status==='live').sort(recent)[0] ||
+                upcoming.filter(item=>item.startsAt>=now).sort((a,b)=>recent(b,a))[0] || upcoming.sort(recent)[0] ||
+                broadcasts.filter(item=>item.status==='finished').sort(recent)[0]);
+            const videoId=/^[A-Za-z0-9_-]{11}$/.test(current?.videoId||'') ? current.videoId : '';
+            if (player.dataset.video!==videoId) {
+                player.replaceChildren();
+                player.dataset.video=videoId;
+                if(videoId){
+                    const iframe=document.createElement('iframe');
+                    iframe.src='https://www.youtube-nocookie.com/embed/'+videoId;
+                    iframe.title='SUU FC — YouTube';
+                    iframe.loading='lazy';
+                    iframe.allow='encrypted-media; picture-in-picture';
+                    iframe.allowFullscreen=true;
+                    player.append(iframe);
+                }
+            }
+            player.hidden=!videoId;
+            const channel=publicMedia?.channelUrl ? mediaLink(publicMedia.channelUrl,'YouTube суваг') : '';
+            if (mediaTab==='live') {
+                if (!current) {
+                    content.innerHTML=publicMedia ? `<div class="news-box"><p>Одоогоор дамжуулалт тохируулаагүй байна.</p>${channel}</div>` : '';
+                    return;
+                }
+                const schedule=matchesInMediaRound(current.round).map(match=>{
+                    const score=['live','finished'].includes(match.status) ? match.homeScore+'–'+match.awayScore+(match.status==='live'?' · LIVE':' · FT') :
+                        match.status==='postponed' ? 'Хойшилсон' : match.time;
+                    return `<li><span>${esc(mediaMatchName(match))}</span><strong>${esc(score)}</strong></li>`;
+                }).join('');
+                content.innerHTML=`<article class="news-box"><div class="news-actions"><h3>${esc(current.title)}</h3>
+                    <span class="schedule-state-label ${current.status==='live'?'schedule-state-live':''}">${esc(broadcastLabels[current.status])}</span></div>
+                    <p class="news-muted">${current.round}-р тойрог · ${esc(mediaDate(current.startsAt))}</p>
+                    <ul class="media-match-list">${schedule}</ul><div class="news-actions">${videoId?mediaLink(youtubeWatch(videoId),'YouTube дээр үзэх'):''}${channel}</div></article>`;
+            } else if (mediaTab==='archive') {
+                const groups=new Map();
+                for(const item of broadcasts.filter(item=>item.status==='finished').sort(recent)){
+                    if(!groups.has(item.round))groups.set(item.round,[]);
+                    const links=matchesInMediaRound(item.round).filter(match=>Object.hasOwn(item.timestamps,match.id)).map(match=>{
+                        const seconds=item.timestamps[match.id];
+                        return mediaLink(youtubeWatch(item.videoId,seconds),mediaMatchName(match)+' · '+SuuV51.clockText(seconds));
+                    }).join('');
+                    groups.get(item.round).push(mediaListCard(item,mediaDate(item.startsAt),links?`<div class="news-actions media-time-links">${links}</div>`:''));
+                }
+                content.innerHTML=[...groups].map(([round,cards])=>`<section class="media-round"><h3>${round}-р тойрог</h3>${cards.join('')}</section>`).join('') ||
+                    (publicMedia?'<div class="news-box"><p>Нийтэлсэн бичлэг алга.</p></div>':'');
+            } else {
+                content.innerHTML=(publicMedia?.highlights||[]).slice().sort((a,b)=>b.updatedAt-a.updatedAt).map(item=>{
+                    const match=appState.matches.find(match=>match.id===item.matchId && match.round===item.round);
+                    return mediaListCard(item,item.round+'-р тойрог'+(match?' · '+mediaMatchName(match):''));
+                }).join('') || (publicMedia?'<div class="news-box"><p>Нийтэлсэн хайлайт алга.</p></div>':'');
+            }
+        }
+
+        function resetMediaAdmin() {
+            adminMedia=null; mediaAdminError=''; mediaEditor=null; mediaDirty=false; mediaSaveAttempt=null;
+        }
+
+        async function loadMediaAdmin({discard=false}={}) {
+            if(currentUser?.role!=='superadmin'||mediaAdminLoading||mediaSaving||(!discard&&mediaDirty))return;
+            const token=currentUser.token;
+            mediaAdminLoading=true;
+            mediaAdminError='';
+            renderMediaAdmin();
+            try {
+                const result=requireOk(await apiRequest('mediaAdmin'));
+                if(result.mediaVersion!==1 || !result.media)throw new Error('LIVE удирдлагад Backend V3.0 шаардлагатай.');
+                if(currentUser?.token!==token||!adminDraft)return;
+                adminMedia=result.media;
+                if(discard){mediaEditor=null;mediaDirty=false;mediaSaveAttempt=null;}
+            } catch(error) {
+                if(currentUser?.token===token)mediaAdminError=error.message;
+            } finally {
+                mediaAdminLoading=false;
+                if(activeAdminSubTab==='media'&&adminDraft)renderMediaAdmin();
+            }
+        }
+
+        function discardMediaDraft(onAccept) {
+            if(mediaDirty)askConfirmation('LIVE тохиргоог хадгалаагүй байна','Өөрчлөлтөө хадгалалгүй үргэлжлүүлэх үү?','Хадгалахгүй',onAccept);
+            else onAccept();
+        }
+
+        function openMediaEditor(kind,id='') {
+            if(mediaSaving||!adminMedia||mediaAdminLoading||currentUser?.role!=='superadmin')return;
+            discardMediaDraft(()=>{
+                const entries=kind==='broadcast'?adminMedia.broadcasts:adminMedia.highlights;
+                const prior=entries.find(item=>item.id===id);
+                const round=prior?.round??appState.rounds.find(item=>item.dateISO>=todayISO())?.round??appState.rounds[0]?.round;
+                const local=prior?.startsAt?new Date(prior.startsAt+8*3600000).toISOString().slice(0,16):'';
+                mediaEditor=kind==='channel'?{kind,channelUrl:adminMedia.channelUrl}:{
+                    kind,id:prior?.id||'media_'+crypto.randomUUID(),title:prior?.title||'',round,
+                    videoUrl:prior?youtubeWatch(prior.videoId,prior.seconds):'',status:prior?.status||'upcoming',
+                    date:local.slice(0,10)||appState.rounds.find(item=>item.round===round)?.dateISO||'',
+                    time:local.slice(11),timestamps:{...(prior?.timestamps||{})},matchId:prior?.matchId||'',
+                    published:prior?.published??false
+                };
+                mediaDirty=false; mediaSaveAttempt=null;
+                renderMediaAdmin();
+            });
+        }
+
+        function renderMediaAdmin() {
+            const root=document.getElementById('mediaAdminContent');
+            if(!root||currentUser?.role!=='superadmin')return;
+            if(!adminMedia) {
+                root.innerHTML=mediaAdminLoading?'<p role="status">LIVE мэдээллийг ачаалж байна…</p>':
+                    `<div class="news-box"><p>${esc(mediaAdminError||'LIVE мэдээлэл ачаалагдаагүй байна.')}</p><button class="news-button" data-media-action="reload" type="button">Дахин унших</button></div>`;
+                updateNewsSaveLabel();
+                return;
+            }
+            const listing=(kind,rows)=>rows.map(item=>`<li><span>${item.round}-р тойрог · ${esc(item.title)} · ${item.published?'Нийтэлсэн':'Нуусан'}</span>
+                <button class="news-button" data-media-action="${kind}" data-media-id="${esc(item.id)}" type="button">Засах<span class="sr-only"> · ${esc(item.title)}</span></button></li>`).join('');
+            root.innerHTML=`<section class="news-box"><h3>LIVE удирдлага</h3><div class="news-actions">
+                <button type="button" class="news-button" data-media-action="channel">YouTube суваг тохируулах</button>
+                <button type="button" class="news-button" data-media-action="broadcast">+ Дамжуулалт нэмэх</button>
+                <button type="button" class="news-button" data-media-action="highlight">+ Хайлайт нэмэх</button></div>
+                ${mediaAdminError?`<p role="alert">${esc(mediaAdminError)}</p><button class="news-button" data-media-action="reload" type="button">Серверийн хувилбар унших</button>`:''}
+                <div id="mediaEditor"></div>
+                <h4>Дамжуулалт, бичлэг</h4><ul class="media-match-list">${listing('broadcast',adminMedia.broadcasts.slice().sort((a,b)=>b.startsAt-a.startsAt))}</ul>
+                <h4>Хайлайт</h4><ul class="media-match-list">${listing('highlight',adminMedia.highlights.slice().sort((a,b)=>b.updatedAt-a.updatedAt))}</ul></section>`;
+            renderMediaEditor();
+            updateNewsSaveLabel();
+        }
+
+        function renderMediaEditor() {
+            const holder=document.getElementById('mediaEditor'), draft=mediaEditor;
+            if(!holder||!draft)return;
+            const field=(name,label,type='text',required=true,max=500)=>
+                `<label>${label} <input class="news-field" name="${name}" type="${type}" value="${esc(draft[name])}" maxlength="${max}" ${required?'required':''}></label>`;
+            const option=(value,label,selected)=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
+            let fields;
+            if(draft.kind==='channel')fields=field('channelUrl','YouTube сувгийн холбоос','url',false,200);
+            else {
+                const round=`<label>Тойрог <select class="news-field" name="round" required>${appState.rounds.map(item=>option(item.round,item.title||item.round+'-р тойрог',draft.round)).join('')}</select></label>`;
+                const matches=matchesInMediaRound(draft.round);
+                const detail=draft.kind==='broadcast' ?
+                    field('date','Огноо (Улаанбаатар)','date')+field('time','Эхлэх цаг','time')+
+                    `<label>Төлөв <select class="news-field" name="status">${Object.entries(broadcastLabels).map(([key,label])=>option(key,label,draft.status)).join('')}</select></label>
+                    <fieldset><legend>Тоглолтын эхлэх цаг (секунд)</legend>${matches.map(match=>`<label>${esc(mediaMatchName(match))}
+                    <input class="news-field" data-match-time="${esc(match.id)}" type="number" min="0" max="604800" step="1" value="${esc(draft.timestamps[match.id]??'')}"></label>`).join('')}</fieldset>` :
+                    `<label>Тоглолт <select class="news-field" name="matchId" required>${option('','Тоглолт сонгох',draft.matchId)}${matches.map(match=>option(match.id,mediaMatchName(match),draft.matchId)).join('')}</select></label>`;
+                fields=field('title','Гарчиг','text',true,120)+field('videoUrl','YouTube бичлэгийн холбоос','url')+round+detail+
+                    `<label class="media-check"><input type="checkbox" name="published" ${draft.published?'checked':''}> Нийтлэх</label>`;
+            }
+            holder.innerHTML=`<form id="mediaAdminForm" class="media-editor"><fieldset ${mediaSaving?'disabled':''}>
+                <legend>${draft.kind==='channel'?'YouTube суваг':draft.kind==='broadcast'?'Дамжуулалтын тохиргоо':'Хайлайтын тохиргоо'}</legend>
+                <div class="media-fields">${fields}</div><div class="news-actions"><button class="news-button news-primary" type="submit">Хадгалах</button>
+                <button class="news-button" data-media-action="cancel" type="button">Болих</button></div></fieldset></form>`;
+        }
+
+        function editMediaField(event) {
+            const el=event.target;
+            const draft=mediaEditor;
+            if(!draft||!el.closest('#mediaAdminForm')||mediaSaving)return;
+            if(el.dataset.matchTime){
+                const id=el.dataset.matchTime;
+                if(el.value==='')delete draft.timestamps[id];
+                else draft.timestamps[id]=el.valueAsNumber;
+            }else if(el.name==='round'){
+                if(event.type!=='change')return;
+                draft.round=Number(el.value);
+                draft.timestamps={};
+                draft.matchId='';
+                if(draft.kind==='broadcast')draft.date=appState.rounds.find(item=>item.round===draft.round)?.dateISO||'';
+                renderMediaEditor();
+                document.querySelector('#mediaAdminForm [name="round"]')?.focus();
+            }else if(el.name){
+                draft[el.name]=el.type==='checkbox'?el.checked:el.value;
+            }
+            mediaDirty=true;
+            updateNewsSaveLabel();
+        }
+
+        async function saveMedia(event) {
+            event.preventDefault();
+            if(mediaSaving||!adminMedia||!mediaEditor||currentUser?.role!=='superadmin')return;
+            const draft=mediaEditor;
+            const fields={kind:draft.kind,baseRevision:adminMedia.revision};
+            if(draft.kind==='channel'){
+                if(youtubeChannel(draft.channelUrl)===null){showToast('YouTube сувгийн холбоос буруу байна.','warning');return;}
+                fields.channelUrl=draft.channelUrl;
+            } else {
+                if(!youtubeVideo(draft.videoUrl)){showToast('YouTube бичлэгийн холбоос буруу байна.','warning');return;}
+                const item={id:draft.id,title:draft.title,round:draft.round,videoUrl:draft.videoUrl,published:draft.published};
+                if(draft.kind==='broadcast')Object.assign(item,{status:draft.status,
+                    startsAt:Date.parse(draft.date+'T'+draft.time+':00+08:00'),timestamps:draft.timestamps});
+                else item.matchId=draft.matchId;
+                fields.item=item;
+            }
+            const signature=JSON.stringify(fields);
+            if(mediaSaveAttempt?.signature!==signature)mediaSaveAttempt={signature,id:'mediasave_'+crypto.randomUUID()};
+            fields.saveId=mediaSaveAttempt.id;
+            mediaSaving=true;
+            mediaAdminError='';
+            renderMediaAdmin();
+            try{
+                const result=requireOk(await apiRequest('mediaSave',fields));
+                adminMedia=result.media;
+                mediaEditor=null; mediaDirty=false; mediaSaveAttempt=null;
+                showToast('LIVE тохиргоог хадгаллаа.','success');
+                publicMediaFetched=0;
+                if(activeMainTab==='media')refreshPublicMedia(true);
+            }catch(error){
+                mediaAdminError=error.message;
+                showToast(error.message,'warning');
+            }finally{
+                mediaSaving=false;
+                renderMediaAdmin();
+            }
+        }
+
+        const mediaAdminRoot=document.getElementById('mediaAdminContent');
+        mediaAdminRoot.addEventListener('input',editMediaField);
+        mediaAdminRoot.addEventListener('change',editMediaField);
+        mediaAdminRoot.addEventListener('submit',saveMedia);
+        mediaAdminRoot.addEventListener('click',event=>{
+            const button=event.target.closest('[data-media-action]');
+            if(!button||mediaSaving)return;
+            const action=button.dataset.mediaAction;
+            if(action==='reload')discardMediaDraft(()=>loadMediaAdmin({discard:true}));
+            else if(action==='cancel')discardMediaDraft(()=>{
+                mediaEditor=null;mediaDirty=false;mediaSaveAttempt=null;renderMediaAdmin();
+            });
+            else openMediaEditor(action,button.dataset.mediaId);
+        });
+        document.getElementById('mediaTabs').addEventListener('click',event=>{
+            const button=event.target.closest('[data-media-tab]');
+            if(button)setMediaTab(button.dataset.mediaTab);
+        });
 
         const matchDetailTabs = new Map();
         let timerBusy = false, timerRequest = null, pendingMatchClock = null, cardForm = null;
@@ -5121,6 +5538,7 @@ function validateRichBody(input) {
                 '</strong><span>' + (notStarted ? 'Эхлээгүй (NS)' : phase[clock.phase]) + '</span>' +
                 '<button type="button" class="news-button" onclick="toggleTimerSound()" aria-label="' + label + '" title="' + label +
                 '" aria-pressed="' + timerSoundEnabled + '">' + (timerSoundEnabled ? '🔊' : '🔇') + '</button>' +
+                '<button type="button" class="news-button" onclick="previewTimerWhistle()" aria-label="Шүгэл урьдчилан сонсох" title="Шүгэл урьдчилан сонсох" ' + (timerSoundEnabled?'':'disabled') + '>▶</button>' +
                 '<p id="v51ClockNotice" role="status">' + (timerBusy ? 'Таймерийг синхрончилж байна…' : '') + '</p>' +
                 '<div class="news-actions">' + controls + '</div></div>';
         }
@@ -5129,7 +5547,7 @@ function validateRichBody(input) {
             if (!timerSoundEnabled || !window.AudioContext) return;
             try {
                 timerSound ||= new AudioContext();
-                if (timerSound.state !== 'running') timerSound.resume().catch(()=>{});
+                if (timerSound.state !== 'running') return timerSound.resume().catch(()=>{});
             } catch (_) {}
         }
 
@@ -5139,6 +5557,48 @@ function validateRichBody(input) {
             if (timerSoundEnabled) unlockTimerSound();
             else if (timerTone) timerTone.stop();
             renderAdminMatchEditor();
+        }
+
+        function makeRefereeWhistle(context, phase) {
+            const notes=phase==='second' ? [[0,0.19],[0.34,0.19],[0.68,0.62]] : [[0,0.22],[0.4,0.29]];
+            const last=notes[notes.length-1];
+            const buffer=context.createBuffer(1,Math.ceil((last[0]+last[1])*context.sampleRate),context.sampleRate);
+            const samples=buffer.getChannelData(0), tau=2*Math.PI;
+            for (const [start,duration] of notes) {
+                const offset=Math.round(start*context.sampleRate);
+                const length=Math.min(Math.floor(duration*context.sampleRate),samples.length-offset);
+                for (let i=0;i<length;i++) {
+                    const t=i/context.sampleRate;
+                    const attack=Math.min(1,t/0.026,(duration-t)/0.045);
+                    const flutter=0.83+0.17*Math.sin(tau*36*t);
+                    const pitch=tau*2670*t+1.4*Math.sin(tau*28*t);
+                    samples[offset+i]=0.24*attack*flutter*(0.68*Math.sin(pitch)+0.22*Math.sin(tau*2320*t)+0.1*Math.sin(2*pitch));
+                }
+            }
+            return buffer;
+        }
+
+        function playRefereeWhistle(phase) {
+            if (!timerSoundEnabled || timerSound?.state!=='running') return;
+            if(timerTone)timerTone.stop();
+            const tone=timerSound.createBufferSource();
+            tone.buffer=makeRefereeWhistle(timerSound,phase);
+            tone.connect(timerSound.destination);
+            timerTone=tone;
+            tone.onended=()=>{
+                tone.disconnect();
+                if(timerTone===tone)timerTone=null;
+            };
+            tone.start();
+        }
+
+        async function previewTimerWhistle() {
+            if(!timerSoundEnabled)return;
+            const match=getDraftMatch();
+            if(!match)return;
+            const phase=displayedMatchClock(match).clock?.phase;
+            await unlockTimerSound();
+            playRefereeWhistle(['second','finished'].includes(phase)?'second':'first');
         }
 
         function signalMatchHalfEnd(match, clock) {
@@ -5151,21 +5611,7 @@ function validateRichBody(input) {
                 if (localStorage.getItem(key) === run) return;
                 localStorage.setItem(key,run);
             } catch (_) {}
-            if (!timerSoundEnabled || timerSound?.state !== 'running') return;
-            const tone = timerSound.createOscillator(), gain = timerSound.createGain();
-            const now = timerSound.currentTime;
-            gain.gain.setValueAtTime(0.11,now);
-            gain.gain.setValueAtTime(0.11,now + 2.95);
-            gain.gain.linearRampToValueAtTime(0,now + 3);
-            tone.frequency.value = 700;
-            tone.connect(gain).connect(timerSound.destination);
-            timerTone = tone;
-            tone.onended = () => {
-                tone.disconnect();gain.disconnect();
-                if (timerTone === tone) timerTone = null;
-            };
-            tone.start(now);
-            tone.stop(now + 3);
+            playRefereeWhistle(clock.phase);
         }
 
         function tickMatchClock() {
@@ -5373,7 +5819,7 @@ function validateRichBody(input) {
 
         // Expose Global Handlers
         Object.assign(window, {
-            setMatchDetailTab, changeMatchTimer, toggleTimerSound, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
+            setMatchDetailTab, changeMatchTimer, toggleTimerSound, previewTimerWhistle, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
             toggleAiExport, changeAiExport, copyAiExport, downloadAiExport,
             switchMainTab, loadGuidelines,
             refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,
@@ -5440,7 +5886,7 @@ function validateRichBody(input) {
         });
 
         // Prevent loss of unconfirmed admin changes on refresh or navigation.
-        window.addEventListener("beforeunload", event => { if (hasUnsavedChanges || saving || goalEdit || goalForm || newsDirty || newsBusy) { event.preventDefault(); event.returnValue = ""; } });
+        window.addEventListener("beforeunload", event => { if (hasUnsavedChanges || saving || goalEdit || goalForm || newsDirty || newsBusy || mediaDirty || mediaSaving) { event.preventDefault(); event.returnValue = ""; } });
         document.addEventListener("click", e => {
             const target = e.target.closest?.('[data-profile-id]');
             if (target) openPlayerProfile(target.dataset.profileId, target);
@@ -5479,7 +5925,7 @@ function validateRichBody(input) {
         setInterval(tickMatchClock,250);
 
         // Boot Application
-        mobileScheduleMedia.addEventListener("change",()=>{expandedMatchIds.clear();renderScheduleTab();});
+        mobileScheduleMedia.addEventListener("change",()=>{expandedMatchId=null;renderScheduleTab();});
         renderAllViews();
         if(!/^#(?:score|admin)$/i.test(location.hash))checkHashRoute();
         initTrafficCounter();
