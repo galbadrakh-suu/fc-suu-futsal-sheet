@@ -4867,7 +4867,7 @@ function validateRichBody(input) {
             if(newsDetailId){
                 const a=newsEntries.find(x=>x.id===newsDetailId);
                 if(!a){root.innerHTML=notice+'<div class="news-box"><p>Энэ мэдээ олдсонгүй эсвэл нийтлэгдээгүй байна.</p><button class="news-button" onclick="switchMainTab(\'news\')">← Бүх мэдээ</button></div>';return;}
-                root.innerHTML=notice+`<article class="news-box news-article"><div class="news-actions"><button class="news-button" onclick="switchMainTab('news')">← Бүх мэдээ</button><button class="news-button news-primary" onclick="copyNewsLink()">Messenger / FB холбоос хуулах</button><button class="news-button" onclick="copyNewsLegacyLink()">Энгийн холбоос</button></div><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h1>${esc(a.title)}</h1>${a.summary?`<p class="news-lead">${esc(a.summary)}</p>`:''}${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-body ${Array.isArray(a.bodyRich)?'rich-body':''}">${articleBodyMarkup(a)}</div>${newsResults(a)}${(a.images||[]).slice(1).map(img=>newsImageMarkup(a,img)).join('')}</article>`;
+                root.innerHTML=notice+`<article class="news-box news-article"><div class="news-actions"><button class="news-button" onclick="switchMainTab('news')">← Бүх мэдээ</button><button class="news-button news-primary" onclick="copyNewsLink()">Messenger / FB холбоос хуулах</button><button class="news-button" onclick="copyNewsLink()">Холбоос хуулах</button></div><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h1>${esc(a.title)}</h1>${a.summary?`<p class="news-lead">${esc(a.summary)}</p>`:''}${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-body ${Array.isArray(a.bodyRich)?'rich-body':''}">${articleBodyMarkup(a)}</div>${newsResults(a)}${(a.images||[]).slice(1).map(img=>newsImageMarkup(a,img)).join('')}</article>`;
                 mountNewsImages(root);return;
             }
             root.innerHTML=notice+(newsEntries.length?`<div class="news-grid">${newsEntries.map((a,i)=>`<article class="news-box news-card ${i===0?'news-feature':''}"><a href="${newsRoute('news',a.id)}" class="news-card-link" data-news-open="${esc(a.id)}">${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-card-text"><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h3>${esc(a.title)}</h3>${a.summary?`<p class="news-muted">${esc(a.summary)}</p>`:''}<span class="news-more">Дэлгэрэнгүй унших →</span></div></a></article>`).join('')}</div>`:'<div class="news-box news-muted">Одоогоор нийтэлсэн мэдээ байхгүй байна.</div>');
@@ -4879,7 +4879,6 @@ function validateRichBody(input) {
         const newsShareUrl=a=>NEWS_SHARE_ORIGIN+'/news/'+a.id+'.html';
         let newsShareChecking=false;
         async function putNewsClipboard(url,message){try{await navigator.clipboard.writeText(url);showToast(message,'success');}catch(_){window.prompt('Холбоосыг хуулна уу',url);}}
-        async function copyNewsLegacyLink(){const a=newsEntries.find(x=>x.id===newsDetailId);if(!a||!newsShareId(a.id))return;await putNewsClipboard(NEWS_SHARE_ORIGIN+'/#news/'+a.id,'Энгийн холбоос хуулагдлаа.');}
         async function copyNewsLink(article){
             const a=article||newsEntries.find(x=>x.id===newsDetailId);
             if(!a||a.status!=='published'||!newsShareId(a.id)||newsShareChecking)return;
@@ -4897,7 +4896,7 @@ function validateRichBody(input) {
                 const im=await fetch(cover+'?suu_check='+Date.now(),{method:'HEAD',signal:controller.signal,credentials:'omit',cache:'no-store'});
                 if(!im.ok||!/^image\//i.test(im.headers.get('content-type')||''))throw new Error('Cover pending');
                 await putNewsClipboard(url,'Зурагтай Messenger / Facebook холбоос хуулагдлаа.');
-            }catch(_){showToast('Зурагтай холбоос бэлэн болоогүй байна. GitHub Pages нийтлэгдсэний дараа дахин шалгана уу. Энгийн холбоосыг тусад нь хуулж болно.','warning');}
+            }catch(_){showToast('Зурагтай холбоос бэлэн болоогүй байна. GitHub Pages нийтлэгдсэний дараа дахин шалгана уу.','warning');}
             finally{clearTimeout(timer);newsShareChecking=false;}
         }
         function copySavedNewsShare(){
@@ -5842,7 +5841,7 @@ function validateRichBody(input) {
             toggleHomeRound, toggleAdminRound, setMatchDetailTab, changeMatchTimer, toggleTimerSound, previewTimerWhistle, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
             toggleAiExport, changeAiExport, copyAiExport, downloadAiExport,
             switchMainTab, loadGuidelines,
-            refreshPublicNews, openNewsArticle, copyNewsLink, copyNewsLegacyLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,
+            refreshPublicNews, openNewsArticle, copyNewsLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,
             setStatsView, setStatsFilter, renderStatistics, changeCalendarMonth, calendarToday, selectCalendarDate, openCalendarRound, extendSeasonTo12, editDraftTeamName,
             selectRoundFilter,
             filterScheduleByTeam,
