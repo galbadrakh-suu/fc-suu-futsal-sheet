@@ -1163,61 +1163,26 @@
             let centerBadge = "";
             if (m.status === "live") {
                 centerBadge = `
-                    <div class="flex flex-col items-center">
-                        <div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
-                            <span>${m.homeScore} - ${m.awayScore}</span>
-                        </div>
-                        <span class="text-[9px] font-display font-extrabold text-emerald-400 uppercase mt-0.5">LIVE</span>
-                    </div>
+                    <strong class="match-header-score">${scoreText([m.homeScore, m.awayScore])}</strong>
+                    <span class="match-status" data-status="live"><span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>LIVE</span>
                 `;
             } else if (m.status === "finished") {
                 centerBadge = `
-                    <div class="flex flex-col items-center">
-                        <div class="schedule-score-finished px-2.5 py-1 rounded-lg font-mono font-bold text-xs sm:text-sm whitespace-nowrap">
-                            ${m.homeScore} - ${m.awayScore}
-                        </div>
-                        <span class="schedule-score-finished-label text-[9px] font-display font-bold uppercase mt-0.5">✓ FT</span>
-                    </div>
+                    <strong class="match-header-score schedule-score-finished">${scoreText([m.homeScore, m.awayScore])}</strong>
+                    <span class="match-status schedule-score-finished-label">✓ FT</span>
                 `;
             } else if (m.status === "postponed") {
-                centerBadge = `<div class="flex flex-col items-center gap-1"><span class="schedule-state-label schedule-state-pending">Хойшилсон</span><span class="text-[10px] text-slate-400 font-mono">${esc(m.time)}</span></div>`;
+                centerBadge = `<span class="match-status" data-status="postponed">Хойшилсон</span><span class="match-kickoff">${esc(m.time)}</span>`;
             } else {
-                centerBadge = `
-                    <div class="px-2.5 py-1 rounded-lg bg-[#142237] border border-white/[0.07] text-slate-300 font-mono font-semibold text-xs whitespace-nowrap">
-                        ${esc(m.time)}
-                    </div>
-                `;
+                centerBadge = `<span class="match-kickoff">${esc(m.time)}</span>`;
             }
 
-            const detailsHtml = isExpanded ? matchDetailsV51(m) : "";
+            const detailsHtml = isExpanded ? matchDetailsV51(m, { showTeams: false }) : "";
             return `
                 <div class="${m.status==='finished'?'schedule-match-card':''}">
-                    <button type="button" id="match-toggle-${esc(m.id)}" aria-expanded="${isExpanded}" aria-controls="${panelId}" onclick="toggleMatchExpand('${m.id}')" class="match-row ${m.status === 'finished' ? 'schedule-finished-row' : ''} cursor-pointer px-3 sm:px-5 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-2">
-                        <div class="flex-1 grid grid-cols-11 items-center gap-1.5 sm:gap-3">
-                            <!-- Home Team -->
-                            <div class="col-span-4 flex items-center justify-end gap-1.5 sm:gap-2 text-right min-w-0">
-                                <span class="team-name font-display font-bold text-[12px] sm:text-sm text-slate-100 leading-tight">
-                                    ${esc(home.name)}
-                                </span>
-                                <span class="text-base sm:text-lg leading-none shrink-0">${esc(home.emoji)}</span>
-                            </div>
-
-                            <!-- Time or Score Pill -->
-                            <div class="col-span-3 flex items-center justify-center">
-                                ${centerBadge}
-                            </div>
-
-                            <!-- Away Team -->
-                            <div class="col-span-4 flex items-center justify-start gap-1.5 sm:gap-2 text-left min-w-0">
-                                <span class="text-base sm:text-lg leading-none shrink-0">${esc(away.emoji)}</span>
-                                <span class="team-name font-display font-bold text-[12px] sm:text-sm text-slate-100 leading-tight">
-                                    ${esc(away.name)}
-                                </span>
-                            </div>
-                        </div>
-
-                        <span class="text-slate-400 text-xs transition-transform duration-200 shrink-0 ${isExpanded ? "rotate-180 text-brand-400" : ""}">
+                    <button type="button" id="match-toggle-${esc(m.id)}" aria-expanded="${isExpanded}" aria-controls="${panelId}" onclick="toggleMatchExpand('${m.id}')" class="match-row match-fixture-toggle ${m.status === 'finished' ? 'schedule-finished-row' : ''} hover:bg-white/[0.03] transition-colors">
+                        ${matchTeams(home, away, centerBadge)}
+                        <span aria-hidden="true" class="match-fixture-chevron text-slate-400 transition-transform duration-200 ${isExpanded ? "rotate-180 text-brand-400" : ""}">
                             ▾
                         </span>
                     </button>
@@ -4071,24 +4036,33 @@ function validateRichBody(input) {
             goal.goalType==='penalty' ? 'Penalty' : goal.goalType==='freekick' ? 'Freekick' : '';
         const scoreText = score => score ? score.join('–') : '—';
 
-        function matchDetailsV51(match) {
+        function matchTeams(home, away, center) {
+            const team = (side, item) => `<span class="match-fixture-team match-fixture-${side}">
+                <span aria-hidden="true" class="match-team-symbol">${esc(item.emoji)}</span>
+                <span class="team-name">${esc(item.name)}</span></span>`;
+            return `<span class="match-fixture">${team('home', home)}<span class="match-fixture-center">${center}</span>${team('away', away)}</span>`;
+        }
+
+        function matchDetailsV51(match, { showTeams = true } = {}) {
             const state=isAdminPage && adminDraft ? adminDraft : appState;
             const report=SuuV51.matchReport(state,match);
             const [home,away]=[report.homeTeam,report.awayTeam];
             const statuses={upcoming:'Товлогдсон',live:'LIVE',finished:'FT · Дууссан',postponed:'Хойшилсон'};
             const clock=match.clock;
             const date=state.rounds.find(round=>round.round===match.round);
-            const identity=`<section><h4>Тоглолтын мэдээлэл</h4><div class="match-report-score">
-                <span>${esc(home.emoji)} ${esc(home.name)}</span><strong>${scoreText(report.score)}</strong>
-                <span>${esc(away.emoji)} ${esc(away.name)}</span></div>
-                <p class="news-muted">${esc(date?.title || match.round+'-р тойрог')} · ${esc(date?.dateLabel || report.date || 'Огноо бүртгэлгүй')} · ${esc(match.time)} · ${esc(statuses[match.status])}</p>
+            const meta = [date?.title || match.round+'-р тойрог', date?.dateLabel || report.date || 'Огноо бүртгэлгүй'];
+            if (showTeams || ['live', 'finished'].includes(match.status)) meta.push(match.time);
+            if (showTeams || match.status === 'upcoming') meta.push(statuses[match.status]);
+            const identity=`<section aria-label="Тоглолтын мэдээлэл" class="match-report-header">
+                ${showTeams ? matchTeams(home, away, `<strong class="match-header-score">${scoreText(report.score)}</strong>`) : ''}
+                <p class="match-report-meta">${meta.map(item => `<span>${esc(item)}</span>`).join('')}</p>
                 ${clock && clock.phase!=='notStarted'?matchClockSummary(match,report):''}</section>`;
             const played=match.status==='live'||match.status==='finished';
             let sections=identity;
             if(played)sections+=matchOverview(report)+goalTimeline(report)+matchExtras(state,report);
             const adminLink=currentUser && !isAdminPage ?
                 `<a class="news-button" href="${adminUrl(match.id)}">Админ хэсэг</a>` : '';
-            return `<div class="news-box v51-detail match-report">${sections}${adminLink}</div>`;
+            return `<div class="match-report">${sections}${adminLink}</div>`;
         }
 
         function matchClockSummary(match,report) {
@@ -4098,13 +4072,12 @@ function validateRichBody(input) {
             if(['first','second'].includes(clock.phase))parts.push(
                 (clock.runningSince==null?'түр зогссон':'татсан үеийн үлдсэн цаг')+' '+SuuV51.clockText(SuuV51.remaining(clock,serverNow())));
             if(report.playedSeconds!=null)parts.push('тоглосон '+SuuV51.clockText(report.playedSeconds));
-            return '<p class="news-muted">'+esc(parts.filter(Boolean).join(' · '))+'</p>';
+            return '<p class="match-report-note">'+esc(parts.filter(Boolean).join(' · '))+'</p>';
         }
 
         function matchOverview(report) {
-            const unknown='Бүртгэлгүй';
             const sides=report.teamStats;
-            const recorded=(value,complete)=>complete ? value : value ? value+' · Дутуу' : unknown;
+            const recorded = (value, complete = value != null) => ({ value: complete || value ? value : null, complete });
             const goalTypeCount=(kind,side)=>{
                 const team=side===0?report.homeTeam:report.awayTeam;
                 const goals=report.goals.filter(goal=>goal.team?.id===team.id);
@@ -4112,17 +4085,26 @@ function validateRichBody(input) {
                     report.scoreMatchesEvents && goals.every(goal=>goal.goalType!=='unknown'));
             };
             const rows=[
-                ['Гоол',...report.score],
+                ['Гоол',...report.score.map(value => recorded(value))],
                 ['Ассист',...sides.map(side=>recorded(side.assists,report.scoreMatchesEvents && !side.missingAssists))],
                 ['Penalty гоол',goalTypeCount('penalty',0),goalTypeCount('penalty',1)],
                 ['Freekick гоол',goalTypeCount('freekick',0),goalTypeCount('freekick',1)],
                 ['Авто гоолоор авсан оноо',...sides.map(side=>recorded(side.ownGoals,report.scoreMatchesEvents))],
-                ['Шар карт',...sides.map(side=>side.yellow || unknown)],
-                ['Улаан карт',...sides.map(side=>side.red || unknown)]
+                ['Шар карт',...sides.map(side=>recorded(side.yellow || null))],
+                ['Улаан карт',...sides.map(side=>recorded(side.red || null))]
             ];
-            return `<section><h4>Тойм</h4><table class="v51-table"><thead><tr>
-                <th scope="col">${esc(report.homeTeam.name)}</th><th scope="col">Үзүүлэлт</th><th scope="col">${esc(report.awayTeam.name)}</th>
-                </tr></thead><tbody>${rows.map(([label,left,right])=>`<tr><td>${esc(left)}</td><th scope="row">${label}</th><td>${esc(right)}</td></tr>`).join('')}</tbody></table></section>`;
+            const format = ({ value, complete }) => value == null ? '—' : `${value}${complete ? '' : '<sup>*</sup>'}`;
+            const notes = [];
+            if (rows.some(([, ...values]) => values.some(item => item.value == null))) notes.push('— Бүртгэлгүй эсвэл тодорхойгүй.');
+            if (rows.some(([, ...values]) => values.some(item => item.value != null && !item.complete))) notes.push('* Бүртгэл дутуу.');
+            return `<section><h4>Тойм</h4><table class="match-overview"><colgroup><col class="match-value-col"><col><col class="match-value-col"></colgroup><thead><tr>
+                <th scope="col">Эзэн</th><th scope="col">Үзүүлэлт</th><th scope="col">Зочин</th>
+                </tr></thead><tbody>${rows.map(([label,left,right]) => {
+                    const total = left.value + right.value;
+                    const bar = left.complete && right.complete && total > 0 ?
+                        `<span class="match-comparison" aria-hidden="true"><span style="width:${left.value / total * 100}%"></span></span>` : '';
+                    return `<tr><td>${format(left)}</td><th scope="row">${label}${bar}</th><td>${format(right)}</td></tr>`;
+                }).join('')}</tbody></table>${notes.length ? `<p class="match-report-note">${notes.join(' ')}</p>` : ''}</section>`;
         }
 
         function goalTimeline(report) {
@@ -4132,58 +4114,65 @@ function validateRichBody(input) {
                 const playerTeam=goal.isOwnGoal && goal.player.teamId!==goal.team?.id ?
                     (goal.player.teamId===report.homeTeam.id?report.homeTeam.name:goal.player.teamId===report.awayTeam.id?report.awayTeam.name:'') : '';
                 const assist=goal.assist.status==='recorded'?'Ассист · '+goal.assist.player.name:
-                    goal.assist.status==='missing'?'Ассист бүртгэлгүй':goal.assist.status==='none'&&!flags?'Ассистгүй':'';
+                    goal.assist.status==='none'&&!flags?'Ассистгүй':'';
                 const item=`<div class="match-goal match-goal-${side}">
                     <strong>${esc(goal.player.name)}</strong>
-                    <small>${goal.minute==null?'Минут бүртгэлгүй':goal.minute+'′'}</small>
-                    ${flags?`<small>${esc(flags+(playerTeam?' · '+playerTeam:''))}</small>`:''}
+                    ${goal.minute != null || flags ? `<small>${esc([goal.minute == null ? '' : goal.minute+'′', flags, playerTeam].filter(Boolean).join(' · '))}</small>` : ''}
                     ${assist?`<small>${esc(assist)}</small>`:''}</div>`;
                 return `<li>${item}<strong class="match-goal-score">${scoreText(goal.score)}</strong></li>`;
             }).join('');
             const note=report.scoreMatchesEvents===false ?
                 '<p class="v51-warning">Оноо, гоолын бүртгэл зөрсөн тул хуримтлагдсан оноо тодорхойгүй.</p>' : '';
+            const missing = [];
+            if (report.goals.some(goal => goal.minute == null)) missing.push('минут');
+            if (report.goals.some(goal => goal.assist.status === 'missing')) missing.push('ассист');
+            if (report.goals.some(goal => goal.goalType === 'unknown')) missing.push('гоолын төрөл');
             return `<section><h4>Гоолын дараалал</h4>
-                ${note}${goals?`<ol class="match-goal-timeline">${goals}</ol>`:'<p class="news-muted">Гоолын үйл явдал бүртгэгдээгүй.</p>'}</section>`;
+                ${note}${goals?`<ol class="match-goal-timeline">${goals}</ol>`:'<p class="match-report-note">Гоолын үйл явдал бүртгэгдээгүй.</p>'}
+                ${missing.length ? `<p class="match-report-note">Зарим гоолын ${missing.join(', ')} бүртгэлгүй.</p>` : ''}</section>`;
         }
 
         function matchExtras(state,report) {
-            const leaders=items=>items.map(item=>item.player.name+' ('+item.count+')').join(', ');
+            const leaders=items=>items.map(item=>item.player.name+' ('+item.count+')');
+            const metrics=[];
             const facts=[];
-            if(report.score)facts.push(['Нийт гоол',report.score[0]+report.score[1]]);
+            if(report.score)metrics.push(['Нийт гоол',report.score[0]+report.score[1]]);
             if(report.finalized && report.score){
                 const [h,a]=report.score;
                 const win=h>a ? report.homeTeam.name : h<a ? report.awayTeam.name : 'Тэнцээ';
                 const points=SuuV51.standings(state.teams,[report]);
                 const teamPoints=[report.homeTeam,report.awayTeam].map(team=>points.find(row=>row.team.id===team.id)?.points);
-                facts.push(['Хожсон баг',win],['Гоолын зөрүү',Math.abs(h-a)]);
-                const clean=[h===0?report.awayTeam.name:'',a===0?report.homeTeam.name:''].filter(Boolean).join(', ');
-                if(clean)facts.push(['Гоол алдаагүй баг',clean]);
-                if(teamPoints.every(Number.isInteger))facts.push(['Авсан оноо',scoreText(teamPoints)]);
+                facts.push(['Хожсон баг',win]);
+                metrics.push(['Гоолын зөрүү',Math.abs(h-a)]);
+                const clean=[h===0?report.awayTeam.name:'',a===0?report.homeTeam.name:''].filter(Boolean);
+                if(clean.length)facts.push(['Гоол алдаагүй баг',clean]);
+                if(teamPoints.every(Number.isInteger))metrics.push(['Авсан оноо',scoreText(teamPoints)]);
             }
             if(report.goalLeaders.length)facts.push(['Олон гоол оруулсан',leaders(report.goalLeaders)]);
             const hat=report.players.filter(player=>player.goals>=3).map(player=>player.player.name);
-            if(hat.length)facts.push(['Hat-trick',hat.join(', ')]);
+            if(hat.length)facts.push(['Hat-trick',hat]);
             if(report.winner)facts.push(['Шийдвэрлэх гоол',report.winner.player.name]);
             if(report.assistLeaders.length)facts.push(['Ассистын тэргүүлэгч',leaders(report.assistLeaders)]);
             const optional=[
                 ['I хагасын оноо',report.firstHalfScore && scoreText(report.firstHalfScore)],
                 ['II хагасын оноо',report.secondHalfScore && scoreText(report.secondHalfScore)],
                 ['Анхны гоол',report.firstGoal?.player.name],
-                ['Тэнцүүлсэн гоол',report.equalizers.map(goal=>goal.player.name).join(', ')],
+                ['Тэнцүүлсэн гоол',report.equalizers.map(goal=>goal.player.name)],
                 ['Тэргүүлэл солигдсон',report.leadChanges],
                 ['Тэргүүлсэн хугацаа',report.leadDuration && [report.leadDuration.home,report.leadDuration.away].map(SuuV51.clockText).join(' · ')],
                 ['Тэнцүү байсан хугацаа',report.leadDuration && SuuV51.clockText(report.leadDuration.tied)]
             ];
-            facts.push(...optional.filter(([,value])=>value!==null && value!==''));
-            const stats=facts.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('');
+            facts.push(...optional.filter(([,value])=>value != null && value !== '' && (!Array.isArray(value) || value.length)));
+            const renderFacts = (entries, className) => entries.length ? `<dl class="${className}">${entries.map(([label,value])=>
+                `<div><dt>${label}</dt><dd>${Array.isArray(value) ? `<ul>${value.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>` : esc(value)}</dd></div>`).join('')}</dl>` : '';
             const cards=report.cards.map(card=>`<li>${card.type==='yellow'?'🟨':'🟥'} ${esc(card.player.name)}
                 ${card.minute!=null?card.minute+'′':''}</li>`).join('');
-            const players=report.players.map(p=>`<li>${esc(p.player.name)} · ⚽ ${p.goals} · Ассист ${p.assists} · Г+А ${p.contributions}
-                · 🟨 ${p.yellow} · 🟥 ${p.red}${p.ownGoals?' · Авто гоол '+p.ownGoals:''}</li>`).join('');
-            return `<section><h4>Нэмэлт мэдээлэл</h4><dl class="v51-facts">${stats}</dl>
-                ${cards?`<details><summary>Бүртгэгдсэн карт</summary><ul>${cards}</ul></details>`:''}
-                ${players?`<details><summary>Тоглогчдын статистик</summary><ul>${players}</ul></details>`:''}
-                ${report.warnings.includes('MISSING_ASSIST')?'<p class="v51-warning">Зарим ассист бүртгэлгүй.</p>':''}</section>`;
+            const players=report.players.map(p=>`<li><strong>${esc(p.player.name)}</strong><span class="match-player-stats">
+                <span>⚽ ${p.goals}</span><span>Ассист ${p.assists}</span><span>Г+А ${p.contributions}</span>
+                <span>🟨 ${p.yellow}</span><span>🟥 ${p.red}</span>${p.ownGoals?`<span>Авто гоол ${p.ownGoals}</span>`:''}</span></li>`).join('');
+            return `<section><h4>Нэмэлт мэдээлэл</h4>${renderFacts(metrics, 'match-metrics')}${renderFacts(facts, 'match-facts')}
+                ${cards?`<details><summary>Бүртгэгдсэн карт</summary><ul class="match-people">${cards}</ul></details>`:''}
+                ${players?`<details><summary>Тоглогчдын статистик</summary><ul class="match-people">${players}</ul></details>`:''}</section>`;
         }
 
         const hasStartedMatchClock = match => Boolean(match.clock && match.clock.phase !== 'notStarted');
