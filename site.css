@@ -335,7 +335,8 @@
         #tab-schedule .schedule-round-finished .schedule-round-title {color:var(--schedule-done) !important;background:var(--schedule-done-score);border-color:var(--schedule-done-border);}
         #tab-schedule #roundPillsBar[hidden],#tab-schedule #mobileRoundControl[hidden],#homeScheduleLink[hidden],#mobileHomeStandings[hidden]{display:none!important}
         @media(min-width:640px){#scheduleHeading{scroll-margin-top:9rem}}
-        .schedule-match-card{color:var(--news-text);border:1px solid var(--news-border);border-radius:14px;overflow:hidden;margin:8px}
+        .match-fixture-item{margin-inline:8px;border-inline:1px solid transparent;}
+        .schedule-match-card{color:var(--news-text);border:1px solid var(--news-border);border-radius:14px;overflow:hidden;margin-block:8px;}
         .round-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:var(--news-text)}
         .round-toggle:focus-visible{outline:2px solid var(--news-accent);outline-offset:-2px}
         .round-toggle-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;font-size:.75rem;color:var(--news-muted)}
@@ -587,6 +588,12 @@
         .match-fixture .team-name,.match-report {min-width:0;white-space:normal;word-break:normal;overflow-wrap:anywhere;}
         .match-team-symbol {flex:none;font-size:1.15rem;line-height:1;}
         .match-fixture-center {display:grid;justify-items:center;text-align:center;gap:.15rem;min-width:0;}
+        .match-fixture-toggle .match-fixture {grid-template-columns:minmax(0,1fr) clamp(4.5rem,17%,5.5rem) minmax(0,1fr);}
+        .match-fixture-toggle .match-fixture-team {display:grid;grid-template-columns:1.15rem minmax(0,1fr);align-items:center;text-align:start;}
+        .match-fixture-toggle .match-fixture-home {grid-template-columns:minmax(0,1fr) 1.15rem;text-align:end;}
+        .match-fixture-toggle .match-fixture-home .team-name {grid-column:1;grid-row:1;}
+        .match-fixture-toggle .match-fixture-home .match-team-symbol {grid-column:2;grid-row:1;}
+        .match-fixture-toggle .match-team-symbol {text-align:center;}
         .match-header-score,.match-goal-score {
           padding:.15rem .38rem;border-radius:.4rem;background:var(--news-hover);color:var(--news-accent);
           font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;
@@ -633,6 +640,9 @@
         }
         .match-goal {min-width:0;grid-row:1;}
         .match-goal strong,.match-goal small {display:block;}
+        .match-goal .match-goal-scorer {display:inline-flex;align-items:baseline;gap:.3rem;max-width:100%;}
+        .match-goal-scorer > [aria-hidden] {flex:none;}
+        .match-goal-scorer > span:last-child {min-width:0;}
         .match-goal small {color:var(--news-muted);font-size:.78rem;line-height:1.35;}
         .match-goal-home,.match-goal-unknown {grid-column:1;text-align:right;}
         .match-goal-away {grid-column:3;}

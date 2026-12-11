@@ -1179,7 +1179,7 @@
 
             const detailsHtml = isExpanded ? matchDetailsV51(m, { showTeams: false }) : "";
             return `
-                <div class="${m.status==='finished'?'schedule-match-card':''}">
+                <div class="match-fixture-item${m.status==='finished'?' schedule-match-card':''}">
                     <button type="button" id="match-toggle-${esc(m.id)}" aria-expanded="${isExpanded}" aria-controls="${panelId}" onclick="toggleMatchExpand('${m.id}')" class="match-row match-fixture-toggle ${m.status === 'finished' ? 'schedule-finished-row' : ''} hover:bg-white/[0.03] transition-colors">
                         ${matchTeams(home, away, centerBadge)}
                         <span aria-hidden="true" class="match-fixture-chevron text-slate-400 transition-transform duration-200 ${isExpanded ? "rotate-180 text-brand-400" : ""}">
@@ -4113,12 +4113,19 @@ function validateRichBody(input) {
                 const flags=goalTypeLabel(goal);
                 const playerTeam=goal.isOwnGoal && goal.player.teamId!==goal.team?.id ?
                     (goal.player.teamId===report.homeTeam.id?report.homeTeam.name:goal.player.teamId===report.awayTeam.id?report.awayTeam.name:'') : '';
-                const assist=goal.assist.status==='recorded'?'Ассист · '+goal.assist.player.name:
-                    goal.assist.status==='none'&&!flags?'Ассистгүй':'';
-                const item=`<div class="match-goal match-goal-${side}">
-                    <strong>${esc(goal.player.name)}</strong>
-                    ${goal.minute != null || flags ? `<small>${esc([goal.minute == null ? '' : goal.minute+'′', flags, playerTeam].filter(Boolean).join(' · '))}</small>` : ''}
-                    ${assist?`<small>${esc(assist)}</small>`:''}</div>`;
+                const assister = goal.assist.status === 'recorded' ? goal.assist.player.name : '';
+                const details = [goal.minute == null ? '' : goal.minute+'′', flags, playerTeam].filter(Boolean).join(' · ');
+                const metadata = details ? `<small>${esc(details)}</small>` : '';
+                const name = esc(goal.player.name);
+                let content;
+                if (isAdminPage) {
+                    const assist = assister ? 'Ассист · '+assister : goal.assist.status==='none'&&!flags ? 'Ассистгүй' : '';
+                    content = `<strong>${name}</strong>${metadata}${assist ? `<small>${esc(assist)}</small>` : ''}`;
+                } else {
+                    content = `<strong class="match-goal-scorer"><span aria-hidden="true">⚽</span><span>${name}</span></strong>
+                        ${assister ? `<small class="match-goal-assist">Ассист: ${esc(assister)}</small>` : ''}${metadata}`;
+                }
+                const item=`<div class="match-goal match-goal-${side}">${content}</div>`;
                 return `<li>${item}<strong class="match-goal-score">${scoreText(goal.score)}</strong></li>`;
             }).join('');
             const note=report.scoreMatchesEvents===false ?
