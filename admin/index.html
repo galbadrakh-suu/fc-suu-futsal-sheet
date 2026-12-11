@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="mn" class="dark" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0b1525">
+    <title>SUU FC · Удирдлагын самбар</title>
+    <link id="leagueFavicon" rel="icon" href="/Logo">
+    <script src="/site-head.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/site-config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/site.css">
+</head>
+<body data-app="admin" class="min-h-screen">
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
+    <!-- ================= LOGIN & PASSWORD RECOVERY MODAL ================= -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="fotmob-card w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5 relative">
+            <a href="/" aria-label="Нийтийн сайт" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-[#142237] text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <h3 id="loginModalHeading" class="text-base font-display font-extrabold text-white">Админ нэвтрэх</h3>
+                    <p id="loginModalSub" class="text-xs text-slate-400">Super Admin эсвэл Онооны Админ</p>
+                </div>
+            </div>
+
+            <!-- Standard Login Form -->
+            <form id="loginFormView" onsubmit="submitLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-display font-bold text-slate-300 mb-1.5">Username</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="loginUserField" required autocomplete="username" placeholder="Нэвтрэх нэр" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-display font-bold text-slate-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="password" id="loginPassField" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl pl-9 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500">
+                        <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <i id="loginPassEye" class="fa-regular fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMsg" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-400">
+                    Нэвтрэх нэр эсвэл нууц үг буруу байна!
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-extrabold text-sm shadow-lg shadow-brand-600/25 transition-all">
+                    Нэвтрэх
+                </button>
+
+                <div class="text-center pt-1">
+                    <button type="button" onclick="switchLoginModalView('recovery')" class="text-xs font-display font-bold text-slate-400 hover:text-brand-400 transition-colors">
+                        🔑 Нууц үг мартсан / Сэргээх
+                    </button>
+                </div>
+            </form>
+
+            <!-- Password Recovery Form -->
+            <form id="recoveryFormView" onsubmit="submitPasswordRecovery(event)" class="hidden space-y-3.5">
+                <div>
+                    <label class="block text-xs font-display font-bold text-slate-300 mb-1">Сэргээх эрх</label>
+                    <select id="recUserSelect" onchange="updateRecoveryHintPreview()" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-brand-500"></select>
+                </div>
+
+                <div id="recHintBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-amber-300"></div>
+
+                <div>
+                    <label class="block text-xs font-display font-bold text-slate-300 mb-1">Сэргээх код (Recovery Code)</label>
+                    <input type="password" id="recCodeField" required placeholder="Админ самбарт тохируулсан сэргээх код" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-display font-bold text-slate-300 mb-1">Шинэ нууц үг</label>
+                    <input type="password" id="recNewPassField" required minlength="6" placeholder="Хамгийн багадаа 6 тэмдэгт" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-display font-bold text-slate-300 mb-1">Шинэ нууц үг давтах</label>
+                    <input type="password" id="recConfirmPassField" required minlength="6" placeholder="Шинэ нууц үгийг давтана уу" class="w-full bg-[#142237] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div id="recErrorMsg" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/30 px-3 py-2 text-xs font-semibold text-rose-400"></div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-display font-extrabold text-xs shadow-lg shadow-brand-600/25 transition-all">
+                    Нууц үг шинэчлэх
+                </button>
+
+                <div class="text-center">
+                    <button type="button" onclick="switchLoginModalView('login')" class="text-xs font-display font-bold text-slate-400 hover:text-white">
+                        ← Нэвтрэх цонх руу буцах
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= ADMIN PANEL DRAWER / MODAL (WITH 1 MASTER SAVE BUTTON) ================= -->
+    <div id="adminModal" class="hidden">
+        <div class="admin-shell">
+
+            <!-- Admin Sticky Header -->
+            <div class="px-4 sm:px-6 py-3.5 bg-[#192940] border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-white truncate">
+                            Удирдлагын самбар
+                        </h3>
+                        <span id="adminRoleBadge" class="text-[10px] font-display font-bold px-2 py-0.5 rounded-full"></span>
+                        <span id="unsavedIndicator" class="hidden text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            ● Хадгалаагүй өөрчлөлт байна
+                        </span>
+                    </div>
+                    <p id="adminSubLabel" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="adminThemeToggle" class="theme-toggle" aria-label="Өнгөний горим солих"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Day</span></button>
+                    <button type="button" id="syncStatusBadge" onclick="retrySheetsConnection()" aria-live="polite" class="text-xs"><span id="syncStatusLabel">Холбож байна</span></button>
+                    <a class="news-button admin-public-link" href="/">Нийтийн сайт</a>
+                    <button type="button" class="news-button" onclick="logoutAdmin()">Гарах</button>
+                </div>
+            </div>
+
+            <!-- Concurrent Editor Presence Warning Banner -->
+            <div id="adminLockBanner" class="hidden px-4 sm:px-6 py-2 bg-amber-500/15 border-b border-amber-500/30 text-amber-300 text-xs font-display font-bold flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-triangle-exclamation shrink-0"></i>
+                <span id="adminLockBannerText"></span>
+            </div>
+
+            <!-- V4.9.1: mobile menu belongs INSIDE the admin modal, not the footer. -->
+            <div id="adminMobileNavControl">
+                <button type="button" id="adminBurger" class="mobile-burger" aria-label="Удирдлагын цэс нээх" aria-expanded="false" aria-controls="adminSubTabs">
+                    <span class="admin-menu-icon" aria-hidden="true">☰</span>
+                    <span class="admin-menu-current"><span class="admin-menu-prefix">Цэс</span><span aria-hidden="true"> · </span><span id="adminMobileCurrent">Тоглолт &amp; Гоол</span></span>
+                    <span class="admin-menu-chevron" aria-hidden="true">⌄</span>
+                </button>
+            </div>
+
+            <div class="admin-layout">
+            <!-- Admin Sub-Navigation Tabs -->
+            <div id="adminSubTabs" role="navigation" aria-label="Удирдлагын цэс" class="px-3 sm:px-6 py-2 bg-[#142237] border-b border-white/[0.08] font-display font-bold shrink-0"></div>
+
+            <!-- Scrollable Admin Workspace -->
+            <main id="adminWorkspace" class="p-3.5 sm:p-6 overflow-y-auto custom-scrollbar space-y-5">
+                <section id="aview-dashboard" class="hidden space-y-4">
+                    <h2 class="font-display font-extrabold text-xl">Dashboard</h2>
+                    <div id="adminDashboardSummary"></div>
+                    <button type="button" class="news-button news-primary" onclick="switchAdminSubTab('match')">Тоглолт &amp; Гоол</button>
+                </section>
+                <section id="aview-guidelines" class="hidden space-y-4">
+                    <h2 class="font-display font-extrabold text-xl">Тэмцээний удирдамж</h2>
+                    <button type="button" id="guidelinesRefresh" class="news-button" onclick="loadGuidelines(true)">↻ Шинэчлэх</button>
+                    <p id="guidelinesStatus" class="news-box news-muted" role="status"></p>
+                    <div id="guidelinesPages" class="guideline-pages"></div>
+                </section>
+
+                <!-- ADMIN VIEW 1: ТОГЛОЛТ & ДЭС ДАРААЛСАН ГООЛ ХӨТЛӨХ (Both Admins) -->
+                <div id="aview-match" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-display font-bold uppercase text-slate-400 mb-1">Тойрог</label>
+                            <select id="admRoundFilter" onchange="onAdminRoundFilterChange()" class="w-full bg-[#192940] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-brand-500"></select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-display font-bold uppercase text-slate-400 mb-1">Тоглолт сонгох</label>
+                            <select id="admMatchSelect" onchange="changeAdminMatch()" class="w-full bg-[#192940] border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-display font-bold text-white focus:outline-none focus:border-brand-500"></select>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Sequential Match & Goal Editor -->
+                    <div id="admMatchEditorContainer" class="space-y-4"></div>
+                </div>
+
+                <!-- ADMIN VIEW 2: ТОЙРГИЙН ХУВААРЬ & КАЛЕНДАРЬ ЗАСАХ (Both Admins; Structural Add/Delete for Super Admin) -->
+                <div id="aview-schedule" class="hidden space-y-4">
+                    <div class="fotmob-card rounded-2xl p-3.5 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-info text-brand-400 mt-0.5"></i>
+                            <span>Тойргийн огноо, өнжих баг, тоглолтын төлөв, цаг болон багуудын оноолтыг засаад доорх <strong>💾 Бүх өөрчлөлтийг хадгалах</strong> товчийг дарна уу.</span>
+                        </div>
+                        <button type="button" id="admAddRoundBtn" onclick="addDraftRound()" class="hidden px-3 py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 font-display font-bold whitespace-nowrap shrink-0">
+                            + Шинэ тойрог нэмэх
+                        </button>
+                    </div>
+                    <div id="admExtendSeason" class="hidden fotmob-card rounded-2xl p-3 text-xs space-y-2"></div>
+                    <div id="admScheduleList" class="space-y-3.5"></div>
+                </div>
+
+                <!-- ADMIN VIEW 3: БАГ & ТОГЛОГЧИД УДИРДАХ (Super Admin Only) -->
+                <div id="aview-roster" class="hidden space-y-5">
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-400">
+                            Багуудын нэр & Ахлагч
+                        </h4>
+                        <div id="admTeamsEditGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Add / Update Player in Draft -->
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 id="admPlayerFormHeading" class="text-xs sm:text-sm font-display font-extrabold text-white">
+                                Шинэ тоглогч нэмэх
+                            </h4>
+                            <button type="button" id="admCancelEditPlayer" onclick="resetDraftPlayerForm()" class="hidden text-xs font-bold text-rose-400 hover:underline">
+                                Засахыг болих
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                            <input type="hidden" id="admEditPlayerId" value="">
+                            <input type="text" id="admPName" placeholder="Тоглогчийн нэр *" class="lg:col-span-2 bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+                            <select id="admPTeam" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white font-bold"></select>
+                            <input type="text" id="admPNumber" placeholder="Дугаар (#8)" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-mono text-white">
+                            <select id="admPPos" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="Тодорхойгүй">Тодорхойгүй</option>
+                                <option value="Довтлогч">Довтлогч</option>
+                                <option value="Хамгаалагч">Хамгаалагч</option>
+                                <option value="Хаалгач">Хаалгач</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="admPCaptain" class="rounded accent-brand-500" onchange="if(this.checked)document.getElementById('admPViceCaptain').checked=false">
+                                <span>Багийн ахлагч (C)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300"><input type="checkbox" id="admPViceCaptain" onchange="if(this.checked)document.getElementById('admPCaptain').checked=false"> Дэд ахлагч (VC)</label>
+                            <button type="button" onclick="applyDraftPlayerForm()" id="admPApplyBtn" class="px-4 py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 text-xs font-display font-bold">
+                                + Жагсаалтад нэмэх
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="admRosterTotalLabel" class="text-xs font-display font-bold text-slate-400"></span>
+                            <select id="admRosterTeamFilter" onchange="renderDraftPlayersList()" class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white max-w-full"></select>
+                            <input type="text" id="admRosterFilterInput" oninput="renderDraftPlayersList()" placeholder="Тоглогч, баг хайх..." class="bg-[#142237] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white w-44">
+                        </div>
+                        <div id="admRosterItems" class="max-h-80 overflow-y-auto custom-scrollbar divide-y divide-white/[0.06]"></div>
+                    </div>
+                </div>
+
+                <!-- ADMIN VIEW 4: ВЕБИЙН ТЕКСТҮҮД & ШАГНАЛ (Super Admin Only) -->
+                <div id="aview-texts" class="hidden space-y-5">
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-display font-bold uppercase text-slate-400">Цэсийн нэр засах</h4><button type="button" onclick="resetDraftNavLabels()" class="news-button">Цэсийн анхны нэр сэргээх</button></div>
+                        <p class="text-xs text-slate-400">Зөвхөн харагдах нэр өөрчлөгдөнө. Холбоос болон эрх хэвээр. Хоосон бол анхны нэр гарна. Мастер хадгалах товчоор бүх хэрэглэгчид нийтэлнэ.</p>
+                        <div id="admNavLabelsGrid" class="space-y-3"></div>
+                    </div>
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-400">
+                                Вебийн гарчиг, тайлбар & Дүрмийн текстүүд (Dashboard)
+                            </h4>
+                            <button type="button" onclick="resetDraftSettingsToDefaults()" class="text-[11px] font-display font-bold text-slate-400 hover:text-brand-400">
+                                Анхны текст рүү буцаах
+                            </button>
+                        </div>
+                        <div id="admTextsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-400">
+                            Шагналын сангийн дүн (₮)
+                        </h4>
+                        <div id="admPrizeInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                <!-- ADMIN VIEW 5: ЭРХ, АРХИВ & УЛИРАЛ ТЭГЛЭХ (Super Admin Only) -->
+                <div class="space-y-5">
+                    <div class="fotmob-card rounded-2xl p-4 space-y-2 text-xs text-slate-300">
+                        <h4 class="font-display font-bold text-white">Admin accounts</h4>
+                        <p>Super Admin: suuadmin &bull; Score Admin: scoreadmin</p>
+                        <p>Passwords are managed privately by the Google Sheet owner. Run resetAdminPasswords in Apps Script to change them.</p>
+                    </div>
+
+                    <!-- Explicit Manual Reset Zone -->
+                    <div class="rounded-2xl border border-rose-500/35 bg-rose-500/5 p-4 space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-display font-extrabold text-white">Улирлын оноо тэглэх (Manual Reset)</h4>
+                                <p id="admResetDesc" class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                                    Багууд, тоглогчид болон хуваарийг хэвээр үлдээж, зөвхөн тоглолтын гоол, карт, оноог 0:0 (Товлогдсон) төлөвт шилжүүлнэ.
+                                </p>
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                            <input type="checkbox" id="admResetRemoveLeftPlayers" class="rounded accent-rose-500">
+                            <span>Мөн "Гарсан" төлөвтэй тоглогчдыг жагсаалтаас бүрмөсөн цэвэрлэх</span>
+                        </label>
+                        <div>
+                            <button type="button" onclick="confirmManualSeasonReset()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-extrabold shadow-lg shadow-rose-600/20">
+                                Улирлын оноо тэглэх
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <section id="aview-archive" class="hidden">
+                    <!-- Concurrent Edit Conflict Archive -->
+                    <div class="fotmob-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-400">
+                                    📦 Зэрэг засварын архив (Зөрчилтэй хувилбарууд)
+                                </h4>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                    Давхар засварын үед зөрөөгүй өөрчлөлтүүдийг нэгтгэнэ. Ижил мэдээлэл зөрвөл сүүлийн хадгалсан хувилбар хэвээр үлдэж, шинэ draft архивлагдана.
+                                </p>
+                            </div>
+                            <button type="button" onclick="loadConflictArchive()" class="px-2.5 py-1.5 rounded-lg bg-[#142237] border border-white/[0.08] text-slate-300 hover:text-white text-[11px] font-display font-bold shrink-0">
+                                ↻ Шинэчлэх
+                            </button>
+                        </div>
+                        <div id="admConflictArchiveList" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+                    </div>
+
+                </section>
+
+                <div id="aview-media" class="hidden space-y-4"><div id="mediaAdminContent"></div></div>
+                <div id="aview-news" class="hidden space-y-4"><div id="newsAdminContent"></div></div>
+                <div id="aview-traffic" class="hidden space-y-4"><div id="trafficAdminContent" class="news-box"><p class="news-muted">Хандалтын статистик</p></div></div>
+            </main>
+            </div>
+
+            <!-- ================= ONE STICKY MASTER SAVE BAR ================= -->
+            <div class="admin-save-bar px-4 sm:px-6 py-3.5 bg-[#192940] border-t border-white/[0.1] flex items-center justify-between gap-3 shrink-0">
+                <button type="button" onclick="requestCloseAdminModal()" class="px-4 py-2.5 rounded-xl bg-[#142237] hover:bg-slate-800 border border-white/[0.1] text-slate-300 font-display font-bold text-xs sm:text-sm transition-colors">
+                    Болих
+                </button>
+
+                <span id="adminSaveState" class="news-muted text-xs" role="status"></span>
+                <button type="button" id="masterSaveBtn" onclick="handleMasterSave()" class="flex-1 sm:flex-initial sm:min-w-[260px] px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all">
+                    <span>💾 Бүх өөрчлөлтийг хадгалах</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CUSTOM CONFIRMATION MODAL (No window.confirm) ================= -->
+    <div id="confirmDialog" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="fotmob-card w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 id="confirmDialogTitle" class="text-base font-display font-extrabold text-white">Баталгаажуулах</h4>
+            <p id="confirmDialogText" class="text-xs text-slate-400 leading-relaxed"></p>
+            <div class="flex items-center gap-2.5 pt-2">
+                <button type="button" id="confirmCancelBtn" class="w-1/2 py-2.5 rounded-xl bg-[#142237] border border-white/[0.08] text-slate-300 text-xs font-display font-bold">
+                    Буцах
+                </button>
+                <button type="button" id="confirmAcceptBtn" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-extrabold">
+                    Тийм
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="admin-landing"><strong>SUU FC · Удирдлагын самбар</strong><a class="news-button" href="/">Нийтийн сайт →</a></div>
+    <script src="/v51-stats.js"></script>
+    <script type="module" src="/app.js"></script>
+</body>
+</html>
