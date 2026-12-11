@@ -9,6 +9,7 @@
         let serverApiVersion = 0;
         let serverMatchStatusVersion = 0;
         let serverAssistVersion = 0;
+        let serverGoalTypeVersion = 0;
         let serverClockVersion = 0;
         let serverTimerResetVersion = 0;
         let serverMediaVersion = 0;
@@ -36,6 +37,7 @@
                 serverApiVersion = Number(body.apiVersion || 1);
                 serverMatchStatusVersion = Number(body.matchStatusVersion || 0);
                 serverAssistVersion = Number(body.assistVersion || 0);
+                serverGoalTypeVersion = Number(body.goalTypeVersion || 0);
                 serverClockVersion = Number(body.matchClockVersion || 0);
                 serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
                 serverMediaVersion = Number(body.mediaVersion || 0);
@@ -260,6 +262,7 @@
                 playerId: String(g.playerId || ""),
                 ...(!isOwnGoal && (g.assistPlayerId===null || (typeof g.assistPlayerId==='string' && g.assistPlayerId)) ? {assistPlayerId:g.assistPlayerId} : {}),
                 isOwnGoal,
+                ...(!isOwnGoal && ['normal','penalty','freekick'].includes(g.goalType) ? {goalType:g.goalType} : {}),
                 ...preserveEventTime(g)
             };
         }
@@ -757,7 +760,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -2075,11 +2078,17 @@
                 const pool=adminDraft.players.filter(p=>p.teamId===poolTeamId&&(!p.isLeft||p.id===goalEdit?.playerId));
                 if(!pool.some(p=>p.id===goalForm.playerId))goalForm.playerId='';
                 const assistPool=adminDraft.players.filter(p=>p.teamId===goalBuilderTeamId&&p.id!==goalForm.playerId&&(!p.isLeft||p.id===goalForm.assist));
-                if(goalForm.assist&&goalForm.assist!==':none'&&!assistPool.some(p=>p.id===goalForm.assist))goalForm.assist='';
+                const specialAssist = goalForm.assist === ':none' ||
+                    (serverGoalTypeVersion === 1 && [':penalty', ':freekick'].includes(goalForm.assist));
+                if (goalForm.assist && !specialAssist && !assistPool.some(p => p.id === goalForm.assist)) {
+                    goalForm.assist = '';
+                    goalForm.assistChanged = true;
+                }
                 formHtml=`<div class="v5-goal-form" id="v5GoalForm"><div class="flex justify-between items-center"><strong class="text-brand-400 text-sm">${goalEdit?'Гоол засах':(m.goals.length+1)+'-р гоол нэмэх'}</strong><button type="button" onclick="cancelGoalEdit()" class="text-slate-400 px-2" aria-label="Болих">✕</button></div>
                 <label>Гоол нэмэгдэх баг</label><div class="grid grid-cols-2 gap-2">${[home,away].map(t=>`<button type="button" onclick="setGoalBuilderTeam('${t.id}')" class="rounded-xl border px-2 text-xs font-bold ${goalBuilderTeamId===t.id?'bg-brand-500/20 text-brand-400 border-brand-500':'bg-[#142237] border-white/[0.08] text-slate-300'}">${esc(t.emoji)} ${esc(t.name)}</button>`).join('')}</div>
                 <label for="goalBuilderPlayerSelect">⚽ Гоол оруулсан тоглогч</label><select id="goalBuilderPlayerSelect" class="v5-select" onchange="setGoalBuilderPlayer(this.value)"><option value="">Тоглогч сонгох</option>${pool.map(p=>`<option value="${esc(p.id)}" ${p.id===goalForm.playerId?'selected':''}>#${esc(p.number)} ${esc(p.name)}</option>`).join('')}</select>
-                <label for="goalBuilderAssistSelect">Ассист өгсөн тоглогч</label><select id="goalBuilderAssistSelect" class="v5-select" onchange="setGoalBuilderAssist(this.value)" ${goalBuilderOwnGoal||serverAssistVersion!==1?'disabled':''}><option value="" ${goalForm.assist===''?'selected':''}>Бүртгээгүй</option><option value=":none" ${goalForm.assist===':none'?'selected':''}>Ассистгүй</option>${assistPool.map(p=>`<option value="${esc(p.id)}" ${p.id===goalForm.assist?'selected':''}>#${esc(p.number)} ${esc(p.name)}</option>`).join('')}</select>
+                <label for="goalBuilderAssistSelect">Ассист &amp; Гоолийн төрөл</label><select id="goalBuilderAssistSelect" class="v5-select" onchange="setGoalBuilderAssist(this.value)" ${goalBuilderOwnGoal||serverAssistVersion!==1?'disabled':''}><option value="" ${goalForm.assist===''?'selected':''}>Бүртгээгүй</option><option value=":none" ${goalForm.assist===':none'?'selected':''}>Ассистгүй</option>${serverGoalTypeVersion===1 ?
+                `<option value=":penalty" ${goalForm.assist===':penalty'?'selected':''}>Penalty</option><option value=":freekick" ${goalForm.assist===':freekick'?'selected':''}>Freekick</option>` : ''}${assistPool.map(p=>`<option value="${esc(p.id)}" ${p.id===goalForm.assist?'selected':''}>#${esc(p.number)} ${esc(p.name)}</option>`).join('')}</select>
                 ${serverAssistVersion!==1?'<p class="text-xs text-amber-400">Ассистын бүртгэлийг идэвхжүүлэхэд Code.gs V2.8 Deploy хийнэ үү.</p>':''}
                 <label class="flex items-center gap-2"><input type="checkbox" ${goalBuilderOwnGoal?'checked':''} onchange="setGoalBuilderOwnGoal(this.checked)"> Авто гоол</label>
                 ${eventTimeFields(goalForm,m,'goal')}
@@ -2158,14 +2167,17 @@
         function editSequentialGoal(idx) {
             const m=getDraftMatch(),g=m?.goals[idx];if(!g)return;
             goalEdit={matchId:m.id,goalId:g.id,playerId:g.playerId};goalBuilderTeamId=g.creditedTeamId;goalBuilderOwnGoal=!!g.isOwnGoal;
-            goalForm={matchId:m.id,playerId:g.playerId,assist:g.assistPlayerId===null?':none':g.assistPlayerId||'',position:idx,...preserveEventTime(g)};
+            goalForm={matchId:m.id,playerId:g.playerId,assist:['penalty','freekick'].includes(g.goalType)?':'+g.goalType:g.assistPlayerId===null?':none':g.assistPlayerId||'',position:idx,
+                goalType:g.goalType,assistChanged:false,...preserveEventTime(g)};
             renderAdminMatchEditor();document.getElementById('v5GoalForm')?.scrollIntoView({block:'nearest',behavior:'smooth'});
         }
         function cancelGoalEdit(){goalEdit=null;goalForm=null;goalBuilderOwnGoal=false;renderAdminMatchEditor();}
-        function setGoalBuilderTeam(teamId){if(!goalForm)return;goalBuilderTeamId=teamId;goalForm.playerId='';goalForm.assist='';renderAdminMatchEditor();}
-        function setGoalBuilderOwnGoal(checked){if(!goalForm)return;goalBuilderOwnGoal=!!checked;goalForm.playerId='';goalForm.assist='';renderAdminMatchEditor();}
-        function setGoalBuilderPlayer(value){if(!goalForm)return;goalForm.playerId=value;if(goalForm.assist===value)goalForm.assist='';renderAdminMatchEditor();}
-        function setGoalBuilderAssist(value){if(goalForm)goalForm.assist=value;}
+        function setGoalBuilderTeam(teamId){if(!goalForm||goalBuilderTeamId===teamId)return;goalBuilderTeamId=teamId;goalForm.playerId='';setGoalBuilderAssist('');renderAdminMatchEditor();}
+        function setGoalBuilderOwnGoal(checked){if(!goalForm)return;goalBuilderOwnGoal=!!checked;goalForm.playerId='';setGoalBuilderAssist('');renderAdminMatchEditor();}
+        function setGoalBuilderPlayer(value){if(!goalForm)return;goalForm.playerId=value;if(goalForm.assist===value)setGoalBuilderAssist('');renderAdminMatchEditor();}
+        function setGoalBuilderAssist(value){
+            if(goalForm){goalForm.assist=value;goalForm.assistChanged=true;}
+        }
         function setGoalBuilderOrder(value){if(goalForm)goalForm.position=Number(value);}
 
         function applySafeTeamSwapOrReplace(m, field, newTeamId) {
@@ -2257,14 +2269,19 @@
             if (!p || p.teamId!==expected) { showToast("Гоолын баг, тоглогчийг шалгана уу.", "error"); return; }
             const editing = goalEdit && goalEdit.matchId===m.id ? m.goals.findIndex(g=>g.id===goalEdit.goalId) : -1;
             if(m.status==='postponed' && editing<0){showToast("Тоглолтын статусыг Явагдаж байна болгож байж шинэ гоол нэмнэ үү.","warning");return;}
-            const assist=goalBuilderOwnGoal?'':goalForm.assist;
+            const selected=goalBuilderOwnGoal?'':goalForm.assist;
+            const setPiece=selected===':penalty'||selected===':freekick';
+            if(setPiece && serverGoalTypeVersion!==1){showToast('Гоолын төрөл бүртгэхэд Backend V3.1 шаардлагатай.','warning');return;}
+            const assist=setPiece?':none':selected;
+            const goalType=goalBuilderOwnGoal||serverGoalTypeVersion!==1?'':setPiece?selected.slice(1):
+                editing>=0&&!goalForm.assistChanged?goalForm.goalType:(selected?'normal':'');
             if(assist && serverAssistVersion!==1){showToast('Code.gs V2.8 Deploy хийнэ үү.','error');return;}
             if(assist && assist!==':none') {const a=getPlayerById(assist,adminDraft);if(!a||a.id===playerId||a.teamId!==goalBuilderTeamId){showToast('Ассист өгсөн тоглогчийг шалгана уу.','error');return;}}
             if(matchLocked(m))return;
             const eventTime=eventTimePayload(goalForm,m);
             if(!eventTime)return;
             const position=goalForm.position;
-            const record = {id:editing>=0?m.goals[editing].id:`goal_${Date.now()}_${Math.random().toString(36).slice(2,10)}`,creditedTeamId:goalBuilderTeamId,playerId,isOwnGoal:goalBuilderOwnGoal,...eventTime,...(assist?{assistPlayerId:assist===':none'?null:assist}:{})};
+            const record = {id:editing>=0?m.goals[editing].id:`goal_${Date.now()}_${Math.random().toString(36).slice(2,10)}`,creditedTeamId:goalBuilderTeamId,playerId,isOwnGoal:goalBuilderOwnGoal,...eventTime,...(goalType?{goalType}:{}),...(assist?{assistPlayerId:assist===':none'?null:assist}:{})};
             const apply = () => {
                 if (m.status === "upcoming") m.status = "live";
                 if (editing>=0){m.goals.splice(editing,1);m.goals.splice(Math.max(0,Math.min(m.goals.length,position)),0,record);} else m.goals.push(record);
@@ -4050,7 +4067,8 @@ function validateRichBody(input) {
             (m.finishedAt != null || m.status === 'finished') &&
             (!Number.isSafeInteger(m.finishedAt) || serverNow() >= m.finishedAt + scoreWindow);
 
-        const goalTypeLabel = goal => goal.isOwnGoal ? 'Авто гоол' : '';
+        const goalTypeLabel = goal => goal.isOwnGoal ? 'Авто гоол' :
+            goal.goalType==='penalty' ? 'Penalty' : goal.goalType==='freekick' ? 'Freekick' : '';
         const scoreText = score => score ? score.join('–') : '—';
 
         function matchDetailsV51(match) {
@@ -4087,12 +4105,17 @@ function validateRichBody(input) {
             const unknown='Бүртгэлгүй';
             const sides=report.teamStats;
             const recorded=(value,complete)=>complete ? value : value ? value+' · Дутуу' : unknown;
-            const untypedGoalCount=side=>report.scoreMatchesEvents && report.score[side]===sides[side].ownGoals ? 0 : unknown;
+            const goalTypeCount=(kind,side)=>{
+                const team=side===0?report.homeTeam:report.awayTeam;
+                const goals=report.goals.filter(goal=>goal.team?.id===team.id);
+                return recorded(goals.filter(goal=>goal.goalType===kind).length,
+                    report.scoreMatchesEvents && goals.every(goal=>goal.goalType!=='unknown'));
+            };
             const rows=[
                 ['Гоол',...report.score],
                 ['Ассист',...sides.map(side=>recorded(side.assists,report.scoreMatchesEvents && !side.missingAssists))],
-                ['Penalty гоол',untypedGoalCount(0),untypedGoalCount(1)],
-                ['Freekick гоол',untypedGoalCount(0),untypedGoalCount(1)],
+                ['Penalty гоол',goalTypeCount('penalty',0),goalTypeCount('penalty',1)],
+                ['Freekick гоол',goalTypeCount('freekick',0),goalTypeCount('freekick',1)],
                 ['Авто гоолоор авсан оноо',...sides.map(side=>recorded(side.ownGoals,report.scoreMatchesEvents))],
                 ['Шар карт',...sides.map(side=>side.yellow || unknown)],
                 ['Улаан карт',...sides.map(side=>side.red || unknown)]

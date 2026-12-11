@@ -79,13 +79,16 @@ var SuuV51 = (() => {
                 if (g.half === 1 || g.half === 2) periodScores[g.half - 1][side]++;
             }
             const scorer = athlete(g.playerId);
-            const assister = players.get(g.assistPlayerId);
+            const goalType = g.isOwnGoal ? 'own_goal' :
+                ['normal','penalty','freekick'].includes(g.goalType) ? g.goalType : 'unknown';
+            const setPiece = goalType === 'penalty' || goalType === 'freekick';
+            const assister = setPiece ? null : players.get(g.assistPlayerId);
             const validAssist = assister && assister.id !== g.playerId && assister.teamId === g.creditedTeamId;
             if (g.isOwnGoal) { scorer.ownGoals++; if (side >= 0) teamStats[side].ownGoals++; }
             else if (side >= 0) {
                 scorer.goals++;
                 if (validAssist) { athlete(assister.id).assists++; teamStats[side].assists++; }
-                else if (g.assistPlayerId !== null) teamStats[side].missingAssists++;
+                else if (!setPiece && g.assistPlayerId !== null) teamStats[side].missingAssists++;
             }
             const after = Math.sign(running[0] - running[1]);
             const leader = after === 0 ? -1 : after > 0 ? 0 : 1;
@@ -96,9 +99,9 @@ var SuuV51 = (() => {
             }
             const entry = {
                 type: 'goal', id: g.id, order: index + 1, team: teams.get(g.creditedTeamId) ?? null,
-                player: scorer.player, isOwnGoal: Boolean(g.isOwnGoal), score: complete ? [...running] : null,
+                player: scorer.player, isOwnGoal: Boolean(g.isOwnGoal), goalType, score: complete ? [...running] : null,
                 assist: g.isOwnGoal ? { status: 'notApplicable' } : validAssist ? { status: 'recorded', player: assister } :
-                    { status: g.assistPlayerId === null ? 'none' : 'missing' }, ...eventTime(g)
+                    { status: setPiece || g.assistPlayerId === null ? 'none' : 'missing' }, ...eventTime(g)
             };
             if (complete && before && !after) {
                 equalizers.push(entry);
