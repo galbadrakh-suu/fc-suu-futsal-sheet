@@ -3438,30 +3438,76 @@ function validateRichBody(input) {
         }
         function newsImageMarkup(a,img,admin=false,cover=false){
             if(!newsValidId(a.id)||!newsValidId(img?.id))return '';
-            return `<div class="news-photo ${cover?'news-cover':''}"><img data-news-article="${esc(a.id)}" data-news-image="${esc(img.id)}" data-news-admin="${admin?'1':'0'}" alt="${esc(img.name||'Тоглолтын зураг')}" hidden><span class="news-photo-label">Зураг ачаалж байна…</span></div>`;
+            const version = `${a.revision}-${a.updatedAt}`;
+            const staticCover = !admin && a.status === 'published' && a.images?.[0]?.id === img.id &&
+                newsShareId(a.id) && /^img_[A-Za-z0-9_-]+$/.test(img.id) && /^\d+-\d+$/.test(version);
+            return `<div class="news-photo ${cover?'news-cover':''}"><img data-news-article="${esc(a.id)}" data-news-image="${esc(img.id)}" data-news-admin="${admin?'1':'0'}" data-news-version="${esc(version)}"${staticCover?' data-news-static="1"':''} decoding="async" alt="${esc(img.name||'Тоглолтын зураг')}" hidden><span class="news-photo-label">Зураг ачаалж байна…</span></div>`;
+        }
+        function cacheNewsImage(key, src) {
+            if (!newsImageCache.has(key) && newsImageCache.size >= 24) newsImageCache.delete(newsImageCache.keys().next().value);
+            newsImageCache.set(key, src);
         }
         function mountNewsImages(root){
             if(!root)return;
             const load=async img=>{
                 if(img.dataset.loading)return;img.dataset.loading='1';
                 const article=img.dataset.newsArticle,image=img.dataset.newsImage,admin=img.dataset.newsAdmin==='1';
-                const key=(admin?'admin:':'public:')+article+'/'+image;
+                const version = img.dataset.newsVersion;
+                const key = (admin?'admin:':'public:')+article+'/'+image+'/'+version;
+                const display = src => new Promise(resolve => {
+                    if(!img.isConnected){resolve(false);return;}
+                    img.onload = () => {
+                        img.hidden = false;
+                        img.nextElementSibling.hidden = true;
+                        resolve(true);
+                    };
+                    img.onerror = () => resolve(false);
+                    img.src = src;
+                });
                 try {
-                    let src=newsImageCache.get(key);
-                    if(!src){
-                        if(!newsImageJobs.has(key))newsImageJobs.set(key,(async()=>{
-                            const r=admin?requireOk(await apiRequest('newsImageAdmin',{article,image})):await newsPublicRequest({newsImage:'1',article,image});
-                            if(r.mime!=='image/jpeg'||typeof r.base64!=='string'||r.base64.length>540000||!/^[A-Za-z0-9+/]+={0,2}$/.test(r.base64))throw new Error('Invalid image');
-                            const value='data:image/jpeg;base64,'+r.base64;
-                            if(!admin){if(newsImageCache.size>=24)newsImageCache.delete(newsImageCache.keys().next().value);newsImageCache.set(key,value);}
-                            return value;
-                        })().finally(()=>newsImageJobs.delete(key)));
-                        src=await newsImageJobs.get(key);
+                    let src = newsImageCache.get(key);
+                    if (src && await display(src)) return;
+                    newsImageCache.delete(key);
+                    if (img.dataset.newsStatic) {
+                        // An older share page may still exist while the new revision deploys.
+                        const shareJob = 'share/'+key;
+                        if (!newsImageJobs.has(shareJob)) {
+                            const url = NEWS_SHARE_ORIGIN+'/news/'+article+'.html';
+                            const candidate = NEWS_SHARE_ORIGIN+'/news/'+article+'/cover-'+image+'.jpg';
+                            const check = (async () => {
+                                try {
+                                    const response = await fetch(url+'?suu_rev='+version, { credentials:'omit', signal:AbortSignal.timeout(2500) });
+                                    if (!response.ok) return null;
+                                    const head = new DOMParser().parseFromString(await response.text(), 'text/html');
+                                    return head.querySelector('meta[name="suu-news-version"]')?.content === version &&
+                                        head.querySelector('meta[name="suu-share-format"]')?.content === '1' &&
+                                        head.querySelector('meta[property="og:url"]')?.content === url &&
+                                        head.querySelector('meta[property="og:image"]')?.content === candidate ? candidate : null;
+                                } catch (_) { return null; }
+                            })().finally(() => newsImageJobs.delete(shareJob));
+                            newsImageJobs.set(shareJob, check);
+                        }
+                        const candidate = await newsImageJobs.get(shareJob);
+                        if (!img.isConnected) return;
+                        if (candidate && await display(candidate)) {
+                            cacheNewsImage(key, candidate);
+                            return;
+                        }
                     }
-                    if(!img.isConnected)return;
-                    img.onload=()=>{img.hidden=false;img.nextElementSibling.hidden=true;};
-                    img.onerror=()=>{img.hidden=true;img.nextElementSibling.textContent='Зураг нээгдсэнгүй.';};
-                    img.src=src;
+                    if (!img.isConnected) return;
+                    src = newsImageCache.get(key);
+                    if (!src) {
+                        if (!newsImageJobs.has(key)) newsImageJobs.set(key, (async () => {
+                            const r = admin ? requireOk(await apiRequest('newsImageAdmin',{article,image})) :
+                                await newsPublicRequest({newsImage:'1',article,image});
+                            if(r.mime!=='image/jpeg'||typeof r.base64!=='string'||r.base64.length>540000||!/^[A-Za-z0-9+/]+={0,2}$/.test(r.base64))throw new Error('Invalid image');
+                            const value = 'data:image/jpeg;base64,'+r.base64;
+                            if (!admin) cacheNewsImage(key, value);
+                            return value;
+                        })().finally(() => newsImageJobs.delete(key)));
+                        src = await newsImageJobs.get(key);
+                    }
+                    if (!await display(src) && img.isConnected) img.nextElementSibling.textContent = 'Зураг нээгдсэнгүй.';
                 }catch(e){if(img.isConnected)img.nextElementSibling.textContent='Зураг татагдсангүй.';}
             };
             newsPhotoObservers.get(root)?.disconnect();

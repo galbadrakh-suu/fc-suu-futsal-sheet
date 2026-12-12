@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() {
+      return get(/databases/$(database)/documents/adminRoles/$(request.auth.uid)).data.role;
+    }
+    function superAdmin() { return signedIn() && role() == 'superadmin'; }
+    match /league/public {
+      allow get: if true;
+    }
+    match /adminRoles/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+    match /newsDrafts/{id} {
+      allow read, write: if superAdmin();
+    }
+    match /archives/{id} {
+      allow read: if superAdmin();
+    }
+    match /devMatches/{id} {
+      allow get, list: if true;
+    }
+    match /devMatchArchives/{id} {
+      allow read: if superAdmin();
+    }
+    match /matches/{id} {
+      allow get, list: if true;
+    }
+  }
+}
