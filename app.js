@@ -626,7 +626,7 @@
         }
 
         // 6. GOOGLE SHEETS API: server-side authorization and revision checks
-        function applyServerState(data) {
+        function applyServerState(data, cacheKey = LOCAL_STORAGE_KEY) {
             if (!data || ![data.teams,data.players,data.rounds,data.matches].every(Array.isArray) || !Number.isInteger(data.revision) || data.revision < 1) throw new Error("Мэдээллийн сан бэлэн биш байна. setupLeague ажиллуулна уу.");
             if (synced && data.revision < appState.revision) return false;
             appState = normalizeState(data);
@@ -635,7 +635,7 @@
             if (selectedRoundFilter !== "ALL" && !appState.rounds.some(r => String(r.round) === selectedRoundFilter)) {
                 selectedRoundFilter = "ALL";
             }
-            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (_) { /* server remains authoritative */ }
+            try { localStorage.setItem(cacheKey, JSON.stringify(appState)); } catch (_) { /* server remains authoritative */ }
             renderAllViews();
             return true;
         }
@@ -651,6 +651,65 @@
             populateAdminMatchSelectors(preferredMatchId);
             refreshOpenAdminViews();
         }
+        let hybridRead;
+        let hybridWasUsed = false;
+        const hybridCacheKey = 'fc_suu_hybrid_public_v1';
+
+        function refreshPublicAuxiliary() {
+            if (activeMainTab === 'media') refreshPublicMedia();
+            if (['news', 'schedule', 'home'].includes(activeMainTab)) refreshPublicNews();
+        }
+
+        function refreshLeagueConnection() {
+            if (!isAdminPage && hybridRead?.active) {
+                refreshPublicAuxiliary();
+                return;
+            }
+            return refreshFromSheets();
+        }
+
+        async function startPublicRead() {
+            if (isAdminPage) return false;
+            let loadTimer;
+            try {
+                const loaded = await Promise.race([
+                    import('./hybrid-config.mjs').then(async ({hybridEnvironments}) =>
+                        Object.values(hybridEnvironments).some(config => config.enabled) ?
+                            {hybridEnvironments, ...await import('./hybrid-public.mjs')} : null),
+                    new Promise(resolve => { loadTimer = setTimeout(() => resolve(null), 1500); })
+                ]);
+                const config = loaded?.selectPublicConfig(loaded.hybridEnvironments, location.hostname);
+                if (!loaded || !config) return false;
+                const {startPublicFeed, openFirebasePublic} = loaded;
+                try {
+                    const saved = JSON.parse(localStorage.getItem(hybridCacheKey) || 'null');
+                    if (saved && saved.revision >= appState.revision && applyServerState(saved, hybridCacheKey)) {
+                        hybridWasUsed = true;
+                        document.body.dataset.publicSource = 'stale';
+                        setConnectionIndicator(false, 'Firebase-ийн холболтыг шалгаж байна.');
+                    }
+                } catch (_) { /* cache may be missing or out of date */ }
+                hybridRead = startPublicFeed({
+                    connect: () => openFirebasePublic(config),
+                    apply: data => {
+                        hybridWasUsed = true;
+                        document.body.dataset.publicSource = 'firebase';
+                        serverApiVersion = 2;
+                        serverMediaVersion = 1;
+                        applyServerState(data, hybridCacheKey);
+                        const badge = document.getElementById('syncStatusBadge');
+                        if (badge) badge.title = 'Firebase-ийн нийтийн өгөгдөл';
+                        refreshPublicAuxiliary();
+                    },
+                    fallback: () => { void refreshFromSheets(); },
+                    revision: () => appState.revision
+                });
+                window.addEventListener('pagehide', () => hybridRead.close(), {once: true});
+                return await hybridRead.initialized;
+            } catch (_) { return false; }
+            finally { clearTimeout(loadTimer); }
+        }
+
         async function refreshFromSheets() {
             if (pollBusy || saving || timerBusy) return;
             const epoch = syncEpoch;
@@ -660,7 +719,12 @@
                 if (saving || timerBusy || epoch !== syncEpoch) return; // Ignore reads started before a write.
                 if (Number(r.apiVersion) !== 2) throw new Error("Code.gs V2-г Deploy → Manage deployments → New version хийж нийтэлнэ үү.");
                 if (!r.data || !Number.isInteger(r.data.revision) || r.data.revision<1) throw new Error("Мэдээллийн сан хоосон эсвэл бүтэц нь буруу байна. setupLeague ажилласан эсэхийг шалгана уу.");
-                if (!synced || Number(r.data.revision) > Number(appState.revision)) {
+                const returningToSheets = !isAdminPage && hybridWasUsed && document.body.dataset.publicSource !== 'sheets';
+                if (!isAdminPage) {
+                    if (hybridWasUsed && r.data.revision < appState.revision) throw new Error('Sheets-ийн revision хоцорсон.');
+                    document.body.dataset.publicSource = 'sheets';
+                }
+                if (returningToSheets || !synced || Number(r.data.revision) > Number(appState.revision)) {
                     const selected = document.getElementById("admMatchSelect")?.value;
                     applyServerState(r.data);
                     if (adminDraft && !hasUnsavedChanges && !goalForm && !goalEdit && !cardForm) resetDraftFromServer(selected);
@@ -668,18 +732,18 @@
                 updateEditorLockBanner(r.lock);
                 setConnectionIndicator(true);
             } catch (err) {
-                if (epoch === syncEpoch && !saving) setConnectionIndicator(false, err.message || "Сервер хариу өгсөнгүй.");
+                if (epoch === syncEpoch && !saving) {
+                    if (!isAdminPage) document.body.dataset.publicSource = 'stale';
+                    setConnectionIndicator(false, err.message || 'Сервер хариу өгсөнгүй.');
+                }
                 console.warn("Sheets sync:", err.message);
             } finally {
                 pollBusy = false;
-                if(!isAdminPage){
-                    if(activeMainTab==='media')refreshPublicMedia();
-                    if(['news','schedule','home'].includes(activeMainTab))refreshPublicNews();
-                }
+                if (!isAdminPage) refreshPublicAuxiliary();
             }
         }
         async function initSheetsConnection() {
-            await refreshFromSheets();
+            if (!await startPublicRead()) await refreshFromSheets();
             try {
                 const saved = JSON.parse(sessionStorage.getItem(SESSION_AUTH_KEY) || "null");
                 if (saved?.token) {
@@ -691,8 +755,8 @@
                 }
             } catch (_) { sessionStorage.removeItem(SESSION_AUTH_KEY); }
             checkHashRoute();
-            pollTimer = setInterval(() => { if (!document.hidden) refreshFromSheets(); }, POLL_INTERVAL + Math.floor(Math.random()*5000));
-            document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFromSheets(); });
+            pollTimer = setInterval(() => { if (!document.hidden) refreshLeagueConnection(); }, POLL_INTERVAL + Math.floor(Math.random()*5000));
+            document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLeagueConnection(); });
         }
         async function publishEditorLock(active = true) {
             if (!currentUser) return;
@@ -4069,10 +4133,14 @@ function validateRichBody(input) {
             const clock=match.clock;
             const phases={first:'I хагас',interval:'Завсарлага',second:'II хагас',finished:'Таймер дууссан'};
             const parts=[phases[clock.phase], 'хагас '+SuuV51.clockText(clock.halfSeconds)];
-            if(['first','second'].includes(clock.phase))parts.push(
+            const publicTick = !isAdminPage && hybridWasUsed && match.status === 'live' &&
+                clock.runningSince != null && ['first', 'second'].includes(clock.phase);
+            if(!publicTick && ['first','second'].includes(clock.phase))parts.push(
                 (clock.runningSince==null?'түр зогссон':'татсан үеийн үлдсэн цаг')+' '+SuuV51.clockText(SuuV51.remaining(clock,serverNow())));
             if(report.playedSeconds!=null)parts.push('тоглосон '+SuuV51.clockText(report.playedSeconds));
-            return '<p class="match-report-note">'+esc(parts.filter(Boolean).join(' · '))+'</p>';
+            const ticker = publicTick ? ' · Үлдсэн цаг <span data-public-match-clock="' + esc(match.id) + '">' +
+                SuuV51.clockText(SuuV51.remaining(clock,serverNow())) + '</span>' : '';
+            return '<p class="match-report-note">' + esc(parts.filter(Boolean).join(' · ')) + ticker + '</p>';
         }
 
         function matchOverview(report) {
@@ -4629,6 +4697,13 @@ function validateRichBody(input) {
         }else if(LEGACY_ADMIN_HASH.test(location.hash)){
             checkHashRoute();
         }else{
+            setInterval(() => {
+                if (!hybridWasUsed || document.hidden || document.body.dataset.publicSource === 'stale') return;
+                for (const item of document.querySelectorAll('[data-public-match-clock]')) {
+                    const clock = appState.matches.find(match => match.id === item.dataset.publicMatchClock)?.clock;
+                    if (clock) item.textContent = SuuV51.clockText(SuuV51.remaining(clock,serverNow()));
+                }
+            }, 1000);
             mobileScheduleMedia.addEventListener("change",()=>{expandedMatchId=null;renderScheduleTab();});
             renderAllViews();
             checkHashRoute();
