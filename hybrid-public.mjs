@@ -27,6 +27,26 @@ export function selectPublicConfig(environments, hostname) {
     return {projectId: firebase.projectId, appId: firebase.appId, apiKey: firebase.apiKey};
 }
 
+export async function readProductionLeague(config, {fetcher = fetch, now = Date.now} = {}) {
+    if (config?.enabled !== true || !Number.isSafeInteger(config.estimatedPageLoads) ||
+        config.estimatedPageLoads < 1 || !Number.isSafeInteger(config.otherDailyReads) ||
+        config.otherDailyReads < 0 || config.estimatedPageLoads + config.otherDailyReads > dailyReadBudget) return null;
+
+    const response = await fetcher('https://firestore.googleapis.com/v1/projects/suu-fc-production/databases/(default)/documents/public/league',
+        {signal: AbortSignal.timeout(1500), credentials: 'omit', redirect: 'error'});
+    if (!response.ok) return null;
+    const {fields} = await response.json();
+    const revision = Number(fields?.revision?.integerValue);
+    const publishedAt = Number(fields?.publishedAt?.integerValue);
+    const age = now() - publishedAt;
+    if (!Number.isSafeInteger(revision) || revision < 1 || !Number.isSafeInteger(publishedAt) ||
+        age < -30000 || age >= idleMaxAgeMs) return null;
+    const data = JSON.parse(fields.payload.stringValue);
+    const {teams, players, rounds, prizes, settings} = data;
+    if (![teams, players, rounds].every(Array.isArray)) return null;
+    return {revision, league: {teams, players, rounds, prizes, settings}};
+}
+
 export function startPublicFeed({connect, apply, fallback, revision, now = Date.now,
     setTimer = setTimeout, clearTimer = clearTimeout}) {
     let stopped = false, ready = false, unsubscribe, timer, sequence = 0;

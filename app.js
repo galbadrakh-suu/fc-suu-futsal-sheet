@@ -668,6 +668,28 @@
             return refreshFromSheets();
         }
 
+        async function warmProductionLeague() {
+            try {
+                const {hybridEnvironments} = await import('./hybrid-config.mjs');
+                const config = hybridEnvironments.production;
+                if (!config.enabled || synced) return;
+                const {readProductionLeague} = await import('./hybrid-public.mjs');
+                const snapshot = await readProductionLeague(config);
+                if (!snapshot || synced || snapshot.revision < appState.revision) return;
+
+                const {teams, players, rounds, prizes, settings} = normalizeState({...appState, ...snapshot.league});
+                const teamIds = new Set(teams.map(team => team.id));
+                const roundIds = new Set(rounds.map(round => String(round.round)));
+                if (appState.matches.some(match => !teamIds.has(match.homeTeamId) ||
+                    !teamIds.has(match.awayTeamId) || !roundIds.has(String(match.round)))) return;
+
+                // Sheets owns matches, clocks, scores, connection status, and the confirmed revision.
+                appState = {...appState, teams, players, rounds, prizes, settings};
+                document.body.dataset.leagueSource = 'firebase';
+                renderAllViews();
+            } catch (_) { /* Keep the active Sheets request and its normal retry path. */ }
+        }
+
         async function startPublicRead() {
             if (isAdminPage) return false;
             let loadTimer;
@@ -723,6 +745,7 @@
                 if (!isAdminPage) {
                     if (hybridWasUsed && r.data.revision < appState.revision) throw new Error('Sheets-ийн revision хоцорсон.');
                     document.body.dataset.publicSource = 'sheets';
+                    delete document.body.dataset.leagueSource;
                 }
                 if (returningToSheets || !synced || Number(r.data.revision) > Number(appState.revision)) {
                     const selected = document.getElementById("admMatchSelect")?.value;
@@ -743,7 +766,12 @@
             }
         }
         async function initSheetsConnection() {
-            if (!await startPublicRead()) await refreshFromSheets();
+            if (!isAdminPage && location.hostname === 'football.suu.mn') {
+                void warmProductionLeague();
+                await refreshFromSheets();
+            } else if (!await startPublicRead()) {
+                await refreshFromSheets();
+            }
             try {
                 const saved = JSON.parse(sessionStorage.getItem(SESSION_AUTH_KEY) || "null");
                 if (saved?.token) {
