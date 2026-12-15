@@ -653,6 +653,7 @@
         }
         let hybridRead;
         let hybridWasUsed = false;
+        let publicClockNeedsRead = true, publicClockTime;
         const hybridCacheKey = 'fc_suu_hybrid_public_v1';
 
         function refreshPublicAuxiliary() {
@@ -745,6 +746,7 @@
                 if (!isAdminPage) {
                     if (hybridWasUsed && r.data.revision < appState.revision) throw new Error('Sheets-ийн revision хоцорсон.');
                     document.body.dataset.publicSource = 'sheets';
+                    publicClockNeedsRead = document.hidden || !navigator.onLine || r.data.revision < appState.revision;
                     delete document.body.dataset.leagueSource;
                 }
                 if (returningToSheets || !synced || Number(r.data.revision) > Number(appState.revision)) {
@@ -754,6 +756,7 @@
                 }
                 updateEditorLockBanner(r.lock);
                 setConnectionIndicator(true);
+                if (!isAdminPage) tickPublicMatchClocks();
             } catch (err) {
                 if (epoch === syncEpoch && !saving) {
                     if (!isAdminPage) document.body.dataset.publicSource = 'stale';
@@ -784,7 +787,10 @@
             } catch (_) { sessionStorage.removeItem(SESSION_AUTH_KEY); }
             checkHashRoute();
             pollTimer = setInterval(() => { if (!document.hidden) refreshLeagueConnection(); }, POLL_INTERVAL + Math.floor(Math.random()*5000));
-            document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLeagueConnection(); });
+            document.addEventListener("visibilitychange", () => {
+                if (!isAdminPage && document.body.dataset.publicSource === 'sheets') publicClockNeedsRead = true;
+                if (!document.hidden) refreshLeagueConnection();
+            });
         }
         async function publishEditorLock(active = true) {
             if (!currentUser) return;
@@ -4111,6 +4117,12 @@ function validateRichBody(input) {
         });
 
         let timerBusy = false, timerRequest = null, pendingMatchClock = null, cardForm = null;
+        let pendingTimerCommand = '';
+        const timerPendingLabels = {
+            halfTime: 'Завсарлагыг баталгаажуулж байна…',
+            secondHalf: 'Хоёрдугаар хагасыг баталгаажуулж байна…',
+            finish: 'Тоглолт дууссаныг баталгаажуулж байна…'
+        };
         let timerSound, timerTone;
         const timerAudioPref = 'fc_suu_timer_sound_v1';
         const timerAlerts = new Set();
@@ -4157,17 +4169,37 @@ function validateRichBody(input) {
             return `<div class="match-report">${sections}${adminLink}</div>`;
         }
 
+        function canTickPublicClock() {
+            const source = document.body.dataset.publicSource;
+            return !document.hidden && navigator.onLine && (source === 'firebase' ||
+                (source === 'sheets' && !publicClockNeedsRead));
+        }
+
+        function tickPublicMatchClocks() {
+            if (!canTickPublicClock()) return;
+            publicClockTime = serverNow();
+            for (const item of document.querySelectorAll('[data-public-match-clock]')) {
+                const clock = appState.matches.find(match => match.id === item.dataset.publicMatchClock)?.clock;
+                if (clock) item.textContent = SuuV51.clockText(SuuV51.remaining(clock,publicClockTime));
+            }
+        }
+
         function matchClockSummary(match,report) {
             const clock=match.clock;
             const phases={first:'I хагас',interval:'Завсарлага',second:'II хагас',finished:'Таймер дууссан'};
             const parts=[phases[clock.phase], 'хагас '+SuuV51.clockText(clock.halfSeconds)];
-            const publicTick = !isAdminPage && hybridWasUsed && match.status === 'live' &&
+            const publicTick = !isAdminPage && match.status === 'live' &&
                 clock.runningSince != null && ['first', 'second'].includes(clock.phase);
             if(!publicTick && ['first','second'].includes(clock.phase))parts.push(
                 (clock.runningSince==null?'түр зогссон':'татсан үеийн үлдсэн цаг')+' '+SuuV51.clockText(SuuV51.remaining(clock,serverNow())));
             if(report.playedSeconds!=null)parts.push('тоглосон '+SuuV51.clockText(report.playedSeconds));
-            const ticker = publicTick ? ' · Үлдсэн цаг <span data-public-match-clock="' + esc(match.id) + '">' +
-                SuuV51.clockText(SuuV51.remaining(clock,serverNow())) + '</span>' : '';
+            let ticker = '';
+            if (publicTick) {
+                if (canTickPublicClock()) publicClockTime = serverNow();
+                const now = publicClockTime ?? (appState.updatedAt || clock.runningSince);
+                ticker = ' · Үлдсэн цаг <span data-public-match-clock="' + esc(match.id) + '">' +
+                    SuuV51.clockText(SuuV51.remaining(clock,now)) + '</span>';
+            }
             return '<p class="match-report-note">' + esc(parts.filter(Boolean).join(' · ')) + ticker + '</p>';
         }
 
@@ -4329,7 +4361,7 @@ function validateRichBody(input) {
                 '<button type="button" class="news-button" onclick="toggleTimerSound()" aria-label="' + label + '" title="' + label +
                 '" aria-pressed="' + timerSoundEnabled + '">' + (timerSoundEnabled ? '🔊' : '🔇') + '</button>' +
                 '<button type="button" class="news-button" onclick="previewTimerWhistle()" aria-label="Шүгэл урьдчилан сонсох" title="Шүгэл урьдчилан сонсох" ' + (timerSoundEnabled?'':'disabled') + '>▶</button>' +
-                '<p id="v51ClockNotice" role="status">' + (timerBusy ? 'Таймерийг синхрончилж байна…' : '') + '</p>' +
+                '<p id="v51ClockNotice" role="status">' + (timerBusy ? timerPendingLabels[pendingTimerCommand] || 'Таймерийг синхрончилж байна…' : '') + '</p>' +
                 '<div class="news-actions">' + controls + '</div></div>';
         }
 
@@ -4452,6 +4484,7 @@ function validateRichBody(input) {
             }
             unlockTimerSound();
             timerBusy = true;
+            pendingTimerCommand = command;
             syncEpoch++;
             pendingMatchClock = projectMatchClock(match,command,halfMinutes);
             renderAdminMatchEditor();
@@ -4489,6 +4522,7 @@ function validateRichBody(input) {
                 }
             } finally {
                 pendingMatchClock = null;
+                pendingTimerCommand = '';
                 timerBusy = false;
                 workspace.inert = false;
                 tabs.inert = false;
@@ -4725,13 +4759,8 @@ function validateRichBody(input) {
         }else if(LEGACY_ADMIN_HASH.test(location.hash)){
             checkHashRoute();
         }else{
-            setInterval(() => {
-                if (!hybridWasUsed || document.hidden || document.body.dataset.publicSource === 'stale') return;
-                for (const item of document.querySelectorAll('[data-public-match-clock]')) {
-                    const clock = appState.matches.find(match => match.id === item.dataset.publicMatchClock)?.clock;
-                    if (clock) item.textContent = SuuV51.clockText(SuuV51.remaining(clock,serverNow()));
-                }
-            }, 1000);
+            window.addEventListener('offline', () => { publicClockNeedsRead = true; });
+            setInterval(tickPublicMatchClocks, 1000);
             mobileScheduleMedia.addEventListener("change",()=>{expandedMatchId=null;renderScheduleTab();});
             renderAllViews();
             checkHashRoute();
