@@ -11,6 +11,7 @@
         let serverAssistVersion = 0;
         let serverGoalTypeVersion = 0;
         let serverClockVersion = 0;
+        let serverMatchQuickUpdate = false;
         let serverTimerResetVersion = 0;
         let serverMediaVersion = 0;
         let timeAnchor = null;
@@ -39,6 +40,7 @@
                 serverAssistVersion = Number(body.assistVersion || 0);
                 serverGoalTypeVersion = Number(body.goalTypeVersion || 0);
                 serverClockVersion = Number(body.matchClockVersion || 0);
+                serverMatchQuickUpdate = body.matchQuickUpdateVersion === 1;
                 serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
                 serverMediaVersion = Number(body.mediaVersion || 0);
                 if (Number.isSafeInteger(body.serverTime) && (!timeAnchor || body.serverTime >= timeAnchor.value)) {
@@ -572,11 +574,14 @@
             }, 3200);
         }
 
-        function askConfirmation(title, text, confirmLabel, onAccept, singleButton = false) {
+        function askConfirmation(title, text, confirmLabel, onAccept, singleButton = false, alternate = null) {
             document.getElementById("confirmDialogTitle").textContent = title;
             document.getElementById("confirmDialogText").textContent = text;
             const cancelBtn = document.getElementById("confirmCancelBtn");
             const acceptBtn = document.getElementById("confirmAcceptBtn");
+            const alternateBtn = document.getElementById("confirmAlternateBtn");
+            alternateBtn.classList.toggle("hidden", !alternate);
+            alternateBtn.textContent = alternate?.label || "";
             acceptBtn.textContent = confirmLabel || "Тийм";
 
             if (singleButton) {
@@ -594,6 +599,10 @@
             cancelBtn.onclick = () => {
                 modal.classList.add("hidden");
                 modal.classList.remove("flex");
+            };
+            alternateBtn.onclick = () => {
+                cancelBtn.onclick();
+                alternate?.run();
             };
             acceptBtn.onclick = () => {
                 modal.classList.add("hidden");
@@ -814,7 +823,13 @@
             try { conflictArchiveCache = requireOk(await apiRequest("archiveList")).entries || []; renderConflictArchiveList(); }
             catch (err) { showToast(err.message, "error"); }
         }
-        async function handleMasterSave(fromTimer=false) {
+        function sameMatchResult(match, previous) {
+            if (!previous) return true;
+            return ['homeScore','awayScore','goals','cards'].every(key =>
+                JSON.stringify(match[key]) === JSON.stringify(previous[key]));
+        }
+
+        async function handleMasterSave(fromTimer=false, matchDecision=null) {
             if (timerBusy && !fromTimer) return;
             if(activeAdminSubTab==='news')return saveNews();
             if(activeAdminSubTab==='media')return document.getElementById('mediaAdminForm')?.requestSubmit();
@@ -842,7 +857,27 @@
                 if (m.status === "upcoming") { m.homeScore=0; m.awayScore=0; m.goals=[]; m.cards=[]; }
             });
             const data = stripMetaForCompare(proposed), base = stripMetaForCompare(draftBaseSnapshot);
-            const signature = JSON.stringify([draftBaseRevision, data]);
+            const unfinished = fromTimer ? [] : data.matches.filter(match => {
+                const previous = base.matches.find(item => item.id === match.id);
+                return previous && previous.status !== 'finished' && ['live','finished'].includes(match.status) &&
+                    (!sameMatchResult(match, previous) || match.status === 'finished');
+            });
+            if (unfinished.length && !matchDecision) {
+                askConfirmation('Тоглолт дууссан уу?', 'Тоглолтын мэдээллийг хадгалахын өмнө төлөвийг сонгоно уу.',
+                    'Тийм, дууссан', () => handleMasterSave(false, 'finish'), false,
+                    {label:'Үгүй, үргэлжилж байгаа', run:() => handleMasterSave(false, 'continue')});
+                return;
+            }
+            const finishMatchId = matchDecision === 'finish' && unfinished.length === 1 ? unfinished[0].id : '';
+            if (matchDecision === 'finish' && (!finishMatchId || !serverMatchQuickUpdate)) {
+                showToast(!finishMatchId ? 'Тоглолт бүрийн дуусгалтыг тусад нь баталгаажуулна уу.' :
+                    'Энэ сервер тоглолтыг хадгалалттай хамт дуусгах боломжгүй байна.', 'warning');
+                return;
+            }
+            for (const match of unfinished) {
+                if (match.status === 'finished') match.status = 'live';
+            }
+            const signature = JSON.stringify([draftBaseRevision, data, finishMatchId]);
             if (lastConflictSignature === signature) {
                 showToast("Энэ хувилбар архивлагдсан. Самбараа хааж дахин нээгээд шинэ мэдээлэл дээр засна уу.", "warning"); return;
             }
@@ -858,7 +893,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, ...(finishMatchId ? {finishMatchId} : {})});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -1878,7 +1913,7 @@
                 ? "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/35"
                 : "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/35";
             roleBadge.textContent = isSuper ? "SUPER ADMIN" : "ОНООНЫ АДМИН";
-            document.getElementById("adminSubLabel").textContent = `${currentUser.displayName} (@${currentUser.username}) • Бүх өөрчлөлтийг хийж дуусаад доорх Мастер товчоор хадгална`;
+            document.getElementById("adminSubLabel").textContent = `${currentUser.displayName} (@${currentUser.username})`;
 
             if(targetMatchId || !isSuper)activeAdminSubTab='match';
 
@@ -1976,13 +2011,24 @@
             activeAdminSubTab = subId;
             renderAdminSubTabs();
             ADMIN_NAV.forEach(({id})=>document.getElementById(`aview-${id}`).classList.toggle('hidden',id!==subId));
-            if(subId==='dashboard')renderAdminDashboard();
+            const traffic = document.getElementById('trafficAdminContent');
+            traffic.hidden = currentUser.role !== 'superadmin';
+            if (subId === 'dashboard') {
+                renderAdminDashboard();
+                if (!traffic.hidden) {
+                    document.getElementById('dashboardTraffic').append(traffic);
+                    loadTrafficReport();
+                }
+            }
             if(subId==='guidelines')loadGuidelines();
             if (subId === "match") { populateAdminMatchSelectors(); }
             if (subId === "schedule") { renderAdminScheduleEditor(); }
             if(subId==='news'){renderNewsAdmin();if(!newsEditorOpen)loadNewsAdmin(true);}
             if(subId==='media'){renderMediaAdmin();loadMediaAdmin();}
-            if(subId==='traffic')loadTrafficReport();
+            if (subId === 'traffic') {
+                document.getElementById('aview-traffic').append(traffic);
+                loadTrafficReport();
+            }
             updateNewsSaveLabel();
             if (subId === "archive" && currentUser?.role === "superadmin") {
                 loadConflictArchive();
@@ -2303,7 +2349,7 @@
             } else {
                 if (field === "status" && value === "upcoming" && (m.goals.length || m.cards.length || m.homeScore || m.awayScore)) {
                     renderAdminMatchEditor();
-                    askConfirmation("Тоглолтыг товлогдсон төлөвт буцаах уу?", "Энэ тоглолтын гоол, оноо, карт draft дээр цэвэрлэгдэнэ. Мастер товч дарахаас нааш сервер өөрчлөгдөхгүй.", "Тийм, цэвэрлэх", () => {
+                    askConfirmation("Тоглолтыг товлогдсон төлөвт буцаах уу?", "Энэ тоглолтын гоол, оноо, карт draft дээр цэвэрлэгдэнэ. Хадгалах товч дарахаас нааш сервер өөрчлөгдөхгүй.", "Тийм, цэвэрлэх", () => {
                         m.status = "upcoming"; m.goals = []; m.cards = []; recalcDraftMatchScore(m);
                         markDraftDirty(true); populateAdminMatchesList(m.id); renderAdminScheduleEditor();
                     });
@@ -3036,7 +3082,7 @@
             if (!item || !item.snapshot) return;
             askConfirmation(
                 "Архивлагдсан датаг сэргээх үү?",
-                `@${item.submittedBy}-ий хадгалсан хувилбар таны Draft руу орно. Веб рүү оруулах бол дараа нь "Бүх өөрчлөлтийг хадгалах" товчийг дарна уу.`,
+                `@${item.submittedBy}-ий хадгалсан хувилбар таны Draft руу орно. Веб рүү оруулах бол дараа нь "Хадгалах" товчийг дарна уу.`,
                 "Draft руу татах",
                 () => {
                     adminDraft = normalizeState(item.snapshot);
@@ -3087,7 +3133,8 @@
             const hash=location.hash;
             const legacy=hash.match(LEGACY_ADMIN_HASH);
             if(legacy){location.replace(adminUrl(legacy[1]));return;}
-            const [part,id]=hash.slice(1).split('/');
+            const staticArticle = location.pathname.match(/^\/news\/(news_[A-Za-z0-9_-]{1,95})\.html$/);
+            const [part,id] = staticArticle ? ['news',staticArticle[1]] : hash.slice(1).split('/');
             const tab=part==='statistics'?'stats':part;
             newsDetailId=tab==='news'&&newsValidId(id)?id:'';
             if(tab==='media')mediaTab=id==='highlights'?'archive':Object.hasOwn(mediaTabs,id)?id:'live';
@@ -3144,7 +3191,7 @@
             if(!plan.ok){showToast(plan.reason,'error');return;}
             askConfirmation('12 тойрог болгох уу?', '9–12-р тойргийн 12 тоглолтыг нэмнэ. Өмнөх 8 тойрог, тоглогчид, гоол, карт хэвээр. Өдрүүд 8-р тойргоос долоо хоногоор үргэлжилж, цагийг 5–8-р тойргоос авна. Хадгалах хүртэл сервер өөрчлөгдөхгүй.', 'Нэмэх', ()=>{
                 const checked=planSeasonExtension(adminDraft); if(!checked.ok){showToast(checked.reason,'error');return;}
-                adminDraft.rounds.push(...checked.rounds);adminDraft.matches.push(...checked.matches);markDraftDirty(true);renderAdminScheduleEditor();populateAdminMatchSelectors();showToast('9–12-р тойрог нэмэгдлээ. Бүх өөрчлөлтийг хадгалах товч дарна уу.');
+                adminDraft.rounds.push(...checked.rounds);adminDraft.matches.push(...checked.matches);markDraftDirty(true);renderAdminScheduleEditor();populateAdminMatchSelectors();showToast('9–12-р тойрог нэмэгдлээ. Хадгалах товч дарна уу.');
             });
         }
         let statsView='league';
@@ -3506,7 +3553,7 @@ function validateRichBody(input) {
         const newsDate = t => t ? new Intl.DateTimeFormat('mn-MN',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Ulaanbaatar'}).format(new Date(t)) : '';
         const newsValidId = id => typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
         function newsRoute(tab,id='') {return '#'+(tab==='stats'?'statistics':tab)+(['news','media'].includes(tab)&&id?'/'+id:'');}
-        function setPublicRoute(tab,id='') {const hash=newsRoute(tab,id);if(location.hash!==hash)history.pushState(null,'',hash);}
+        function setPublicRoute(tab,id='') {const hash=newsRoute(tab,id);const url='/'+location.search+hash;if(location.pathname!=='/'||location.hash!==hash)history.pushState(null,'',url);}
         async function newsPublicRequest(params) {
             const u=new URL(API_URL);Object.entries({...params,t:Date.now()}).forEach(([k,v])=>u.searchParams.set(k,v));
             const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
@@ -3591,10 +3638,36 @@ function validateRichBody(input) {
             root.innerHTML=notice+(newsEntries.length?`<div class="news-grid">${newsEntries.map((a,i)=>`<article class="news-box news-card ${i===0?'news-feature':''}"><a href="${newsRoute('news',a.id)}" class="news-card-link" data-news-open="${esc(a.id)}">${a.images?.length?newsImageMarkup(a,a.images[0],false,true):''}<div class="news-card-text"><div class="news-meta">${esc(a.category)}${a.round?' · '+a.round+'-р тойрог':''} · ${esc(newsDate(a.publishedAt))}</div><h3>${esc(a.title)}</h3>${a.summary?`<p class="news-muted">${esc(a.summary)}</p>`:''}<span class="news-more">Дэлгэрэнгүй унших →</span></div></a></article>`).join('')}</div>`:'<div class="news-box news-muted">Одоогоор нийтэлсэн мэдээ байхгүй байна.</div>');
             mountNewsImages(root);
         }
-        function openNewsArticle(id){if(!newsValidId(id))return;newsDetailId=id;switchMainTab('news',false);setPublicRoute('news',id);window.scrollTo({top:0,behavior:'smooth'});}
+        async function openNewsArticle(id) {
+            if (!newsValidId(id)) return;
+            newsDetailId=id;
+            switchMainTab('news',false);
+            setPublicRoute('news',id);
+            window.scrollTo({top:0,behavior:'smooth'});
+            const article = newsEntries.find(item => item.id === id && item.status === 'published');
+            if (!article || !newsShareId(id)) return;
+            const path = '/news/' + id + '.html';
+            try {
+                await readPublishedNewsPage(article, new URL(path, location.origin).href, AbortSignal.timeout(5000));
+                if (activeMainTab === 'news' && newsDetailId === id && location.hash === newsRoute('news',id)) {
+                    history.replaceState(null,'',path);
+                }
+            } catch (_) {}
+        }
         const NEWS_SHARE_ORIGIN='https://football.suu.mn';
         const newsShareId=id=>typeof id==='string'&&/^news_[A-Za-z0-9_-]{1,95}$/.test(id);
         const newsShareUrl=a=>NEWS_SHARE_ORIGIN+'/news/'+a.id+'.html';
+        async function readPublishedNewsPage(article,url,signal) {
+            const res = await fetch(url,{signal,credentials:'omit',cache:'no-store'});
+            if (!res.ok) throw new Error('Pending');
+            const doc = new DOMParser().parseFromString(await res.text(),'text/html');
+            const meta = name => doc.querySelector('meta[property="' + name + '"]')?.content;
+            if (doc.querySelector('meta[name="suu-news-version"]')?.content !== article.revision + '-' + article.updatedAt ||
+                doc.querySelector('meta[name="suu-share-format"]')?.content !== '1' ||
+                meta('og:url') !== newsShareUrl(article) || !meta('og:title') || !meta('og:description') ||
+                meta('og:image:type') !== 'image/jpeg') throw new Error('Pending');
+            return doc;
+        }
         let newsShareChecking=false;
         async function putNewsClipboard(url,message){try{await navigator.clipboard.writeText(url);showToast(message,'success');}catch(_){window.prompt('Холбоосыг хуулна уу',url);}}
         async function copyNewsLink(article){
@@ -3604,10 +3677,7 @@ function validateRichBody(input) {
             newsShareChecking=true;
             showToast('Messenger холбоос бэлэн эсэхийг шалгаж байна…');
             try{
-                const res=await fetch(url+'?suu_check='+Date.now(),{signal:controller.signal,credentials:'omit',cache:'no-store'});
-                if(!res.ok)throw new Error('Pending');
-                const doc=new DOMParser().parseFromString(await res.text(),'text/html');
-                if(doc.querySelector('meta[name="suu-news-version"]')?.content!==`${a.revision}-${a.updatedAt}`||doc.querySelector('meta[property="og:url"]')?.content!==url||doc.querySelector('meta[name="suu-share-format"]')?.content!=='1')throw new Error('Pending');
+                const doc=await readPublishedNewsPage(a,url,controller.signal);
                 const cover=doc.querySelector('meta[property="og:image"]')?.content;
                 const expected=a.images?.length?NEWS_SHARE_ORIGIN+'/news/'+a.id+'/cover-'+a.images[0].id+'.jpg':NEWS_SHARE_ORIGIN+'/preview.jpg';
                 if(cover!==expected)throw new Error('Pending');
@@ -3666,7 +3736,7 @@ function validateRichBody(input) {
             initRichEditor();
             updateNewsSaveLabel();
         }
-        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else if(activeAdminSubTab==='media'){b.disabled=!mediaEditor||mediaSaving||mediaAdminLoading;b.textContent=mediaSaving?'Хадгалж байна…':'💾 LIVE тохиргоог хадгалах';}else if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges){b.disabled=true;b.textContent='Зөвхөн харах';}else{b.disabled=false;b.textContent='💾 Бүх өөрчлөлтийг хадгалах';}}
+        function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else if(activeAdminSubTab==='media'){b.disabled=!mediaEditor||mediaSaving||mediaAdminLoading;b.textContent=mediaSaving?'Хадгалж байна…':'💾 LIVE тохиргоог хадгалах';}else if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges){b.disabled=true;b.textContent='Зөвхөн харах';}else{b.disabled=false;b.textContent='Хадгалах';}}
         function selectNewsDraft(id){
             if(newsBusy||newsAdminLoading||!newsAdminReady||currentUser?.role!=='superadmin')return;
             const item=id?newsAdminEntries.find(a=>a.id===id):null;
@@ -4136,8 +4206,6 @@ function validateRichBody(input) {
             (m.finishedAt != null || m.status === 'finished') &&
             (!Number.isSafeInteger(m.finishedAt) || serverNow() >= m.finishedAt + scoreWindow);
 
-        const goalTypeLabel = goal => goal.isOwnGoal ? 'Авто гоол' :
-            goal.goalType==='penalty' ? 'Penalty' : goal.goalType==='freekick' ? 'Freekick' : '';
         const scoreText = score => score ? score.join('–') : '—';
 
         function matchTeams(home, away, center) {
@@ -4163,7 +4231,7 @@ function validateRichBody(input) {
                 ${clock && clock.phase!=='notStarted'?matchClockSummary(match,report):''}</section>`;
             const played=match.status==='live'||match.status==='finished';
             let sections=identity;
-            if(played)sections+=matchOverview(report)+goalTimeline(report)+matchExtras(state,report);
+            if(played)sections+=matchOverview(report)+goalTimeline(report)+matchCards(report);
             const adminLink=currentUser && !isAdminPage ?
                 `<a class="news-button" href="${adminUrl(match.id)}">Админ хэсэг</a>` : '';
             return `<div class="match-report">${sections}${adminLink}</div>`;
@@ -4180,79 +4248,53 @@ function validateRichBody(input) {
             publicClockTime = serverNow();
             for (const item of document.querySelectorAll('[data-public-match-clock]')) {
                 const clock = appState.matches.find(match => match.id === item.dataset.publicMatchClock)?.clock;
-                if (clock) item.textContent = SuuV51.clockText(SuuV51.remaining(clock,publicClockTime));
+                if (!clock) continue;
+                const phase = item.closest('.match-report-note').querySelector('.match-clock-phase');
+                const effective = effectiveMatchClock(clock,publicClockTime);
+                phase.textContent = effective.phase === 'interval' ? 'Завсарлага (HT)' : matchClockPhases[clock.phase];
+                item.parentElement.hidden = effective.phase === 'interval';
+                item.textContent = SuuV51.clockText(SuuV51.remaining(clock,publicClockTime));
             }
         }
 
+        const matchClockPhases = {first:'I хагас',interval:'Завсарлага (HT)',second:'II хагас',finished:'Таймер дууссан'};
         function matchClockSummary(match,report) {
             const clock=match.clock;
-            const phases={first:'I хагас',interval:'Завсарлага',second:'II хагас',finished:'Таймер дууссан'};
-            const parts=[phases[clock.phase], 'хагас '+SuuV51.clockText(clock.halfSeconds)];
+            const parts=['хагас '+SuuV51.clockText(clock.halfSeconds)];
             const publicTick = !isAdminPage && match.status === 'live' &&
                 clock.runningSince != null && ['first', 'second'].includes(clock.phase);
             if(!publicTick && ['first','second'].includes(clock.phase))parts.push(
                 (clock.runningSince==null?'түр зогссон':'татсан үеийн үлдсэн цаг')+' '+SuuV51.clockText(SuuV51.remaining(clock,serverNow())));
             if(report.playedSeconds!=null)parts.push('тоглосон '+SuuV51.clockText(report.playedSeconds));
-            let ticker = '';
+            let ticker = '', phase = clock.phase;
             if (publicTick) {
                 if (canTickPublicClock()) publicClockTime = serverNow();
                 const now = publicClockTime ?? (appState.updatedAt || clock.runningSince);
-                ticker = ' · Үлдсэн цаг <span data-public-match-clock="' + esc(match.id) + '">' +
-                    SuuV51.clockText(SuuV51.remaining(clock,now)) + '</span>';
+                phase = effectiveMatchClock(clock,now).phase;
+                ticker = '<span' + (phase === 'interval' ? ' hidden' : '') + '> · Үлдсэн цаг <span data-public-match-clock="' +
+                    esc(match.id) + '">' + SuuV51.clockText(SuuV51.remaining(clock,now)) + '</span></span>';
             }
-            return '<p class="match-report-note">' + esc(parts.filter(Boolean).join(' · ')) + ticker + '</p>';
+            return '<p class="match-report-note"><span class="match-clock-phase">' + matchClockPhases[phase] +
+                '</span> · ' + esc(parts.join(' · ')) + ticker + '</p>';
         }
 
         function matchOverview(report) {
-            const sides=report.teamStats;
-            const recorded = (value, complete = value != null) => ({ value: complete || value ? value : null, complete });
-            const goalTypeCount=(kind,side)=>{
-                const team=side===0?report.homeTeam:report.awayTeam;
-                const goals=report.goals.filter(goal=>goal.team?.id===team.id);
-                return recorded(goals.filter(goal=>goal.goalType===kind).length,
-                    report.scoreMatchesEvents && goals.every(goal=>goal.goalType!=='unknown'));
-            };
-            const rows=[
-                ['Гоол',...report.score.map(value => recorded(value))],
-                ['Ассист',...sides.map(side=>recorded(side.assists,report.scoreMatchesEvents && !side.missingAssists))],
-                ['Penalty гоол',goalTypeCount('penalty',0),goalTypeCount('penalty',1)],
-                ['Freekick гоол',goalTypeCount('freekick',0),goalTypeCount('freekick',1)],
-                ['Авто гоолоор авсан оноо',...sides.map(side=>recorded(side.ownGoals,report.scoreMatchesEvents))],
-                ['Шар карт',...sides.map(side=>recorded(side.yellow || null))],
-                ['Улаан карт',...sides.map(side=>recorded(side.red || null))]
-            ];
-            const format = ({ value, complete }) => value == null ? '—' : `${value}${complete ? '' : '<sup>*</sup>'}`;
-            const notes = [];
-            if (rows.some(([, ...values]) => values.some(item => item.value == null))) notes.push('— Бүртгэлгүй эсвэл тодорхойгүй.');
-            if (rows.some(([, ...values]) => values.some(item => item.value != null && !item.complete))) notes.push('* Бүртгэл дутуу.');
-            return `<section><h4>Тойм</h4><table class="match-overview"><colgroup><col class="match-value-col"><col><col class="match-value-col"></colgroup><thead><tr>
-                <th scope="col">Эзэн</th><th scope="col">Үзүүлэлт</th><th scope="col">Зочин</th>
-                </tr></thead><tbody>${rows.map(([label,left,right]) => {
-                    const total = left.value + right.value;
-                    const bar = left.complete && right.complete && total > 0 ?
-                        `<span class="match-comparison" aria-hidden="true"><span style="width:${left.value / total * 100}%"></span></span>` : '';
-                    return `<tr><td>${format(left)}</td><th scope="row">${label}${bar}</th><td>${format(right)}</td></tr>`;
-                }).join('')}</tbody></table>${notes.length ? `<p class="match-report-note">${notes.join(' ')}</p>` : ''}</section>`;
+            if (!report.score) return '';
+            const [home,away] = report.score;
+            return '<section><h4>Гоол</h4><p class="match-report-meta">' +
+                '<span>' + esc(report.homeTeam.name) + ' ' + home + '</span>' +
+                '<span>' + esc(report.awayTeam.name) + ' ' + away + '</span></p></section>';
         }
 
         function goalTimeline(report) {
             const goals=report.goals.map(goal=>{
                 const side=goal.team?.id===report.homeTeam.id?'home':goal.team?.id===report.awayTeam.id?'away':'unknown';
-                const flags=goalTypeLabel(goal);
-                const playerTeam=goal.isOwnGoal && goal.player.teamId!==goal.team?.id ?
-                    (goal.player.teamId===report.homeTeam.id?report.homeTeam.name:goal.player.teamId===report.awayTeam.id?report.awayTeam.name:'') : '';
+                const suffix = goal.isOwnGoal ? 'OG' : {penalty:'PK', freekick:'FK'}[goal.goalType];
                 const assister = goal.assist.status === 'recorded' ? goal.assist.player.name : '';
-                const details = [goal.minute == null ? '' : goal.minute+'′', flags, playerTeam].filter(Boolean).join(' · ');
-                const metadata = details ? `<small>${esc(details)}</small>` : '';
-                const name = esc(goal.player.name);
-                let content;
-                if (isAdminPage) {
-                    const assist = assister ? 'Ассист · '+assister : goal.assist.status==='none'&&!flags ? 'Ассистгүй' : '';
-                    content = `<strong>${name}</strong>${metadata}${assist ? `<small>${esc(assist)}</small>` : ''}`;
-                } else {
-                    content = `<strong class="match-goal-scorer"><span aria-hidden="true">⚽</span><span>${name}</span></strong>
-                        ${assister ? `<small class="match-goal-assist">Ассист: ${esc(assister)}</small>` : ''}${metadata}`;
-                }
+                const name = esc(goal.player.name) + (suffix ? ' (' + suffix + ')' : '');
+                const content = '<strong class="match-goal-scorer"><span aria-hidden="true">⚽</span><span>' + name + '</span></strong>' +
+                    (assister ? '<small class="match-goal-assist">Ассист: ' + esc(assister) + '</small>' : '') +
+                    (goal.minute == null ? '' : '<small>' + goal.minute + '′</small>');
                 const item=`<div class="match-goal match-goal-${side}">${content}</div>`;
                 return `<li>${item}<strong class="match-goal-score">${scoreText(goal.score)}</strong></li>`;
             }).join('');
@@ -4267,47 +4309,11 @@ function validateRichBody(input) {
                 ${missing.length ? `<p class="match-report-note">Зарим гоолын ${missing.join(', ')} бүртгэлгүй.</p>` : ''}</section>`;
         }
 
-        function matchExtras(state,report) {
-            const leaders=items=>items.map(item=>item.player.name+' ('+item.count+')');
-            const metrics=[];
-            const facts=[];
-            if(report.score)metrics.push(['Нийт гоол',report.score[0]+report.score[1]]);
-            if(report.finalized && report.score){
-                const [h,a]=report.score;
-                const win=h>a ? report.homeTeam.name : h<a ? report.awayTeam.name : 'Тэнцээ';
-                const points=SuuV51.standings(state.teams,[report]);
-                const teamPoints=[report.homeTeam,report.awayTeam].map(team=>points.find(row=>row.team.id===team.id)?.points);
-                facts.push(['Хожсон баг',win]);
-                metrics.push(['Гоолын зөрүү',Math.abs(h-a)]);
-                const clean=[h===0?report.awayTeam.name:'',a===0?report.homeTeam.name:''].filter(Boolean);
-                if(clean.length)facts.push(['Гоол алдаагүй баг',clean]);
-                if(teamPoints.every(Number.isInteger))metrics.push(['Авсан оноо',scoreText(teamPoints)]);
-            }
-            if(report.goalLeaders.length)facts.push(['Олон гоол оруулсан',leaders(report.goalLeaders)]);
-            const hat=report.players.filter(player=>player.goals>=3).map(player=>player.player.name);
-            if(hat.length)facts.push(['Hat-trick',hat]);
-            if(report.winner)facts.push(['Шийдвэрлэх гоол',report.winner.player.name]);
-            if(report.assistLeaders.length)facts.push(['Ассистын тэргүүлэгч',leaders(report.assistLeaders)]);
-            const optional=[
-                ['I хагасын оноо',report.firstHalfScore && scoreText(report.firstHalfScore)],
-                ['II хагасын оноо',report.secondHalfScore && scoreText(report.secondHalfScore)],
-                ['Анхны гоол',report.firstGoal?.player.name],
-                ['Тэнцүүлсэн гоол',report.equalizers.map(goal=>goal.player.name)],
-                ['Тэргүүлэл солигдсон',report.leadChanges],
-                ['Тэргүүлсэн хугацаа',report.leadDuration && [report.leadDuration.home,report.leadDuration.away].map(SuuV51.clockText).join(' · ')],
-                ['Тэнцүү байсан хугацаа',report.leadDuration && SuuV51.clockText(report.leadDuration.tied)]
-            ];
-            facts.push(...optional.filter(([,value])=>value != null && value !== '' && (!Array.isArray(value) || value.length)));
-            const renderFacts = (entries, className) => entries.length ? `<dl class="${className}">${entries.map(([label,value])=>
-                `<div><dt>${label}</dt><dd>${Array.isArray(value) ? `<ul>${value.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>` : esc(value)}</dd></div>`).join('')}</dl>` : '';
-            const cards=report.cards.map(card=>`<li>${card.type==='yellow'?'🟨':'🟥'} ${esc(card.player.name)}
-                ${card.minute!=null?card.minute+'′':''}</li>`).join('');
-            const players=report.players.map(p=>`<li><strong>${esc(p.player.name)}</strong><span class="match-player-stats">
-                <span>⚽ ${p.goals}</span><span>Ассист ${p.assists}</span><span>Г+А ${p.contributions}</span>
-                <span>🟨 ${p.yellow}</span><span>🟥 ${p.red}</span>${p.ownGoals?`<span>Авто гоол ${p.ownGoals}</span>`:''}</span></li>`).join('');
-            return `<section><h4>Нэмэлт мэдээлэл</h4>${renderFacts(metrics, 'match-metrics')}${renderFacts(facts, 'match-facts')}
-                ${cards?`<details><summary>Бүртгэгдсэн карт</summary><ul class="match-people">${cards}</ul></details>`:''}
-                ${players?`<details><summary>Тоглогчдын статистик</summary><ul class="match-people">${players}</ul></details>`:''}</section>`;
+        function matchCards(report) {
+            if (!report.cards.length) return '';
+            const cards = report.cards.map(card => '<li>' + (card.type === 'yellow' ? '🟨' : '🟥') +
+                ' ' + esc(card.player.name) + (card.minute == null ? '' : ' ' + card.minute + '′') + '</li>').join('');
+            return '<section><h4>Бүртгэгдсэн карт</h4><ul class="match-people">' + cards + '</ul></section>';
         }
 
         const hasStartedMatchClock = match => Boolean(match.clock && match.clock.phase !== 'notStarted');
@@ -4315,18 +4321,31 @@ function validateRichBody(input) {
             ['first','interval','second'].includes(match.clock?.phase) && match.finishedAt == null &&
             match.homeScore === 0 && match.awayScore === 0 && !match.goals.length && !match.cards.length;
 
-        function displayedMatchClock(match) {
-            const pending = pendingMatchClock?.matchId === match.id ? pendingMatchClock : null;
-            return pending ? {clock:pending.clock,now:pending.serverAtClick + performance.now() - pending.localAtClick} :
-                {clock:match.clock,now:serverNow()};
+        function effectiveMatchClock(clock, now) {
+            if (!serverMatchQuickUpdate || clock?.phase !== 'first' || clock.runningSince == null ||
+                SuuV51.remaining(clock, now) > 0) return clock;
+            return {...clock,phase:'interval',runningSince:null,elapsedMs:clock.halfSeconds*1000,firstHalfEnd:clock.halfSeconds};
         }
 
-        function projectMatchClock(match, command, halfMinutes) {
+        function displayedMatchClock(match) {
+            const pending = pendingMatchClock?.matchId === match.id ? pendingMatchClock : null;
+            const now = pending ? pending.serverAtClick + performance.now() - pending.localAtClick : serverNow();
+            return {clock:pending?.clock ?? effectiveMatchClock(match.clock, now),now};
+        }
+
+        const restartBlockedMessage = 'Гоол эсвэл карт бүртгэсэн үеийг дахин эхлүүлэх боломжгүй.';
+        function currentPeriodHasEvents(match, phase) {
+            const half = phase === 'first' ? 1 : 2;
+            const matches = [match, appState.matches.find(item=>item.id===match.id)];
+            return matches.some(item=>item && [...item.goals,...item.cards].some(event=>event.half == null || event.half === half));
+        }
+
+        function projectMatchClock(match, command, halfSeconds) {
             if (!['start','pause','resume'].includes(command)) return null;
             const serverAtClick = serverNow(), localAtClick = performance.now();
             let clock;
             if (command === 'start') {
-                clock = {phase:'first',halfSeconds:halfMinutes * 60,elapsedMs:0,runningSince:serverAtClick};
+                clock = {phase:'first',halfSeconds,elapsedMs:0,runningSince:serverAtClick};
             } else {
                 clock = {...match.clock};
                 if (command === 'pause') {
@@ -4341,28 +4360,46 @@ function validateRichBody(input) {
         function timerPanel(match) {
             if (serverClockVersion !== 1) return '';
             const {clock,now} = displayedMatchClock(match);
-            const button = (command, label) => '<button type="button" class="news-button" onclick="changeMatchTimer(\'' + command + '\')" ' + (timerBusy?'disabled':'') + '>' + label + '</button>';
+            const button = (command, label, icon = '', reason = '') =>
+                '<button type="button" class="news-button" onclick="changeMatchTimer(\'' + command + '\')" ' +
+                (timerBusy || reason ? 'disabled ' : '') +
+                (icon ? 'aria-label="' + label + '" title="' + (reason || label) + '"' : '') +
+                '>' + (icon ? '<span aria-hidden="true">' + icon + '</span>' : label) + '</button>';
             const notStarted = !clock || clock.phase === 'notStarted';
-            const halfMinutes = (clock?.halfSeconds ?? 480) / 60;
-            let controls = '';
-            if (notStarted) {
-                if (['upcoming','live'].includes(match.status)) controls = '<label>Нэг хагас (минут) <input id="v51HalfMinutes" class="news-field" type="number" min="1" max="60" step="1" value="' + halfMinutes + '" ' + (timerBusy?'disabled':'') + '></label>' + button('start','Тоглолт эхлүүлэх');
-            } else if (clock.phase === 'interval') controls = button('secondHalf','Хоёрдугаар хагас эхлүүлэх');
-            else if (clock.phase === 'finished') controls = button('reopen','Тоглолтыг дахин нээх');
-            else controls =
-                '<span id="v51TimerRunning">' + (clock.runningSince != null ? button('pause','Түр зогсоох') : button('resume','Үргэлжлүүлэх')) + '</span>' +
-                button('restart','Дахин эхлүүлэх') + (clock.phase === 'first' ? button('halfTime','Эхний хагас дуусгах') : button('finish','Тоглолт дуусгах'));
+            const halfSeconds = clock?.halfSeconds ?? 480;
+            const canStart = notStarted && ['upcoming','live'].includes(match.status);
+            let controls = '', transport = '', restartNotice = '';
+            if (canStart) controls = button('start','1-р үе эхлүүлэх');
+            else if (clock?.phase === 'interval') controls = button('secondHalf','2-р үе эхлүүлэх');
+            else if (clock?.phase === 'finished') controls = button('reopen','Тоглолтыг дахин нээх');
+            else if (!notStarted) {
+                const running = clock.runningSince != null;
+                restartNotice = currentPeriodHasEvents(match,clock.phase) ? restartBlockedMessage : '';
+                transport = '<span id="v51TimerRunning">' + (running ? button('pause','Түр зогсоох','Ⅱ') :
+                    button('resume','Үргэлжлүүлэх','▶')) + '</span>' + button('restart','Дахин эхлүүлэх','↻',restartNotice);
+                controls = clock.phase === 'first' ? button('halfTime','1-р үе дуусгах') : button('finish','Тоглолт дуусгах');
+            }
             if (timerCanReset(match)) controls += button('reset','Шинээр эхлэх');
             const phase = {first:'Нэгдүгээр хагас',interval:'Завсарлага (HT)',second:'Хоёрдугаар хагас',finished:'Дууссан (FT)'};
-            const seconds = notStarted ? halfMinutes * 60 : ['interval','finished'].includes(clock.phase) ? 0 : SuuV51.remaining(clock,now);
+            const seconds = notStarted ? halfSeconds : ['interval','finished'].includes(clock.phase) ? 0 : SuuV51.remaining(clock,now);
+            const duration = SuuV51.clockText(seconds).split(':');
+            const input = (part, label, min, max, value, disabled) => '<input id="v51Half' + part +
+                '" type="number" step="1" min="' + min + '" max="' + max + '" value="' + value +
+                '" aria-label="' + label + '" ' + (disabled ? 'disabled' : '') + '>';
+            const face = canStart ? '<div class="v51-clock-inputs">' +
+                input('Minutes','Үеийн минут',serverMatchQuickUpdate ? 0 : 1,60,duration[0],timerBusy) + ':' +
+                input('Seconds','Үеийн секунд',0,59,duration[1],timerBusy || !serverMatchQuickUpdate) + '</div>' :
+                '<strong id="v51ClockDisplay">' + SuuV51.clockText(seconds) + '</strong>';
             const label = timerSoundEnabled ? 'Таймерийн дууг унтраах' : 'Таймерийн дууг асаах';
-            return '<div class="v51-clock" aria-busy="' + timerBusy + '"><strong id="v51ClockDisplay">' + SuuV51.clockText(seconds) +
-                '</strong><span>' + (notStarted ? 'Эхлээгүй (NS)' : phase[clock.phase]) + '</span>' +
-                '<button type="button" class="news-button" onclick="toggleTimerSound()" aria-label="' + label + '" title="' + label +
-                '" aria-pressed="' + timerSoundEnabled + '">' + (timerSoundEnabled ? '🔊' : '🔇') + '</button>' +
-                '<button type="button" class="news-button" onclick="previewTimerWhistle()" aria-label="Шүгэл урьдчилан сонсох" title="Шүгэл урьдчилан сонсох" ' + (timerSoundEnabled?'':'disabled') + '>▶</button>' +
+            return '<div class="v51-clock" data-phase="' + (clock?.phase || 'notStarted') +
+                '" aria-busy="' + timerBusy + '"><div class="v51-clock-row">' + face +
+                '<div class="v51-clock-transport">' + transport + '</div></div>' +
+                '<span>' + (notStarted ? 'Эхлээгүй (NS)' : phase[clock.phase]) + '</span>' +
+                (restartNotice ? '<small>' + restartNotice + '</small>' : '') +
+                (canStart && !serverMatchQuickUpdate ? '<small>Энэ сервер бүхэл минут дэмжинэ.</small>' : '') +
                 '<p id="v51ClockNotice" role="status">' + (timerBusy ? timerPendingLabels[pendingTimerCommand] || 'Таймерийг синхрончилж байна…' : '') + '</p>' +
-                '<div class="news-actions">' + controls + '</div></div>';
+                '<div class="news-actions">' + controls + '<button type="button" class="news-button" onclick="toggleTimerSound()" aria-label="' + label +
+                '" aria-pressed="' + timerSoundEnabled + '">' + (timerSoundEnabled ? '🔊' : '🔇') + '</button></div></div>';
         }
 
         function unlockTimerSound() {
@@ -4414,15 +4451,6 @@ function validateRichBody(input) {
             tone.start();
         }
 
-        async function previewTimerWhistle() {
-            if(!timerSoundEnabled)return;
-            const match=getDraftMatch();
-            if(!match)return;
-            const phase=displayedMatchClock(match).clock?.phase;
-            await unlockTimerSound();
-            playRefereeWhistle(['second','finished'].includes(phase)?'second':'first');
-        }
-
         function signalMatchHalfEnd(match, clock) {
             const key = 'fc_suu_timer_end_v1:' + match.id + ':' + clock.phase;
             const run = String(clock.startedAt ?? 0);
@@ -4447,13 +4475,19 @@ function validateRichBody(input) {
             }
             const display = document.getElementById('v51ClockDisplay');
             const {clock,now} = displayedMatchClock(m);
+            const panel = display?.closest('.v51-clock');
+            if (panel && clock && panel.dataset.phase !== clock.phase && !timerBusy) {
+                if (panel.dataset.phase === 'first' && clock.phase === 'interval') signalMatchHalfEnd(m,m.clock);
+                panel.outerHTML = timerPanel(m);
+                return;
+            }
             if (!display || !clock || !['first','second'].includes(clock.phase)) return;
             const left = SuuV51.remaining(clock,now);
             display.textContent = SuuV51.clockText(left);
             if (!timerBusy) document.getElementById('v51ClockNotice').textContent =
-                left === 0 ? 'Цаг дууссан. Үйл явдлаа бүртгээд хагас эсвэл тоглолтыг дуусгана уу.' : '';
+                left === 0 ? 'Цаг дууслаа. Үе эсвэл тоглолтыг дуусгана уу.' : '';
             const running = document.getElementById('v51TimerRunning');
-            if (running) running.hidden = left === 0;
+            if (running) running.querySelector('button').disabled = timerBusy || left === 0;
             if (left === 0 && !timerBusy) signalMatchHalfEnd(m,clock);
         }
 
@@ -4461,9 +4495,17 @@ function validateRichBody(input) {
             let match = getDraftMatch();
             if (!match || matchLocked(match) || timerBusy || serverClockVersion !== 1) return;
             if (command === 'reset' && !timerCanReset(match)) return;
+            if (command === 'restart') {
+                const {clock} = displayedMatchClock(match);
+                if (!['first','second'].includes(clock?.phase)) return;
+                if (currentPeriodHasEvents(match,clock.phase)) {
+                    showToast(restartBlockedMessage,'warning');
+                    return;
+                }
+            }
             if (['restart','reopen','reset'].includes(command) && !confirmed) {
                 const prompts = {
-                    restart:['Таймерийг дахин эхлүүлэх үү?','Өмнөх үйл явдал, оноо хадгалагдана. Цагийн зөрчилтэй бол дахин эхлэхгүй.','Дахин эхлүүлэх'],
+                    restart:['Таймерийг дахин эхлүүлэх үү?','Тухайн үеийн цаг эхнээсээ явна. Оноо, өмнөх үеийн бүртгэл хадгалагдана.','Дахин эхлүүлэх'],
                     reopen:['Тоглолтыг дахин нээх үү?','Үр дүн LIVE болно. Анхны FT цаг болон засварын хугацаа хэвээр байна.','Дахин нээх'],
                     reset:['Тоглолтыг шинээр эхлүүлэх үү?','Цаг, хагас, төлөвийг NS-д буцаана. Тохируулсан хугацаа хэвээр үлдэнэ.','Шинээр эхлэх']
                 };
@@ -4473,9 +4515,14 @@ function validateRichBody(input) {
                 return;
             }
             if (goalForm || cardForm) { showToast('Үйл явдлын маягтыг эхлээд дуусгана уу.','warning'); return; }
-            const halfMinutes = Number(document.getElementById('v51HalfMinutes')?.value ?? ((match.clock?.halfSeconds ?? 480) / 60));
-            if (command==='start' && !(Number.isInteger(halfMinutes)&&halfMinutes>=1&&halfMinutes<=60)) {
-                showToast('Хагасын хугацаа 1–60 бүхэл минут байна.','warning'); return;
+            const duration = document.getElementById('v51HalfMinutes');
+            const seconds = document.getElementById('v51HalfSeconds');
+            const halfMinutes = duration?.valueAsNumber;
+            const extraSeconds = seconds?.valueAsNumber;
+            const halfSeconds = halfMinutes * 60 + extraSeconds;
+            if (command === 'start' && (!duration?.checkValidity() || !seconds?.checkValidity() ||
+                !Number.isInteger(halfSeconds) || halfSeconds < (serverMatchQuickUpdate ? 1 : 60) || halfSeconds > 3600)) {
+                showToast('Үеийн хугацааг 60 минутаас хэтрүүлэхгүй оруулна уу.','warning'); return;
             }
             if (['pause','resume'].includes(command)) {
                 const clock = match.clock;
@@ -4486,7 +4533,7 @@ function validateRichBody(input) {
             timerBusy = true;
             pendingTimerCommand = command;
             syncEpoch++;
-            pendingMatchClock = projectMatchClock(match,command,halfMinutes);
+            pendingMatchClock = projectMatchClock(match,command,halfSeconds);
             renderAdminMatchEditor();
 
             const workspace = document.getElementById('adminWorkspace');
@@ -4498,10 +4545,10 @@ function validateRichBody(input) {
                 workspace.inert = true;
                 tabs.inert = true;
                 match = getDraftMatch();
-                const signature = [match.id,match.clock?.version??0,command,halfMinutes,draftBaseRevision].join(':');
+                const signature = [match.id,match.clock?.version??0,command,command === 'start' ? halfSeconds : '',draftBaseRevision].join(':');
                 if (timerRequest?.signature !== signature) timerRequest = {signature,id:'timer_' + crypto.randomUUID()};
                 awaitingWrite = true;
-                const result = await apiRequest('matchTimer',{matchId:match.id,command,halfMinutes,requestId:timerRequest.id,
+                const result = await apiRequest('matchTimer',{matchId:match.id,command,...(command === 'start' ? (serverMatchQuickUpdate ? {halfSeconds} : {halfMinutes}) : {}),requestId:timerRequest.id,
                     clockVersion:match.clock?.version??0,baseRevision:draftBaseRevision});
                 awaitingWrite = false;
                 timerRequest = null;
@@ -4528,16 +4575,21 @@ function validateRichBody(input) {
                 tabs.inert = false;
                 renderAdminMatchEditor();
                 const duration = document.getElementById('v51HalfMinutes');
-                if (command==='start' && duration && getDraftMatch()?.id===match.id) duration.value=String(halfMinutes);
+                if (command==='start' && duration && getDraftMatch()?.id===match.id) {
+                    duration.value=String(halfMinutes).padStart(2,'0');
+                    document.getElementById('v51HalfSeconds').value=String(extraSeconds).padStart(2,'0');
+                }
             }
         }
 
         function captureEventTime(match) {
             if (!hasStartedMatchClock(match)) return {};
-            if (!['first','second'].includes(match.clock.phase)) return {needsManual:true};
-            const half = match.clock.phase === 'first' ? 1 : 2;
-            const seconds = match.clock.halfSeconds - SuuV51.remaining(match.clock,serverNow());
-            return {half,halfElapsedSeconds:seconds,needsConfirmation:seconds===match.clock.halfSeconds,confirmed:false};
+            const now = serverNow();
+            const clock = effectiveMatchClock(match.clock,now);
+            if (!['first','second'].includes(clock.phase)) return {needsManual:true};
+            const half = clock.phase === 'first' ? 1 : 2;
+            const seconds = clock.halfSeconds - SuuV51.remaining(clock,now);
+            return {half,halfElapsedSeconds:seconds,needsConfirmation:seconds===clock.halfSeconds,confirmed:false};
         }
         function eventTimeFields(form, match, kind) {
             if (!hasStartedMatchClock(match)) return '<p class="news-muted">Таймер эхлээгүй. Үйл явдлын цагийг тодорхойгүйгээр хадгална.</p>';
@@ -4650,7 +4702,7 @@ function validateRichBody(input) {
 
         // Expose Global Handlers
         Object.assign(window, {
-            toggleHomeRound, toggleAdminRound, changeMatchTimer, toggleTimerSound, previewTimerWhistle, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
+            toggleHomeRound, toggleAdminRound, changeMatchTimer, toggleTimerSound, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
             toggleAiExport, changeAiExport, copyAiExport, downloadAiExport,
             switchMainTab, loadGuidelines,
             refreshPublicNews, openNewsArticle, copyNewsLink, copySavedNewsShare, loadNewsAdmin, selectNewsDraft, backToNewsLibrary, deleteCurrentNews,

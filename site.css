@@ -551,6 +551,14 @@
         .v51-event{display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto;gap:7px;padding:5px 0;border-bottom:1px solid var(--news-border)}
         .v51-event small{display:block;font-size:.76rem}
         .v51-clock{display:grid;gap:5px;justify-items:center;border:1px solid var(--news-border);padding:8px;border-radius:12px}
+        .v51-clock-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%;gap:3px}
+        .v51-clock-row>strong,.v51-clock-inputs{grid-column:2}
+        .v51-clock-inputs{display:flex;align-items:center;color:var(--news-accent);font:800 clamp(1.3rem,4vw,2.2rem)/1.15 monospace}
+        .v51-clock-inputs input{width:3ch;min-width:3.1rem;text-align:center;padding:3px;background:var(--news-surface);border:1px solid var(--news-border);border-radius:6px;color:inherit;font:inherit}
+        .v51-clock-inputs input::-webkit-inner-spin-button{opacity:1}
+        .v51-clock-transport{display:flex;justify-self:end;gap:3px;grid-column:3}
+        .v51-clock-transport .news-button{padding:6px;min-width:28px}
+        #v51ClockNotice:empty{display:none}
         .v51-clock strong{font:800 clamp(1.65rem,5vw,2.7rem)/1.15 monospace;color:var(--news-accent)}
         .v51-clock .news-actions{justify-content:center}
         #v51TimerRunning[hidden]{display:none}

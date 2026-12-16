@@ -14,7 +14,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/site-config.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/site.css?v=5.3.2">
+    <link rel="stylesheet" href="/site.css?v=5.3.3">
 </head>
 <body data-app="admin" class="min-h-screen">
     <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
@@ -161,6 +161,7 @@
                 <section id="aview-dashboard" class="hidden space-y-4">
                     <h2 class="font-display font-extrabold text-xl">Dashboard</h2>
                     <div id="adminDashboardSummary"></div>
+                    <div id="dashboardTraffic"></div>
                     <button type="button" class="news-button news-primary" onclick="switchAdminSubTab('match')">Тоглолт &amp; Гоол</button>
                 </section>
                 <section id="aview-guidelines" class="hidden space-y-4">
@@ -192,7 +193,7 @@
                     <div class="fotmob-card rounded-2xl p-3.5 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div class="flex items-start gap-2.5">
                             <i class="fa-solid fa-circle-info text-brand-400 mt-0.5"></i>
-                            <span>Тойргийн огноо, өнжих баг, тоглолтын төлөв, цаг болон багуудын оноолтыг засаад доорх <strong>💾 Бүх өөрчлөлтийг хадгалах</strong> товчийг дарна уу.</span>
+                            <span>Тойргийн огноо, өнжих баг, тоглолтын төлөв, цаг болон багуудын оноолтыг засаад доорх <strong>Хадгалах</strong> товчийг дарна уу.</span>
                         </div>
                         <button type="button" id="admAddRoundBtn" onclick="addDraftRound()" class="hidden px-3 py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 text-brand-300 border border-brand-500/35 font-display font-bold whitespace-nowrap shrink-0">
                             + Шинэ тойрог нэмэх
@@ -349,21 +350,22 @@
 
                 <span id="adminSaveState" class="news-muted text-xs" role="status"></span>
                 <button type="button" id="masterSaveBtn" onclick="handleMasterSave()" class="flex-1 sm:flex-initial sm:min-w-[260px] px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all">
-                    <span>💾 Бүх өөрчлөлтийг хадгалах</span>
+                    <span>Хадгалах</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- ================= CUSTOM CONFIRMATION MODAL (No window.confirm) ================= -->
-    <div id="confirmDialog" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div id="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="fotmob-card w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
             <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <h4 id="confirmDialogTitle" class="text-base font-display font-extrabold text-white">Баталгаажуулах</h4>
             <p id="confirmDialogText" class="text-xs text-slate-400 leading-relaxed"></p>
-            <div class="flex items-center gap-2.5 pt-2">
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <button type="button" id="confirmAlternateBtn" class="news-button hidden"></button>
                 <button type="button" id="confirmCancelBtn" class="w-1/2 py-2.5 rounded-xl bg-[#142237] border border-white/[0.08] text-slate-300 text-xs font-display font-bold">
                     Буцах
                 </button>
@@ -375,6 +377,6 @@
     </div>
     <div class="admin-landing"><strong>SUU FC · Удирдлагын самбар</strong><a class="news-button" href="/">Нийтийн сайт →</a></div>
     <script src="/v51-stats.js?v=5.3.1"></script>
-    <script type="module" src="/app.js?v=5.3.2"></script>
+    <script type="module" src="/app.js?v=5.3.6"></script>
 </body>
 </html>
