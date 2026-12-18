@@ -41,7 +41,7 @@
     <!-- Font Awesome 6 CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <link rel="stylesheet" href="/site.css?v=5.3.4">
+    <link rel="stylesheet" href="/site.css?v=5.3.7">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
 
@@ -89,13 +89,13 @@
 
             <!-- Primary navigation -->
             <nav id="leagueNav" aria-label="Үндсэн цэс" class="border-t border-white/[0.06] py-2 font-display font-bold">
-                <button type="button" onclick="switchMainTab('schedule')" id="nav-schedule" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">⚽</span><span class="nav-label">Хуваарь &amp; Хүснэгт</span></button>
-                <button type="button" onclick="switchMainTab('teams')" id="nav-teams" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Баг &amp; Тоглогчид</span></button>
-                <button type="button" onclick="switchMainTab('scorers')" id="nav-scorers" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">🎯</span><span class="nav-label">Мэргэн буучид</span></button>
-                <button type="button" onclick="switchMainTab('stats')" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Статистик</span></button>
+                <button type="button" onclick="switchMainTab('schedule',true,false)" id="nav-schedule" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">⚽</span><span class="nav-label">Хуваарь &amp; Хүснэгт</span></button>
+                <button type="button" onclick="switchMainTab('teams',true,false)" id="nav-teams" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Баг &amp; Тоглогчид</span></button>
+                <button type="button" onclick="switchMainTab('scorers',true,false)" id="nav-scorers" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">🎯</span><span class="nav-label">Мэргэн буучид</span></button>
+                <button type="button" onclick="switchMainTab('stats',true,false)" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Статистик</span></button>
 
-                <button type="button" onclick="switchMainTab('media')" id="nav-media" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">LIVE &amp; Бичлэг</span></button>
-                <button type="button" onclick="switchMainTab('news')" id="nav-news" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📰</span><span class="nav-label">Мэдээ</span></button>
+                <button type="button" onclick="switchMainTab('media',true,false)" id="nav-media" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">LIVE &amp; Бичлэг</span></button>
+                <button type="button" onclick="switchMainTab('news',true,false)" id="nav-news" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📰</span><span class="nav-label">Мэдээ</span></button>
             </nav>
         </div>
     </header>
@@ -356,6 +356,6 @@
 
     <!-- ================= APPLICATION SCRIPT (GOOGLE SHEETS + STATE ENGINE) ================= -->
     <script src="./v51-stats.js?v=5.3.1"></script>
-    <script type="module" src="/app.js?v=5.3.6-league-only"></script>
+    <script type="module" src="/app.js?v=5.3.7-league-only"></script>
 </body>
 </html>
