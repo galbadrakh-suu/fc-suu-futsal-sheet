@@ -14,7 +14,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/site-config.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/site.css?v=5.3.3">
+    <link rel="stylesheet" href="/site.css?v=5.3.7">
 </head>
 <body data-app="admin" class="min-h-screen">
     <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
@@ -258,6 +258,20 @@
 
                 <!-- ADMIN VIEW 4: ВЕБИЙН ТЕКСТҮҮД & ШАГНАЛ (Super Admin Only) -->
                 <div id="aview-texts" class="hidden space-y-5">
+                    <section class="fotmob-card menu-visibility-card" aria-labelledby="admMenuVisibilityTitle">
+                        <h4 id="admMenuVisibilityTitle" class="font-display font-bold">Цэсний удирдлага</h4>
+                        <p class="text-xs text-slate-400">Дор хаяж нэг цэс идэвхтэй байна. Өөрчлөлтөө доорх Хадгалах товчоор баталгаажуулна.</p>
+                        <p id="admMenuUnsupported" class="v51-warning" hidden>Сервер цэсний харагдацыг хадгалах боломж хараахан дэмжихгүй байна.</p>
+                        <fieldset id="admMenuVisibilityOptions" class="menu-visibility-options" aria-labelledby="admMenuVisibilityTitle"></fieldset>
+                        <div class="news-actions">
+                            <button type="button" id="admMenuEnableAll" class="news-button" onclick="enableAllPublicMenus()">Бүгдийг идэвхжүүлэх</button>
+                            <button type="button" id="admMenuCancel" class="news-button" onclick="cancelMenuVisibility()">Цэсний өөрчлөлтийг болих</button>
+                        </div>
+                        <div class="menu-visibility-previews">
+                            <section class="news-box"><h5>Компьютер дээр</h5><ul id="admMenuDesktop" class="news-actions"></ul></section>
+                            <section class="news-box"><h5>Утасны цэсэнд</h5><ul id="admMenuMobile"></ul></section>
+                        </div>
+                    </section>
                     <div class="fotmob-card rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-display font-bold uppercase text-slate-400">Цэсийн нэр засах</h4><button type="button" onclick="resetDraftNavLabels()" class="news-button">Цэсийн анхны нэр сэргээх</button></div>
                         <p class="text-xs text-slate-400">Зөвхөн харагдах нэр өөрчлөгдөнө. Холбоос болон эрх хэвээр. Хоосон бол анхны нэр гарна. Мастер хадгалах товчоор бүх хэрэглэгчид нийтэлнэ.</p>
@@ -377,6 +391,6 @@
     </div>
     <div class="admin-landing"><strong>SUU FC · Удирдлагын самбар</strong><a class="news-button" href="/">Нийтийн сайт →</a></div>
     <script src="/v51-stats.js?v=5.3.1"></script>
-    <script type="module" src="/app.js?v=5.3.6"></script>
+    <script type="module" src="/app.js?v=5.3.7"></script>
 </body>
 </html>

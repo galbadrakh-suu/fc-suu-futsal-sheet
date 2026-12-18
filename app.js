@@ -12,6 +12,7 @@
         let serverGoalTypeVersion = 0;
         let serverClockVersion = 0;
         let serverMatchQuickUpdate = false;
+        let serverMenuVisibility = false;
         let serverTimerResetVersion = 0;
         let serverMediaVersion = 0;
         let timeAnchor = null;
@@ -41,6 +42,7 @@
                 serverGoalTypeVersion = Number(body.goalTypeVersion || 0);
                 serverClockVersion = Number(body.matchClockVersion || 0);
                 serverMatchQuickUpdate = body.matchQuickUpdateVersion === 1;
+                serverMenuVisibility = body.publicMenuVisibilityVersion === 1;
                 serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
                 serverMediaVersion = Number(body.mediaVersion || 0);
                 if (Number.isSafeInteger(body.serverTime) && (!timeAnchor || body.serverTime >= timeAnchor.value)) {
@@ -83,6 +85,24 @@
             {id:"media",icon:"▶",key:"navMain_media",label:"LIVE & Бичлэг"},
             {id:"news",icon:"📰",key:"navMain_news",label:"Мэдээ"}
         ];
+        const MENU_VISIBILITY = 'publicMenuVisibility';
+        const DEFAULT_MENU_VISIBILITY = Object.fromEntries(PUBLIC_NAV.map(({id})=>[id,true]));
+
+        function readMenuVisibility(value) {
+            try {
+                const choices = JSON.parse(value);
+                if (choices && Object.keys(choices).length === PUBLIC_NAV.length &&
+                    PUBLIC_NAV.every(({id}) => typeof choices[id] === 'boolean') &&
+                    Object.values(choices).includes(true)) return choices;
+            } catch (_) { /* fall back to all six entries */ }
+            return DEFAULT_MENU_VISIBILITY;
+        }
+
+        function publicNavLabel(settings, item) {
+            const label = navLabel(settings,item);
+            return item.id === 'schedule' && label === 'Хуваарь' ? 'Хуваарь & Хүснэгт' : label;
+        }
+
         const PUBLIC_SUB_NAV = [
             {id:"standings",icon:"📋",key:"navMain_standings",label:"Байрын хүснэгт"},
             {id:"guidelines",icon:"📄",key:"navMain_guidelines",label:"Удирдамж"}
@@ -413,6 +433,9 @@
                 });
             }
 
+            if (typeof raw.settings?.[MENU_VISIBILITY] === 'string') {
+                settings[MENU_VISIBILITY] = raw.settings[MENU_VISIBILITY];
+            }
             return {
                 teams,
                 players,
@@ -441,6 +464,7 @@
 
         // UI View States
         let activeMainTab = "home";
+        let preserveHiddenPublicTab = false;
         let selectedRoundFilter = "ALL"; // Desktop behavior remains unchanged.
         const mobileScheduleMedia = window.matchMedia("(max-width:639px)");
         let mobileRoundFilter = "ALL";
@@ -638,7 +662,12 @@
         function applyServerState(data, cacheKey = LOCAL_STORAGE_KEY) {
             if (!data || ![data.teams,data.players,data.rounds,data.matches].every(Array.isArray) || !Number.isInteger(data.revision) || data.revision < 1) throw new Error("Мэдээллийн сан бэлэн биш байна. setupLeague ажиллуулна уу.");
             if (synced && data.revision < appState.revision) return false;
+            const savedMenu = appState.settings[MENU_VISIBILITY];
             appState = normalizeState(data);
+            if (cacheKey === hybridCacheKey) {
+                if (savedMenu === undefined) delete appState.settings[MENU_VISIBILITY];
+                else appState.settings[MENU_VISIBILITY] = savedMenu;
+            }
             synced = true;
             setConnectionIndicator(true);
             if (selectedRoundFilter !== "ALL" && !appState.rounds.some(r => String(r.round) === selectedRoundFilter)) {
@@ -687,7 +716,8 @@
                 const snapshot = await readProductionLeague(config);
                 if (!snapshot || synced || snapshot.revision < appState.revision) return;
 
-                const {teams, players, rounds, prizes, settings} = normalizeState({...appState, ...snapshot.league});
+                const {teams, players, rounds, prizes, settings} = normalizeState({...appState, ...snapshot.league,
+                    settings:{...snapshot.league.settings,[MENU_VISIBILITY]:appState.settings[MENU_VISIBILITY]}});
                 const teamIds = new Set(teams.map(team => team.id));
                 const roundIds = new Set(rounds.map(round => String(round.round)));
                 if (appState.matches.some(match => !teamIds.has(match.homeTeamId) ||
@@ -893,7 +923,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, ...(finishMatchId ? {finishMatchId} : {})});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {})});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -955,20 +985,25 @@
             const legacyFooter="© 2026 он • FC SUU FUTSAL LEAGUE • Компанийн дотоод футзалын лиг";
             setText("footerText", s.footerText===legacyFooter ? DEFAULT_SETTINGS.footerText : s.footerText);
             document.title = `${s.leagueTitle} • ${s.seasonBadge}`;
-            PUBLIC_NAV.forEach(it=>{
-                const label=navLabel(s,it);
-                const btn=document.getElementById('nav-'+it.id);
-                const groupLabel=it.id==='schedule' && label==='Хуваарь' ? 'Хуваарь & Хүснэгт' : label;
-                btn.querySelector('.nav-label').textContent=groupLabel;
-                btn.title=groupLabel;
+            const menu = readMenuVisibility(s[MENU_VISIBILITY]);
+            PUBLIC_NAV.forEach(item=>{
+                const button = document.getElementById('nav-'+item.id);
+                const label = publicNavLabel(s,item);
+                button.querySelector('.nav-label').textContent = label;
+                button.title = label;
+                button.hidden = !menu[item.id];
             });
             document.getElementById('footerGuidelinesLink').textContent=s.navMain_guidelines.trim()||'Удирдамж';
         }
 
-        function switchMainTab(tabId, updateUrl = true) {
+        function switchMainTab(tabId, updateUrl = true, preserveHidden = tabId !== "home") {
             const tabs = ["home", "schedule", "standings", "scorers", "teams", "stats", "calendar", "media", "news", "guidelines"];
             if(tabId==='standings')tabId='schedule';
             if(!tabs.includes(tabId))tabId='home';
+            const menu = readMenuVisibility(appState.settings[MENU_VISIBILITY]);
+            const menuId = tabId === 'home' ? 'schedule' : tabId;
+            if (!preserveHidden && menu[menuId] === false) tabId = PUBLIC_NAV.find(({id})=>menu[id]).id;
+            preserveHiddenPublicTab = preserveHidden;
             if(updateUrl){setMobileMenu('main',false);newsDetailId='';setPublicRoute(tabId,tabId==='media'?mediaTab:'');}
             const changed=activeMainTab!==tabId;
             if(changed) {
@@ -2970,6 +3005,7 @@
             ];
 
             renderDraftNavLabels();
+            renderMenuVisibilityEditor();
             document.getElementById("admTextsGrid").innerHTML = fields.map(f => `
                 <div class="${f.wide ? "sm:col-span-2" : ""}">
                     <label class="block text-[11px] text-slate-400 mb-1">${esc(f.label)}</label>
@@ -3001,6 +3037,56 @@
             `;
         }
 
+        function renderMenuVisibilityEditor() {
+            if (!adminDraft || currentUser?.role !== 'superadmin') return;
+            const choices = readMenuVisibility(adminDraft.settings[MENU_VISIBILITY]);
+            const label = item => esc(publicNavLabel(adminDraft.settings,item));
+            const field = document.getElementById('admMenuVisibilityOptions');
+            field.innerHTML = PUBLIC_NAV.map(item => `<label class="news-button">
+                <input type="checkbox" data-menu-id="${item.id}" ${choices[item.id]?'checked':''}
+                    onchange="setMenuVisibility('${item.id}',this.checked)">
+                <span aria-hidden="true">${item.icon}</span> ${label(item)}</label>`).join('');
+            field.disabled = !serverMenuVisibility;
+            document.getElementById('admMenuEnableAll').disabled = !serverMenuVisibility;
+            document.getElementById('admMenuCancel').disabled = !serverMenuVisibility;
+            document.getElementById('admMenuUnsupported').hidden = serverMenuVisibility;
+            const preview = PUBLIC_NAV.filter(({id})=>choices[id]).map(item=>
+                `<li class="news-button"><span aria-hidden="true">${item.icon}</span> ${label(item)}</li>`).join('');
+            document.getElementById('admMenuDesktop').innerHTML = preview;
+            document.getElementById('admMenuMobile').innerHTML = preview;
+        }
+
+        function setMenuVisibility(id, enabled) {
+            if (!adminDraft || currentUser?.role !== 'superadmin' || !serverMenuVisibility ||
+                !Object.hasOwn(DEFAULT_MENU_VISIBILITY,id) || typeof enabled !== 'boolean') return;
+            const choices = {...readMenuVisibility(adminDraft.settings[MENU_VISIBILITY]),[id]:enabled};
+            if (!Object.values(choices).includes(true)) {
+                showToast('Дор хаяж нэг цэс идэвхтэй байх ёстой.','warning');
+            } else {
+                adminDraft.settings[MENU_VISIBILITY] = JSON.stringify(choices);
+                markDraftDirty(!isStateEquivalent(adminDraft,draftBaseSnapshot));
+            }
+            renderMenuVisibilityEditor();
+            document.querySelector(`#admMenuVisibilityOptions [data-menu-id="${id}"]`)?.focus({preventScroll:true});
+        }
+
+        function enableAllPublicMenus() {
+            if (!adminDraft || currentUser?.role !== 'superadmin' || !serverMenuVisibility) return;
+            if (!Object.values(readMenuVisibility(adminDraft.settings[MENU_VISIBILITY])).includes(false)) return;
+            adminDraft.settings[MENU_VISIBILITY] = JSON.stringify(DEFAULT_MENU_VISIBILITY);
+            markDraftDirty(!isStateEquivalent(adminDraft,draftBaseSnapshot));
+            renderMenuVisibilityEditor();
+        }
+
+        function cancelMenuVisibility() {
+            if (!adminDraft || currentUser?.role !== 'superadmin' || !serverMenuVisibility) return;
+            const saved = draftBaseSnapshot.settings[MENU_VISIBILITY];
+            if (saved === undefined) delete adminDraft.settings[MENU_VISIBILITY];
+            else adminDraft.settings[MENU_VISIBILITY] = saved;
+            markDraftDirty(!isStateEquivalent(adminDraft,draftBaseSnapshot));
+            renderMenuVisibilityEditor();
+        }
+
         function renderDraftNavLabels() {
             const root=document.getElementById('admNavLabelsGrid');
             if(!root||!adminDraft||currentUser?.role!=='superadmin')return;
@@ -3009,7 +3095,7 @@
         }
         function resetDraftNavLabels() {
             if (!adminDraft||currentUser?.role!=='superadmin') return;
-            Object.assign(adminDraft.settings,NAV_DEFAULTS);markDraftDirty(true);renderDraftNavLabels();renderAdminSubTabs();
+            Object.assign(adminDraft.settings,NAV_DEFAULTS);markDraftDirty(true);renderDraftNavLabels();renderAdminSubTabs();renderMenuVisibilityEditor();
             showToast('Цэсийн анхны нэр сэргээгдлээ. Хадгалах товч дарна уу.','success');
         }
         function updateDraftSetting(key, val) {
@@ -3017,12 +3103,17 @@
             if (!adminDraft.settings) adminDraft.settings = { ...DEFAULT_SETTINGS };
             adminDraft.settings[key] = NAV_KEYS.has(key)?String(val).slice(0,40):val;
             markDraftDirty(true);
-            if(NAV_KEYS.has(key))renderAdminSubTabs();
+            if(NAV_KEYS.has(key)) {
+                renderAdminSubTabs();
+                renderMenuVisibilityEditor();
+            }
         }
 
         function resetDraftSettingsToDefaults() {
             if (!adminDraft) return;
+            const menu = adminDraft.settings[MENU_VISIBILITY];
             adminDraft.settings = { ...DEFAULT_SETTINGS, rosterCorrection20261204: adminDraft.settings?.rosterCorrection20261204 || "" };
+            if (menu !== undefined) adminDraft.settings[MENU_VISIBILITY] = menu;
             markDraftDirty(true);
             renderAdminTextsEditor();
             renderAdminSubTabs();
@@ -3861,7 +3952,7 @@ function validateRichBody(input) {
             if(isAdminPage){renderAdminDashboard();return;}
             renderSettingsTexts();
             renderHeaderAuth();
-            switchMainTab(activeMainTab, false);
+            switchMainTab(activeMainTab, false, preserveHiddenPublicTab);
             renderScheduleTab();
             renderStandingsTab();
             renderScorersTab();
@@ -4760,6 +4851,7 @@ function validateRichBody(input) {
             permanentlyDeleteDraftPlayer,
             updateDraftSetting,
             resetDraftSettingsToDefaults, resetDraftNavLabels,
+            setMenuVisibility, enableAllPublicMenus, cancelMenuVisibility,
             updateDraftPrize,
             loadConflictArchive,
             restoreConflictArchiveItem,
