@@ -12,6 +12,7 @@
         let serverGoalTypeVersion = 0;
         let serverClockVersion = 0;
         let serverMatchQuickUpdate = false;
+        let serverFtCorrection = false;
         let serverMenuVisibility = false;
         let serverTimerResetVersion = 0;
         let serverMediaVersion = 0;
@@ -42,6 +43,7 @@
                 serverGoalTypeVersion = Number(body.goalTypeVersion || 0);
                 serverClockVersion = Number(body.matchClockVersion || 0);
                 serverMatchQuickUpdate = body.matchQuickUpdateVersion === 1;
+                serverFtCorrection = body.ftCorrectionVersion === 1;
                 serverMenuVisibility = body.publicMenuVisibilityVersion === 1;
                 serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
                 serverMediaVersion = Number(body.mediaVersion || 0);
@@ -859,6 +861,11 @@
                 JSON.stringify(match[key]) === JSON.stringify(previous[key]));
         }
 
+        function canCorrectFinishedMatch(match, previous = draftBaseSnapshot?.matches.find(item => item.id === match.id)) {
+            return serverFtCorrection && currentUser?.role === 'superadmin' &&
+                previous?.status === 'finished' && match.status === 'finished';
+        }
+
         async function handleMasterSave(fromTimer=false, matchDecision=null) {
             if (timerBusy && !fromTimer) return;
             if(activeAdminSubTab==='news')return saveNews();
@@ -887,6 +894,10 @@
                 if (m.status === "upcoming") { m.homeScore=0; m.awayScore=0; m.goals=[]; m.cards=[]; }
             });
             const data = stripMetaForCompare(proposed), base = stripMetaForCompare(draftBaseSnapshot);
+            const ftCorrectionMatchIds = data.matches.filter(match => {
+                const previous = base.matches.find(item => item.id === match.id);
+                return canCorrectFinishedMatch(match, previous) && !sameMatchResult(match, previous);
+            }).map(match => match.id);
             const unfinished = fromTimer ? [] : data.matches.filter(match => {
                 const previous = base.matches.find(item => item.id === match.id);
                 return previous && previous.status !== 'finished' && ['live','finished'].includes(match.status) &&
@@ -907,7 +918,7 @@
             for (const match of unfinished) {
                 if (match.status === 'finished') match.status = 'live';
             }
-            const signature = JSON.stringify([draftBaseRevision, data, finishMatchId]);
+            const signature = JSON.stringify([draftBaseRevision, data, finishMatchId, ftCorrectionMatchIds]);
             if (lastConflictSignature === signature) {
                 showToast("Энэ хувилбар архивлагдсан. Самбараа хааж дахин нээгээд шинэ мэдээлэл дээр засна уу.", "warning"); return;
             }
@@ -923,7 +934,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {})});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {}), ...(ftCorrectionMatchIds.length ? {ftCorrectionMatchIds} : {})});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -4674,6 +4685,7 @@ function validateRichBody(input) {
         }
 
         function captureEventTime(match) {
+            if (canCorrectFinishedMatch(match)) return {};
             if (!hasStartedMatchClock(match)) return {};
             const now = serverNow();
             const clock = effectiveMatchClock(match.clock,now);
@@ -4685,7 +4697,9 @@ function validateRichBody(input) {
         function eventTimeFields(form, match, kind) {
             if (!hasStartedMatchClock(match)) return '<p class="news-muted">Таймер эхлээгүй. Үйл явдлын цагийг тодорхойгүйгээр хадгална.</p>';
             const half = form.half || '';
-            return '<div class="v51-event-time"><label>Хагас <select class="news-field" onchange="setMatchEventTime(\'' + kind + '\',\'half\',this.value)">' +
+            return '<div class="v51-event-time">' +
+                (canCorrectFinishedMatch(match) ? '<small>FT засвар · Үеийн үндсэн хугацаа ' + SuuV51.clockText(match.clock.halfSeconds) + '.</small>' : '') +
+                '<label>Хагас <select class="news-field" onchange="setMatchEventTime(\'' + kind + '\',\'half\',this.value)">' +
                 '<option value="">Цаггүй</option>' + [1,2].map(n=>'<option value="'+n+'" '+(half===n?'selected':'')+'>'+n+'-р хагас</option>').join('') +
                 '</select></label><label>Хагасын өнгөрсөн цаг (MM:SS) <input class="news-field" aria-label="Хагасын өнгөрсөн цаг" value="' +
                 esc(form.timeText ?? (form.halfElapsedSeconds == null ? '' : SuuV51.clockText(form.halfElapsedSeconds))) +
@@ -4710,9 +4724,10 @@ function validateRichBody(input) {
             if (!hasStartedMatchClock(match)) return {};
             if (!form.half && !form.timeText && form.halfElapsedSeconds==null && !form.needsManual) return {};
             const end=form.half===1 ? match.clock.firstHalfEnd : match.clock.secondHalfEnd;
-            const limit=end ?? match.clock.halfSeconds;
+            const correction=canCorrectFinishedMatch(match);
+            const limit=correction ? match.clock.halfSeconds : (end ?? match.clock.halfSeconds);
             if (![1,2].includes(form.half)||!Number.isInteger(form.halfElapsedSeconds)||form.halfElapsedSeconds<0||form.halfElapsedSeconds>limit ||
-                (form.half===2 && !['second','finished'].includes(match.clock.phase))) {
+                (!correction && form.half===2 && !['second','finished'].includes(match.clock.phase))) {
                 showToast('Хагас болон тоглолтын цагийг шалгана уу.','warning');return null;
             }
             if(form.needsConfirmation && !form.confirmed && form.halfElapsedSeconds===match.clock.halfSeconds) {
