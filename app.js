@@ -475,6 +475,7 @@
         let selectedTeamScheduleFilter = null;
         let expandedMatchId = null;
         let homeOpenRound;
+        let homeOpenResult=null;
         let openScheduleResult;
         let adminOpenRound;
         let activeTableMode = "detailed";
@@ -1022,7 +1023,10 @@
             const changed=activeMainTab!==tabId;
             if(changed) {
                 expandedMatchId=null;
-                if(tabId==='home')homeOpenRound=undefined;
+                if(tabId==='home'){
+                    homeOpenRound=undefined;
+                    homeOpenResult=null;
+                }
             }
             if(changed&&activeMainTab==='media') {
                 const player=document.getElementById('mediaPlayer');
@@ -1201,13 +1205,17 @@
             const next=ordered.find(entry=>/^\d{4}-\d{2}-\d{2}$/.test(entry.round.dateISO) &&
                 entry.round.dateISO>=today && entry.matches.some(match=>match.status==='upcoming'||match.status==='live'));
             const mobile=mobileScheduleMedia.matches;
-            const shown=mobile ? (next?[next]:[]) : ordered;
+            const completed=ordered.filter(entry=>entry.allDone);
+            const upcoming=mobile ? (next?[next]:[]) : ordered.filter(entry=>!entry.allDone);
             const initial=next?.round.round;
-            const manualSelection=homeOpenRound===null || ordered.some(entry=>entry.round.round===homeOpenRound);
+            const manualSelection=homeOpenRound===null || upcoming.some(entry=>entry.round.round===homeOpenRound);
             const open=mobile || !manualSelection ? initial : homeOpenRound;
-            const selected=shown.find(entry=>entry.round.round===open);
-            if(!selected?.matches.some(match=>match.id===expandedMatchId))expandedMatchId=null;
-            document.getElementById('scheduleCardsContainer').innerHTML=shown.filter(entry=>!entry.allDone).map(entry=>{
+            const selectedUpcoming=upcoming.find(entry=>entry.round.round===open);
+            const selectedResult=completed.find(entry=>entry.round.round===homeOpenResult);
+            if(!selectedUpcoming?.matches.some(match=>match.id===expandedMatchId) &&
+                !selectedResult?.matches.some(match=>match.id===expandedMatchId))expandedMatchId=null;
+            const results=renderCompletedRounds(completed,homeOpenResult,true);
+            const schedule=upcoming.map(entry=>{
                 const round=entry.round.round;
                 const expanded=round===open;
                 const summary=roundSummary({...entry,isNext:entry===next},appState,!mobile);
@@ -1216,18 +1224,21 @@
                         onclick="toggleHomeRound(${round})" aria-expanded="${expanded}" aria-controls="home-round-matches-${round}">
                         ${summary}
                     </button>`;
-                return `<section class="fotmob-card rounded-2xl overflow-hidden ${entry.allDone?'schedule-round-finished':''}" data-schedule-round="${round}">
+                return `<section class="fotmob-card rounded-2xl overflow-hidden" data-schedule-round="${round}">
                     ${header}
                     <div id="home-round-matches-${round}" ${expanded?'':'hidden'}>
                         ${expanded?entry.matches.map(renderMatchRowAndDetails).join('')||'<p class="p-4 text-xs">Энэ тойрогт тоглолт бүртгэгдээгүй байна.</p>':''}
                     </div>
                 </section>`;
-            }).join('') + renderCompletedRounds(shown.filter(entry=>entry.allDone),open,true) || '<p class="news-box">Ойрын тойрог товлогдоогүй байна.</p>';
+            }).join('');
+            document.getElementById('scheduleCardsContainer').innerHTML=results+schedule || '<p class="news-box">Ойрын тойрог товлогдоогүй байна.</p>';
         }
 
-        function toggleHomeRound(round) {
+        function toggleHomeRound(round, completed=false) {
             const button=document.getElementById('home-round-'+round);
-            homeOpenRound=button.getAttribute('aria-expanded')==='true'?null:round;
+            const open=button.getAttribute('aria-expanded')==='true'?null:round;
+            if(completed)homeOpenResult=open;
+            else homeOpenRound=open;
             renderScheduleTab();
             document.getElementById('home-round-'+round)?.focus({preventScroll:true});
         }
@@ -1240,7 +1251,7 @@
             return `<section aria-label="Дууссан тойргууд"><div class="completed-round-grid">${entries.map(entry=>{
                 const r=entry.round;
                 return `<button type="button" class="fotmob-card completed-round-card" id="${prefix}-${r.round}"
-                    aria-expanded="${r.round===open}" aria-controls="${prefix}-details" onclick="${action}(${r.round})">
+                    aria-expanded="${r.round===open}" aria-controls="${prefix}-details" onclick="${action}(${r.round}${home?',true':''})">
                     <strong>${esc(r.title || `${r.round}-р тойрог`)}</strong><span>${esc(r.dateLabel)}</span>
                     <span>${entry.done} тоглолт дууссан <span aria-hidden="true">▾</span></span></button>`;
             }).join('')}</div><div class="fotmob-card rounded-2xl completed-round-results" id="${prefix}-details" ${selected?'':'hidden'}>
