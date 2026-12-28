@@ -9,6 +9,7 @@ var SuuV51 = (() => {
     ].join('\n\n');
     const warningMessages = {
         SCORE_MISMATCH:'Хадгалсан оноо болон гоолын бүртгэл зөрсөн.',
+        UNORDERED_RESULT:'Эцсийн оноо бүртгэгдсэн. Гоолын дараалал тодорхойгүй.',
         MISSING_ASSIST:'Зарим гоолын ассист бүртгэлгүй.',
         MISSING_GOAL_TIME:'Зарим гоолын цаг, хагас бүртгэлгүй.',
         MISSING_CARD_TIME:'Зарим картын цаг, хагас бүртгэлгүй.',
@@ -61,7 +62,8 @@ var SuuV51 = (() => {
         const finalized = match.status === 'finished';
         const hasEvents = ['live', 'finished'].includes(match.status);
         const sourceGoals = chronological(match.goals);
-        const complete = sourceGoals.every(g => sides.includes(g.creditedTeamId)) &&
+        const backfilled = Array.isArray(match.backfill);
+        const complete = !backfilled && sourceGoals.every(g => sides.includes(g.creditedTeamId)) &&
             sides.every((id, i) => sourceGoals.filter(g => g.creditedTeamId === id).length === official[i]);
         const led = new Set(), equalizers = [];
         let priorLeader = -1, switches = 0, winner = null;
@@ -113,6 +115,15 @@ var SuuV51 = (() => {
             }
             return entry;
         });
+        for(const row of match.backfill || []) {
+            const player = players.get(row.playerId);
+            const side = sides.indexOf(player?.teamId);
+            if(side<0)continue;
+            const totals = athlete(player.id);
+            totals.goals+=row.goals;
+            totals.assists+=row.assists;
+            teamStats[side].assists+=row.assists;
+        }
         const cards = match.cards.map(c => {
             const player = athlete(c.playerId);
             const side = sides.indexOf(c.teamId);
@@ -123,7 +134,8 @@ var SuuV51 = (() => {
         const missingAssists = teamStats.reduce((n, t) => n + t.missingAssists, 0);
         const missingGoalTimes = goals.filter(g => !timed(g)).length;
         const missingCardTimes = cards.filter(c => !timed(c)).length;
-        if (hasEvents && !complete) warnings.push('SCORE_MISMATCH');
+        if (backfilled) warnings.push('UNORDERED_RESULT');
+        else if (hasEvents && !complete) warnings.push('SCORE_MISMATCH');
         if (missingAssists) warnings.push('MISSING_ASSIST');
         if (missingGoalTimes) warnings.push('MISSING_GOAL_TIME');
         if (missingCardTimes) warnings.push('MISSING_CARD_TIME');
@@ -159,7 +171,8 @@ var SuuV51 = (() => {
         return {
             id: match.id, round: match.round, date: round?.dateISO ?? null, scheduledTime: match.time,
             status: match.status, finalized, homeTeam: home, awayTeam: away,
-            score: hasEvents ? official : null, recordedScore: hasEvents ? running : null, scoreMatchesEvents: hasEvents ? complete : null,
+            score: hasEvents ? official : null, recordedScore: hasEvents && !backfilled ? running : null, scoreMatchesEvents: hasEvents && !backfilled ? complete : null,
+            ...(backfilled && {backfilled:true}),
             startedAt: asDate(match.clock?.startedAt), finishedAt: asDate(match.finishedAt), halfSeconds, playedSeconds,
             halfTimeScore: hasEvents && periodKnown && ends[0] != null ? periodScores[0] : null,
             firstHalfScore: hasEvents && periodKnown && ends[0] != null ? periodScores[0] : null,
@@ -308,7 +321,7 @@ var SuuV51 = (() => {
                 largestWin: maximum(done, m => Math.abs(m.score[0] - m.score[1])).map(summary),
                 fastestGoals: extreme(timedGoals, g => g.elapsedSeconds, true), latestGoals: extreme(timedGoals, g => g.elapsedSeconds, false),
                 fastestConsecutiveGoals: extreme(closeGoals, g => g.seconds, true),
-                timedGoals: timedGoals.length, goalsRecorded: count(done, m => m.goals.length),
+                timedGoals: timedGoals.length, goalsRecorded: count(done, m => m.backfilled ? count(m.players,p=>p.goals) : m.goals.length),
                 winningGoals: done.filter(m => m.winner).map(m => ({ match: summary(m), goal: m.winner })),
                 comebacks: done.filter(m => m.comeback).map(summary),
                 scorers: maximum(players, p => p.round.goals).map(p => ({ name: p.name, goals: p.round.goals })),

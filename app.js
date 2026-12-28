@@ -13,6 +13,7 @@
         let serverClockVersion = 0;
         let serverMatchQuickUpdate = false;
         let serverFtCorrection = false;
+        let serverBackfill = false;
         let serverMenuVisibility = false;
         let serverTimerResetVersion = 0;
         let serverMediaVersion = 0;
@@ -44,6 +45,7 @@
                 serverClockVersion = Number(body.matchClockVersion || 0);
                 serverMatchQuickUpdate = body.matchQuickUpdateVersion === 1;
                 serverFtCorrection = body.ftCorrectionVersion === 1;
+                serverBackfill = body.matchBackfillVersion === 1;
                 serverMenuVisibility = body.publicMenuVisibilityVersion === 1;
                 serverTimerResetVersion = Number(body.matchTimerResetVersion || 0);
                 serverMediaVersion = Number(body.mediaVersion || 0);
@@ -413,6 +415,7 @@
                         awayScore,
                         goals,
                         cards,
+                        ...(Array.isArray(m.backfill) && {backfill:m.backfill.map(({playerId,goals,assists})=>({playerId,goals,assists}))}),
                         ...(m.clock && {clock:{...m.clock}}),
                         ...(Number.isSafeInteger(m.finishedAt) && {finishedAt:m.finishedAt})
                     };
@@ -896,11 +899,11 @@
             const data = stripMetaForCompare(proposed), base = stripMetaForCompare(draftBaseSnapshot);
             const ftCorrectionMatchIds = data.matches.filter(match => {
                 const previous = base.matches.find(item => item.id === match.id);
-                return canCorrectFinishedMatch(match, previous) && !sameMatchResult(match, previous);
+                return !match.backfill && canCorrectFinishedMatch(match, previous) && !sameMatchResult(match, previous);
             }).map(match => match.id);
             const unfinished = fromTimer ? [] : data.matches.filter(match => {
                 const previous = base.matches.find(item => item.id === match.id);
-                return previous && previous.status !== 'finished' && ['live','finished'].includes(match.status) &&
+                return previous && !match.backfill && previous.status !== 'finished' && ['live','finished'].includes(match.status) &&
                     (!sameMatchResult(match, previous) || match.status === 'finished');
             });
             if (unfinished.length && !matchDecision) {
@@ -934,7 +937,7 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {}), ...(ftCorrectionMatchIds.length ? {ftCorrectionMatchIds} : {})});
+                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, matchBackfillVersion:Number(serverBackfill), publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {}), ...(ftCorrectionMatchIds.length ? {ftCorrectionMatchIds} : {})});
                 if (!r.ok && r.code === "CONFLICT") {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
@@ -1555,6 +1558,7 @@
             const counts = {};
             appState.matches.forEach(m => {
                 if (m.status !== "live" && m.status !== "finished") return;
+                for(const row of m.backfill || []) if(row.goals) counts[row.playerId]=(counts[row.playerId]||0)+row.goals;
                 (m.goals || []).forEach(g => {
                     if (!g.playerId || g.isOwnGoal === true) return;
                     const pid = String(g.playerId);
@@ -1565,7 +1569,13 @@
         }
 
         function getAssistCounts(state=appState,includeLive=true){
-            const counts={};for(const m of state.matches){if(m.status!=='finished'&&!(includeLive&&m.status==='live'))continue;for(const g of m.goals||[]){if(!g.isOwnGoal&&g.assistPlayerId&&state.players.some(p=>p.id===g.assistPlayerId&&p.teamId===g.creditedTeamId&&p.id!==g.playerId))counts[g.assistPlayerId]=(counts[g.assistPlayerId]||0)+1;}}return counts;
+            const counts={};
+            for(const m of state.matches){
+                if(m.status!=='finished'&&!(includeLive&&m.status==='live'))continue;
+                for(const row of m.backfill || []) if(row.assists) counts[row.playerId]=(counts[row.playerId]||0)+row.assists;
+                for(const g of m.goals||[]) if(!g.isOwnGoal&&g.assistPlayerId&&state.players.some(p=>p.id===g.assistPlayerId&&p.teamId===g.creditedTeamId&&p.id!==g.playerId)) counts[g.assistPlayerId]=(counts[g.assistPlayerId]||0)+1;
+            }
+            return counts;
         }
         function setScorerMode(mode){if(['goals','assists','total'].includes(mode)){scorerMode=mode;renderScorersTab();}}
         function renderScorersTab() {
@@ -1797,12 +1807,13 @@
             if(!p){content.innerHTML='<p class="profile-muted">Энэ тоглогчийн мэдээлэл олдсонгүй.</p>';return;}
             const data=statData(appState), st=data.players[p.id], team=getTeamById(p.teamId);
             const events=data.ms.map(m=>{
+                const totals=m.backfill?.find(row=>row.playerId===p.id);
                 const own=(m.goals||[]).filter(g=>g.playerId===p.id&&g.isOwnGoal).length;
                 const goals=(m.goals||[]).filter(g=>g.playerId===p.id&&!g.isOwnGoal).length;
                 const y=(m.cards||[]).filter(c=>c.playerId===p.id&&c.type==='yellow').length;
                 const r=(m.cards||[]).filter(c=>c.playerId===p.id&&c.type==='red').length;
                 const assists=(m.goals||[]).filter(g=>!g.isOwnGoal&&g.assistPlayerId===p.id).length;
-                return {m,goals,assists,own,y,r};
+                return {m,goals:goals+(totals?.goals||0),assists:assists+(totals?.assists||0),own,y,r};
             }).filter(e=>e.goals+e.assists+e.own+e.y+e.r>0);
             const roundCards=appState.rounds.map(r=>{
                 const played=data.ms.some(m=>m.round===r.round&&(m.homeTeamId===p.teamId||m.awayTeamId===p.teamId));
@@ -2191,6 +2202,7 @@
         }
 
         function recalcDraftMatchScore(m) {
+            if(m.backfill)return;
             if (m.status === "upcoming") {
                 m.homeScore = 0;
                 m.awayScore = 0;
@@ -2198,6 +2210,51 @@
             }
             m.homeScore = (m.goals || []).filter(g => g.creditedTeamId === m.homeTeamId).length;
             m.awayScore = (m.goals || []).filter(g => g.creditedTeamId === m.awayTeamId).length;
+        }
+
+        function canBackfillMatch(m) {
+            return serverBackfill && currentUser?.role==='superadmin' &&
+                (Array.isArray(m.backfill) || (m.status==='upcoming' && !m.clock && !m.goals.length && !m.cards.length));
+        }
+
+        function openBackfillMatch() {
+            const m=getDraftMatch();
+            if(!m || !canBackfillMatch(m) || m.backfill || goalForm || cardForm)return;
+            m.backfill=[];
+            m.status='finished';
+            markDraftDirty(true);
+            renderAdminMatchEditor();
+        }
+
+        function updateBackfillMatch(field,value,playerId) {
+            const m=getDraftMatch(), number=Number(value);
+            if(!m?.backfill || !canBackfillMatch(m) || !Number.isInteger(number) || number<0 || number>999)return;
+            if(playerId) {
+                const player=getPlayerById(playerId,adminDraft);
+                if(!player || ![m.homeTeamId,m.awayTeamId].includes(player.teamId) || !['goals','assists'].includes(field))return;
+                const row=m.backfill.find(r=>r.playerId===playerId) || {playerId,goals:0,assists:0};
+                row[field]=number;
+                m.backfill=m.backfill.filter(r=>r.playerId!==playerId);
+                if(row.goals||row.assists)m.backfill.push(row);
+                m.backfill.sort((a,b)=>a.playerId.localeCompare(b.playerId));
+            } else if(['homeScore','awayScore'].includes(field)) {
+                m[field]=number;
+                document.getElementById('admScoreDisplay').textContent=`${m.homeScore} : ${m.awayScore}`;
+            } else return;
+            markDraftDirty(true);
+        }
+
+        function backfillEditor(m, home, away, players) {
+            const input=(label,field,value,playerId='')=>`<label class="flex gap-2 items-center">${esc(label)}<input class="news-field" type="number" min="0" max="999" step="1" value="${value}"
+                onchange="updateBackfillMatch('${field}',this.value,'${esc(playerId)}')"></label>`;
+            const rows=players.map(p=>{
+                const row=m.backfill.find(r=>r.playerId===p.id);
+                return `<li class="flex flex-wrap items-center gap-2">${esc(p.name)} ${input('Гоол','goals',row?.goals||0,p.id)} ${input('Ассист','assists',row?.assists||0,p.id)}</li>`;
+            }).join('');
+            return `<div class="news-box space-y-2"><h4>Тоглолт нөхөж бүртгэх</h4>
+                <p>Эцсийн оноо болон баталгаатай хувийн дүнг оруулна. Гоолын дараалал үүсэхгүй.</p>
+                <div class="flex flex-wrap gap-2">${input(home.name,'homeScore',m.homeScore)} ${input(away.name,'awayScore',m.awayScore)}</div>
+                <ul class="space-y-2">${rows}</ul></div>`;
         }
 
         function renderAdminMatchEditor() {
@@ -2257,17 +2314,18 @@
                         <div><span class="text-[10px] text-slate-400">НИЙТ ГООЛ</span><div id="admScoreDisplay" class="px-3 py-1.5 rounded-xl bg-[#0b1525] border border-brand-500/35 font-mono font-extrabold text-xl text-brand-400 whitespace-nowrap">${m.homeScore} : ${m.awayScore}</div></div>
                         <div><div class="text-2xl">${esc(away.emoji)}</div><div class="font-display font-bold text-xs text-white">${esc(away.name)}</div></div>
                     </div>
-                    ${timerPanel(m)}
+                    ${m.backfill?'':timerPanel(m)}
+                    ${canBackfillMatch(m)&&!m.backfill&&!goalForm&&!cardForm?'<button type="button" class="news-button" onclick="openBackfillMatch()">Тоглолт нөхөж бүртгэх</button>':''}
                     ${currentUser?.role==='scoreadmin'&&m.finishedAt?'<p id="v51ScoreDeadline" class="v51-warning"></p>':''}
-                    <div class="match-status-editor"><label for="admMatchStatus" class="block text-xs font-bold text-slate-300 mb-1">Тоглолтын статус</label><select id="admMatchStatus" class="v5-select" onchange="setAdminMatchStatus(this.value)" ${hasStartedMatchClock(m)?'disabled':''}>${matchStatusOptions(m)}</select></div>
+                    <div class="match-status-editor"><label for="admMatchStatus" class="block text-xs font-bold text-slate-300 mb-1">Тоглолтын статус</label><select id="admMatchStatus" class="v5-select" onchange="setAdminMatchStatus(this.value)" ${m.backfill||hasStartedMatchClock(m)?'disabled':''}>${matchStatusOptions(m)}</select></div>
                     ${m.status==='postponed'?'<p class="text-xs text-amber-400">Хойшилсон тоглолтын гоол, карт хадгалагдана.</p>':''}
                     ${!m.goals.length&&(m.homeScore||m.awayScore)?'<p class="text-xs text-amber-400">Өмнөх нийт оноог хадгалж байна.</p>':''}
                 </div>
-                <div class="fotmob-card rounded-2xl p-3 space-y-3">
+                ${m.backfill?backfillEditor(m,home,away,allMatchPlayers):`<div class="fotmob-card rounded-2xl p-3 space-y-3">
                     <div class="flex items-center justify-between gap-2"><h4 class="font-display font-extrabold text-sm text-white">⚽ Гоол & Ассист (${m.goals.length})</h4><span class="text-xs text-slate-400">${m.goals.filter(g=>!g.isOwnGoal&&g.assistPlayerId).length} ассист</span></div>
                     ${goalForm?formHtml:'<button type="button" onclick="openGoalForm()" class="w-full rounded-xl bg-brand-600 text-white py-3 text-sm font-bold">+ Гоол нэмэх</button>'}
                     <div class="v5-goal-list">${orderedGoalsHtml||'<p class="text-center py-4 text-xs text-slate-400">Гоол бүртгэгдээгүй байна.</p>'}</div>
-                </div>
+                </div>`}
                 <!-- Fair Play Yellow / Red Cards Section -->
                 <div class="fotmob-card rounded-2xl p-4 space-y-3">
                     <div class="text-xs font-display font-extrabold text-white">🟨🟥 Шар / Улаан карт бүртгэх</div>
@@ -2647,6 +2705,7 @@
             if (!adminDraft) return;
             const m = adminDraft.matches.find(x => x.id === matchId);
             if (!m) return;
+            if(m.backfill){showToast('Нөхөж бүртгэсэн тоглолтыг Тоглолт & Гоол хэсгээс засна уу.','warning');renderAdminScheduleEditor();return;}
             if (matchLocked(m)) {showToast('Энэ тоглолт зөвхөн харах горимтой.','warning');renderAdminScheduleEditor();return;}
             if(field==='status' && hasStartedMatchClock(m) && val!==m.status){showToast('Цагтай тоглолтын төлөвийг таймерээр удирдана уу.','warning');renderAdminScheduleEditor();return;}
 
@@ -2759,6 +2818,7 @@
             if (currentUser?.role !== "superadmin" || !adminDraft) return;
             const m = adminDraft.matches.find(x => x.id === matchId);
             if (!m) return;
+            if(m.backfill){showToast('Нөхөж бүртгэсэн дүнг Тоглолт & Гоол хэсгээс засна уу.','warning');return;}
             const hasEvents = (m.goals && m.goals.length > 0) || (m.cards && m.cards.length > 0);
             const doRemove = () => {
                 adminDraft.matches = adminDraft.matches.filter(x => x.id !== matchId);
@@ -2834,6 +2894,7 @@
         function playerHasSeasonStats(playerId) {
             if (!adminDraft) return false;
             return adminDraft.matches.some(m =>
+                m.backfill?.some(row=>row.playerId===playerId) ||
                 (m.goals || []).some(g => String(g.playerId) === String(playerId) || g.assistPlayerId===playerId) ||
                 (m.cards || []).some(c => String(c.playerId) === String(playerId))
             );
@@ -3304,6 +3365,7 @@
         function teamText(id,state=appState){const t=state.teams.find(t=>t.id===id);return t?`${t.emoji} ${t.name}`:'—';}
         function statMatchLabel(m,state=appState){return `${m.round}-р тойрог · ${teamText(m.homeTeamId,state)} ${m.homeScore}:${m.awayScore} ${teamText(m.awayTeamId,state)}`;}
         function goalSequenceComplete(m){
+            if(m.backfill)return false;
             return (m.goals||[]).filter(g=>g.creditedTeamId===m.homeTeamId).length===m.homeScore && (m.goals||[]).filter(g=>g.creditedTeamId===m.awayTeamId).length===m.awayScore && (m.goals||[]).every(g=>[m.homeTeamId,m.awayTeamId].includes(g.creditedTeamId));
         }
         function statData(state,round='ALL'){
@@ -3327,6 +3389,16 @@
                     const opp=g.creditedTeamId===m.homeTeamId?m.awayTeamId:m.homeTeamId;
                     p.byOpponent[opp]=(p.byOpponent[opp]||0)+1;p.byRound[m.round]=(p.byRound[m.round]||0)+1;
                 });
+                for(const row of m.backfill || []){
+                    const p=players[row.playerId], roster=state.players.find(x=>x.id===row.playerId);
+                    if(!p||!roster)continue;
+                    p.assists+=row.assists;
+                    if(!row.goals)continue;
+                    p.goals+=row.goals;counts[p.id]=(counts[p.id]||0)+row.goals;
+                    recorded+=row.goals;teams[roster.teamId]?.scorers.add(p.id);
+                    const opp=roster.teamId===m.homeTeamId?m.awayTeamId:m.homeTeamId;
+                    p.byOpponent[opp]=(p.byOpponent[opp]||0)+row.goals;p.byRound[m.round]=(p.byRound[m.round]||0)+row.goals;
+                }
                 Object.entries(counts).forEach(([id,n])=>{const p=players[id];p.matches++;p.best=Math.max(p.best,n);p.brace+=+(n===2);p.hat+=+(n===3);p.poker+=+(n===4);p.five+=+(n>=5);});
                 for(const c of m.cards||[]){const key=c.type==='red'?'r':'y';if(key==='r')r++;else y++;if(teams[c.teamId])teams[c.teamId][key]++;if(players[c.playerId])players[c.playerId][key]++;}
                 if(!goalSequenceComplete(m))continue;complete++;h.seq++;a.seq++;
@@ -3402,6 +3474,7 @@
             }else if(statsView==='match'){
                 const m=all.ms.find(m=>m.id===statFilters.match);
                 if(!m)html=statBox('Тоглолтын анализ','<p class="text-xs text-slate-400">Дууссан тоглолтоо сонгоно уу.</p>');
+                else if(m.backfill)html=statBox(statMatchLabel(m),'<p>Гоолын дараалал тодорхойгүй.</p>'+statTable(['Тамирчин','Гоол','Ассист'],m.backfill.map(row=>[pname(row.playerId),row.goals,row.assists])));
                 else {let h=0,a=0;const seq=(m.goals||[]).map((g,i)=>{if(g.creditedTeamId===m.homeTeamId)h++;else a++;return [i+1,teamText(g.creditedTeamId),pname(g.playerId)+(g.isOwnGoal?' (авто гоол)':''),`${h}:${a}`];});html=statBox(statMatchLabel(m),statGrid([['Нийт гоол',m.homeScore+m.awayScore],['Бүртгэлтэй гоол',m.goals.length],['Шар карт',m.cards.filter(c=>c.type==='yellow').length],['Улаан карт',m.cards.filter(c=>c.type==='red').length]])+(goalSequenceComplete(m)?'':'<p class="text-xs text-amber-300">Дараалал дутуу — явцын дүнг бүрэн гэж үзэхгүй.</p>')+statTable(['№','Гоол авсан баг','Тамирчин','Явц'],seq));}
             }else{
                 const p=Object.values(all.players),t=Object.values(all.teams),ms=all.ms;
@@ -3722,7 +3795,10 @@ function validateRichBody(input) {
             const ms=appState.matches.filter(m=>m.round===a.round).slice().sort((x,y)=>x.time.localeCompare(y.time));
             const done=ms.filter(m=>m.status==='finished'), scored={};
             // Use the same status as the league stats engine (supports legacy completed aliases only through normalization).
-            done.forEach(m=>(m.goals||[]).filter(g=>!g.isOwnGoal).forEach(g=>{scored[g.playerId]=(scored[g.playerId]||0)+1;}));
+            for(const m of done){
+                for(const g of m.goals||[])if(!g.isOwnGoal)scored[g.playerId]=(scored[g.playerId]||0)+1;
+                for(const row of m.backfill||[])if(row.goals)scored[row.playerId]=(scored[row.playerId]||0)+row.goals;
+            }
             const max=Math.max(0,...Object.values(scored)), leaders=Object.keys(scored).filter(id=>scored[id]===max).map(id=>appState.players.find(p=>p.id===id)?.name||'Тоглогч');
             const results=ms.map(m=>{const h=getTeamById(m.homeTeamId),v=getTeamById(m.awayTeamId);return `<div class="news-result"><span>${esc(h.emoji)} ${esc(h.name)}</span><strong>${esc(m.status==='postponed'?'Хойшилсон':m.status==='upcoming'?m.time:`${m.homeScore} : ${m.awayScore}`)}</strong><span>${esc(v.name)} ${esc(v.emoji)}</span></div>`;}).join('');
             return `<aside class="news-box news-results"><h3>${esc(round.title)} — хуваарь & үр дүн</h3><p class="news-muted">${esc(formatISOToMongolianDate(round.dateISO))} · ${done.length}/${ms.length} дууссан${synced?'':' · сүүлд татсан мэдээлэл'}</p>${results}<p class="news-muted">Өнжих: ${esc(getTeamById(round.resting).name)}</p>${done.length?`<p>Дууссан тоглолтын нийт гоол: <strong>${done.reduce((n,m)=>n+m.homeScore+m.awayScore,0)}</strong></p>`:''}${max?`<p>Бүртгэгдсэн гоолоор: <strong>${esc(leaders.join(', '))} — ${max} гоол</strong></p>`:''}<p class="news-muted">Үр дүнг одоогийн лигийн мэдээллээс автоматаар харуулж байна.</p><button type="button" class="news-button" onclick="openCalendarRound(${round.round})">Тойргийн хуваарь →</button></aside>`;
@@ -4305,8 +4381,8 @@ function validateRichBody(input) {
         const scoreWindow = 12 * 60 * 60 * 1000;
         const serverNow = () => timeAnchor ? Math.floor(timeAnchor.value + performance.now() - timeAnchor.local) : Date.now();
         const matchLocked = m => currentUser?.role === 'scoreadmin' &&
-            (m.finishedAt != null || m.status === 'finished') &&
-            (!Number.isSafeInteger(m.finishedAt) || serverNow() >= m.finishedAt + scoreWindow);
+            (m.backfill || ((m.finishedAt != null || m.status === 'finished') &&
+            (!Number.isSafeInteger(m.finishedAt) || serverNow() >= m.finishedAt + scoreWindow)));
 
         const scoreText = score => score ? score.join('–') : '—';
 
@@ -4389,6 +4465,7 @@ function validateRichBody(input) {
         }
 
         function goalTimeline(report) {
+            if(report.backfilled)return `<section><h4>Бүртгэгдсэн хувийн дүн</h4><p class="match-report-note">Гоолын дараалал тодорхойгүй.</p>${report.players.filter(p=>p.goals||p.assists).map(p=>`<p>${esc(p.player.name)} · ${p.goals} гоол, ${p.assists} ассист</p>`).join('')}</section>`;
             const goals=report.goals.map(goal=>{
                 const side=goal.team?.id===report.homeTeam.id?'home':goal.team?.id===report.awayTeam.id?'away':'unknown';
                 const suffix = goal.isOwnGoal ? 'OG' : {penalty:'PK', freekick:'FK'}[goal.goalType];
@@ -4808,6 +4885,7 @@ function validateRichBody(input) {
 
         // Expose Global Handlers
         Object.assign(window, {
+            openBackfillMatch, updateBackfillMatch,
             toggleHomeRound, toggleAdminRound, changeMatchTimer, toggleTimerSound, setMatchEventTime, showMatchCardForm, editMatchCard, closeMatchCardForm,
             toggleAiExport, changeAiExport, copyAiExport, downloadAiExport,
             switchMainTab, loadGuidelines,
