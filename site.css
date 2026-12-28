@@ -689,3 +689,25 @@
           .match-goal-score {justify-self:center;}
           .match-facts > div,.match-people > li:has(.match-player-stats) {grid-template-columns:minmax(0,1fr);gap:.12rem;}
         }
+.completed-round-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .65rem;
+}
+.completed-round-card {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    align-items: flex-start;
+    text-align: left;
+    border-radius: .8rem;
+    padding: .72rem;
+    min-width: 0;
+    color: inherit;
+}
+.completed-round-card span { font-size: .76rem; }
+.completed-round-card[aria-expanded="true"], .completed-round-card:focus-visible { outline: 2px solid #006cb7; outline-offset: -2px; }
+.completed-round-results { margin-top: .65rem; overflow: hidden; }
+@media (max-width: 639px) {
+    .completed-round-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
