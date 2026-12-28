@@ -327,9 +327,9 @@
                         </div>
                     </div>
                 </div>
-                </div>
 
-                <section id="aview-archive" class="hidden">
+                <details id="admConflictArchive" class="news-box" ontoggle="if(this.open)loadConflictArchive()">
+                    <summary>Архив</summary>
                     <!-- Concurrent Edit Conflict Archive -->
                     <div class="fotmob-card rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
@@ -348,7 +348,8 @@
                         <div id="admConflictArchiveList" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
                     </div>
 
-                </section>
+                </details>
+                </div>
 
                 <div id="aview-media" class="hidden space-y-4"><div id="mediaAdminContent"></div></div>
                 <div id="aview-news" class="hidden space-y-4"><div id="newsAdminContent"></div></div>

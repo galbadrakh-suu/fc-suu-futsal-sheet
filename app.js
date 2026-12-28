@@ -120,8 +120,7 @@
             {id:"media",icon:"▶",key:"navAdmin_media",label:"LIVE & Бичлэг"},
             {id:"guidelines",icon:"📄",key:"",label:"Удирдамж"},
             {id:"traffic",icon:"📈",key:"",label:"Хандалтын статистик"},
-            {id:"texts",icon:"📝",key:"navAdmin_texts",label:"Вебийн тохиргоо"},
-            {id:"archive",icon:"📦",key:"",label:"Архив"}
+            {id:"texts",icon:"📝",key:"navAdmin_texts",label:"Вебийн тохиргоо"}
         ];
         const NAV_DEFAULTS = Object.fromEntries([...PUBLIC_NAV,...PUBLIC_SUB_NAV,...ADMIN_NAV]
             .filter(it=>it.key).map(it=>[it.key,it.label]));
@@ -2115,7 +2114,7 @@
                 loadTrafficReport();
             }
             updateNewsSaveLabel();
-            if (subId === "archive" && currentUser?.role === "superadmin") {
+            if (subId === "texts" && currentUser?.role === "superadmin" && document.getElementById('admConflictArchive')?.open) {
                 loadConflictArchive();
             }
         }
@@ -3269,6 +3268,7 @@
         }
 
         function restoreConflictArchiveItem(archiveId) {
+            if(currentUser?.role!=='superadmin')return;
             const item = conflictArchiveCache.find(x => x.id === archiveId);
             if (!item || !item.snapshot) return;
             askConfirmation(
