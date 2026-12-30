@@ -14,7 +14,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/site-config.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/site.css?v=5.3.7-dev023">
+    <link rel="stylesheet" href="/site.css?v=5.3.9-dev023-audit">
 </head>
 <body data-app="admin" class="min-h-screen">
     <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
@@ -210,6 +210,23 @@
 
                 <section id="aview-admins" class="hidden space-y-4">
                     <h2 class="font-display font-extrabold text-xl">Админууд</h2>
+                    <details id="adminActivity" class="news-box">
+                        <summary>Үйлдлийн түүх</summary>
+                        <div class="news-form">
+                            <label>Эрхээр шүүх
+                                <select id="adminActivityRole" class="news-field">
+                                    <option value="">Бүх эрх</option>
+                                    <option value="superadmin">Super Admin</option>
+                                    <option value="scoreadmin">Онооны админ</option>
+                                    <option value="captain">Багийн ахлагч</option>
+                                    <option value="mediaadmin">Мэдээний админ</option>
+                                </select>
+                            </label>
+                            <p id="adminActivityStatus" role="status"></p>
+                            <ol id="adminActivityEntries" class="space-y-2"></ol>
+                            <button id="adminActivityMore" class="news-button hidden" type="button">Цааш ачаалах</button>
+                        </div>
+                    </details>
                     <div id="abAccounts" aria-live="polite"></div>
                 </section>
                 <section id="aview-captain" class="hidden space-y-4">
@@ -382,7 +399,7 @@
                 </button>
 
                 <span id="adminSaveState" class="news-muted text-xs" role="status"></span>
-                <button type="button" id="masterSaveBtn" onclick="handleMasterSave()" class="flex-1 sm:flex-initial sm:min-w-[260px] px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all">
+                <button type="button" id="masterSaveBtn" onclick="handleMasterSave()" class="admin-save-primary flex-1 sm:flex-initial sm:min-w-[260px] px-5 py-3 rounded-xl active:scale-[0.99] font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all">
                     <span>Хадгалах</span>
                 </button>
             </div>
@@ -410,7 +427,7 @@
     </div>
     <div class="admin-landing"><strong>SUU FC · Удирдлагын самбар</strong><a class="news-button" href="/">Нийтийн сайт →</a></div>
     <script src="/v51-stats.js?v=5.3.1-dev023"></script>
-    <script type="module" src="/app.js?v=5.3.8-dev019-b-roles"></script>
+    <script type="module" src="/app.js?v=5.3.9-dev023-audit"></script>
     <script type="module" src="/auth/google.js?v=dev019"></script>
 </body>
 </html>

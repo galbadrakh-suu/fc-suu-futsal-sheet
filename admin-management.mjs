@@ -1,5 +1,13 @@
 const roles={superadmin:'Super Admin',scoreadmin:'Онооны админ',captain:'Багийн ахлагч',mediaadmin:'Мэдээний админ'};
 const requestId=()=>crypto.randomUUID();
+const activityActions={
+    login:'Нэвтрэх',logout:'Гарах',matchSave:'Тоглолт хадгалах',matchTimer:'Тоглолтын цаг',
+    teamSave:'Баг хадгалах',playerSave:'Тоглогч хадгалах',leagueSave:'Хуваарь хадгалах',
+    settingsSave:'Вебийн тохиргоо',newsCreate:'Мэдээ үүсгэх',newsUpdate:'Мэдээ засах',
+    newsPublish:'Мэдээ нийтлэх',newsDelete:'Мэдээ устгах',adminSave:'Админы эрх',
+    conflictResolve:'Давхардсан хадгалалт шийдэх'
+};
+const outcomes={success:'Амжилттай',archived:'Архивласан'};
 
 export function adminManagement(api,esc,notify,readState) {
     const fetchOk=async(action,body)=>{
@@ -45,7 +53,7 @@ export function adminManagement(api,esc,notify,readState) {
                     ${field('Төлөв',select('active',[['yes','Идэвхтэй'],['no','Идэвхгүй']],a.active?'yes':'no'))}
                     </div>
                     <p>${a.bound?'Google бүртгэл холбогдсон':'Эхний нэвтрэлтийг хүлээж байна'}</p>
-                    <button class="news-button" type="submit" value="save">Хадгалах</button>
+                    <button class="news-button admin-save-primary" type="submit" value="save">Хадгалах</button>
                     ${a.id?'<button class="news-button" type="submit" value="revoke">Сесс цуцлах</button>':''}
                   </form></details>`).join('')}
                 <details class="news-box"><summary>Эрхийн өөрчлөлтийн бүртгэл</summary>
@@ -89,7 +97,7 @@ export function adminManagement(api,esc,notify,readState) {
                     ${field('Алба',select('department',[['','Сонгохгүй'],...result.departments.map(x=>[x,x])],p.department||''))}
                     ${field('Дугаар',input('number',p.number))}${field('Байрлал',input('position',p.position))}
                     ${Object.hasOwn(p,'job')?field('Албан тушаал',input('job',p.job)):''}
-                    <button class="news-button" type="submit">Тоглогч хадгалах</button>
+                    <button class="news-button admin-save-primary" type="submit">Тоглогч хадгалах</button>
                 </form></details>`).join(''):'Өөрийн багт бүртгэлтэй тоглогч алга.';
             root.querySelectorAll('form').forEach((form,i)=>run(form,async(changes)=>{
                 const p=result.players[i];
@@ -147,5 +155,64 @@ export function adminManagement(api,esc,notify,readState) {
         });
     }
 
-    return {accounts,roster,conflicts,summary};
+    const activity=document.getElementById('adminActivity');
+    const roleFilter=document.getElementById('adminActivityRole');
+    const entries=document.getElementById('adminActivityEntries');
+    const status=document.getElementById('adminActivityStatus');
+    const more=document.getElementById('adminActivityMore');
+    let cursor=null, activityGeneration=0;
+
+    function clearActivity() {
+        activityGeneration++;
+        cursor=null;
+        activity.open=false;
+        activity.removeAttribute('aria-busy');
+        roleFilter.value='';
+        entries.replaceChildren();
+        status.textContent='';
+        more.classList.add('hidden');
+    }
+
+    async function loadActivity(append=false) {
+        const generation=++activityGeneration;
+        if(!append){cursor=null;entries.replaceChildren();}
+        activity.setAttribute('aria-busy','true');
+        more.disabled=true;
+        more.textContent='Цааш ачаалах';
+        status.textContent='Ачаалж байна…';
+        try {
+            const result=await fetchOk('adminActivityList',{role:roleFilter.value,cursor});
+            if(generation!==activityGeneration)return;
+            for(const item of result.entries) {
+                const row=document.createElement('li');
+                row.className='news-box';
+                const time=new Date(item.at).toLocaleString('mn-MN',{timeZone:'Asia/Ulaanbaatar'});
+                row.textContent=[
+                    time,`${item.actorName} (${item.actorId})`,item.roles.map(role=>roles[role]||role).join(', '),
+                    activityActions[item.action]||item.action,item.target,outcomes[item.outcome]||item.outcome,item.summary
+                ].filter(Boolean).join(' · ');
+                entries.append(row);
+            }
+            cursor=result.nextCursor;
+            more.classList.toggle('hidden',cursor===null);
+            status.textContent=entries.children.length?'':'Бүртгэгдсэн үйлдэл алга.';
+        } catch(e) {
+            if(generation===activityGeneration) {
+                status.textContent=e.message;
+                more.classList.remove('hidden');
+                more.textContent='Дахин оролдох';
+            }
+        } finally {
+            if(generation===activityGeneration) {
+                activity.removeAttribute('aria-busy');
+                more.disabled=false;
+            }
+        }
+    }
+
+    const refreshActivity=()=>{if(activity.open)void loadActivity();};
+    activity.addEventListener('toggle',refreshActivity);
+    roleFilter.addEventListener('change',()=>void loadActivity());
+    more.addEventListener('click',()=>void loadActivity(cursor!==null));
+    return {accounts,roster,conflicts,summary,clearActivity,refreshActivity};
 }

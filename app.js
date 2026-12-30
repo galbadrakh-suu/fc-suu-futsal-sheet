@@ -52,6 +52,7 @@
                 if (Number.isSafeInteger(body.serverTime) && (!timeAnchor || body.serverTime >= timeAnchor.value)) {
                     timeAnchor = {value:body.serverTime,local:performance.now()};
                 }
+                if (body.auditGap) showToast("Үйлдлийн түүхэнд бүртгэхэд алдаа гарлаа.", "warning");
                 return body;
             } catch (err) {
                 if (err.name === "AbortError") throw new Error("Серверийн хариу удааширлаа. Дахин оролдоно уу.");
@@ -488,7 +489,7 @@
         let draftBaseSnapshot = null;
         let draftBaseRevision = 0;
         let latestRawState, draftRawState;
-        const management=isAdminPage?import('./admin-management.mjs').then(({adminManagement})=>
+        const management=isAdminPage?import('./admin-management.mjs?v=5.3.9-dev023-audit').then(({adminManagement})=>
             adminManagement(apiRequest,esc,showToast,()=>appState)):null;
         const canManageNews=()=>currentUser?.role==='superadmin'||(currentUser?.roles||[currentUser?.role]).includes('mediaadmin');
         document.getElementById('abMatchPanel')?.addEventListener('toggle',e=>{
@@ -840,6 +841,10 @@
                     currentUser = {...r.user, token: saved.token};
                     if (r.data) applyServerState(r.data);
                     renderHeaderAuth();
+                    if (saved.auditGap) {
+                        sessionStorage.setItem(SESSION_AUTH_KEY,JSON.stringify({token:saved.token}));
+                        showToast("Нэвтрэлтийг үйлдлийн түүхэнд бүртгэхэд алдаа гарлаа.","warning");
+                    }
                 }
             } catch (_) { sessionStorage.removeItem(SESSION_AUTH_KEY); }
             checkHashRoute();
@@ -1981,6 +1986,7 @@
             clearInterval(editorLockInterval);
             editorLockInterval=null;
             currentUser=null;
+            void management?.then(ui=>ui.clearActivity());
             adminDraft=null;
             draftBaseSnapshot=null;
             pendingSave=null;
@@ -2081,7 +2087,7 @@
             if (hasUnsavedChanges || goalEdit || goalForm || newsDirty || mediaDirty) {
                 askConfirmation(
                     "Хадгалаагүй өөрчлөлт байна!",
-                    "Та өөрчлөлтөө хадгалалгүйгээр гарах уу? Хадгалах бол 'Буцах' дараад ногоон товчийг дарна уу.",
+                    "Та өөрчлөлтөө хадгалалгүйгээр гарах уу? Хадгалах бол 'Буцах' дараад 'Хадгалах' товчийг дарна уу.",
                     "Хадгалахгүй гарах",
                     closeNow
                 );
@@ -2158,7 +2164,7 @@
             if (subId === "schedule") { renderAdminScheduleEditor(); }
             if(subId==='news'){renderNewsAdmin();if(!newsEditorOpen)loadNewsAdmin(true);}
             if(subId==='captain')void management?.then(ui=>ui.roster());
-            if(subId==='admins')void management?.then(ui=>ui.accounts());
+            if(subId==='admins')void management?.then(ui=>{ui.accounts();ui.refreshActivity();});
             if(subId==='media'){renderMediaAdmin();loadMediaAdmin();}
             if (subId === 'traffic') {
                 document.getElementById('aview-traffic').append(traffic);
@@ -4365,7 +4371,7 @@ function validateRichBody(input) {
             }
             holder.innerHTML=`<form id="mediaAdminForm" class="media-editor"><fieldset ${mediaSaving?'disabled':''}>
                 <legend>${draft.kind==='channel'?'YouTube суваг':'Дамжуулалтын тохиргоо'}</legend>
-                <div class="media-fields">${fields}</div><div class="news-actions"><button class="news-button news-primary" type="submit">Хадгалах</button>
+                <div class="media-fields">${fields}</div><div class="news-actions"><button class="news-button admin-save-primary" type="submit">Хадгалах</button>
                 <button class="news-button" data-media-action="cancel" type="button">Болих</button></div></fieldset></form>`;
         }
 
