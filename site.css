@@ -271,6 +271,8 @@
         .news-button{border:1px solid var(--news-border);background:var(--news-field);color:var(--news-text);padding:8px 12px;border-radius:9px;font-size:.8rem;line-height:1.25;font-weight:700;cursor:pointer}
         .news-button:hover{background:var(--news-hover)}
         .news-button:disabled{opacity:.5;cursor:not-allowed}
+        #adminModal .admin-save-primary{background-color:#006CB7;color:#fff}
+        #adminModal .admin-save-primary:hover:not(:disabled){background-color:#00518C}
         .news-primary{color:#fff!important;background:#006cb7!important;border-color:#006cb7}
         .news-danger{color:#ef4444!important}
         .news-results{display:grid;gap:10px;background:var(--news-field);font-size:.88rem}
