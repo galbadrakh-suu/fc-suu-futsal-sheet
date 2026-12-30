@@ -711,3 +711,9 @@
 @media (max-width: 639px) {
     .completed-round-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.ab-match-data {
+  overflow: auto;
+  max-height: 18rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

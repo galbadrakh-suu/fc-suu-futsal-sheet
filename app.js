@@ -116,11 +116,13 @@
             {id:"match",icon:"⚽",key:"navAdmin_match",label:"Тоглолт & Гоол"},
             {id:"schedule",icon:"📅",key:"navAdmin_schedule",label:"Хуваарь"},
             {id:"roster",icon:"👥",key:"navAdmin_roster",label:"Баг & Тоглогчид"},
+            {id:"captain",icon:"👥",key:"",label:"Миний баг"},
             {id:"news",icon:"📰",key:"navAdmin_news",label:"Мэдээ"},
             {id:"media",icon:"▶",key:"navAdmin_media",label:"LIVE & Бичлэг"},
             {id:"guidelines",icon:"📄",key:"",label:"Удирдамж"},
             {id:"traffic",icon:"📈",key:"",label:"Хандалтын статистик"},
-            {id:"texts",icon:"📝",key:"navAdmin_texts",label:"Вебийн тохиргоо"}
+            {id:"texts",icon:"📝",key:"navAdmin_texts",label:"Вебийн тохиргоо"},
+            {id:"admins",icon:"👥",key:"",label:"Админууд"}
         ];
         const NAV_DEFAULTS = Object.fromEntries([...PUBLIC_NAV,...PUBLIC_SUB_NAV,...ADMIN_NAV]
             .filter(it=>it.key).map(it=>[it.key,it.label]));
@@ -250,7 +252,7 @@
         function normalizeRole(role) {
             const r = String(role || "").toLowerCase();
             if (r === "superadmin" || r === "super_admin" || r === "admin") return "superadmin";
-            return "scoreadmin";
+            return ["scoreadmin","captain","mediaadmin"].includes(r)?r:"";
         }
 
         function normalizePosition(pos) {
@@ -345,7 +347,8 @@
                         isViceCaptain: Boolean(p.isViceCaptain) && !pCap,
                         isLeft: pLeft,
                         legacyRoster: Boolean(p.legacyRoster),
-                        job: p.job ? String(p.job) : ""
+                        job: p.job ? String(p.job) : "",
+                        ...(typeof p.department==='string' ? {department:p.department} : {})
                     });
                 }
             });
@@ -484,6 +487,13 @@
         let adminDraft = null;
         let draftBaseSnapshot = null;
         let draftBaseRevision = 0;
+        let latestRawState, draftRawState;
+        const management=isAdminPage?import('./admin-management.mjs').then(({adminManagement})=>
+            adminManagement(apiRequest,esc,showToast,()=>appState)):null;
+        const canManageNews=()=>currentUser?.role==='superadmin'||(currentUser?.roles||[currentUser?.role]).includes('mediaadmin');
+        document.getElementById('abMatchPanel')?.addEventListener('toggle',e=>{
+            if(e.currentTarget.open&&currentUser?.role==='superadmin')void management?.then(ui=>ui.conflicts());
+        });
         let hasUnsavedChanges = false;
         let activeAdminSubTab = "dashboard";
         let goalBuilderTeamId = "t1";
@@ -668,6 +678,7 @@
         function applyServerState(data, cacheKey = LOCAL_STORAGE_KEY) {
             if (!data || ![data.teams,data.players,data.rounds,data.matches].every(Array.isArray) || !Number.isInteger(data.revision) || data.revision < 1) throw new Error("Мэдээллийн сан бэлэн биш байна. setupLeague ажиллуулна уу.");
             if (synced && data.revision < appState.revision) return false;
+            if(isAdminPage)latestRawState=data;
             const savedMenu = appState.settings[MENU_VISIBILITY];
             appState = normalizeState(data);
             if (cacheKey === hybridCacheKey) {
@@ -688,6 +699,7 @@
             adminDraft = JSON.parse(JSON.stringify(appState));
             draftBaseSnapshot = JSON.parse(JSON.stringify(appState));
             draftBaseRevision = appState.revision;
+            draftRawState=latestRawState;
             pendingSave = null;
             lastConflictSignature = "";
             goalEdit = null; goalForm=null;
@@ -838,7 +850,7 @@
             });
         }
         async function publishEditorLock(active = true) {
-            if (!currentUser) return;
+            if (!['superadmin','scoreadmin'].includes(currentUser?.role)) return;
             try {
                 const r = requireOk(await apiRequest("lock", {sessionId: CLIENT_SESSION_ID, active}));
                 updateEditorLockBanner(r.lock);
@@ -871,6 +883,7 @@
         }
 
         async function handleMasterSave(fromTimer=false, matchDecision=null) {
+            if(activeAdminSubTab==='admins')return;
             if (timerBusy && !fromTimer) return;
             if(activeAdminSubTab==='news')return saveNews();
             if(activeAdminSubTab==='media')return document.getElementById('mediaAdminForm')?.requestSubmit();
@@ -922,6 +935,18 @@
             for (const match of unfinished) {
                 if (match.status === 'finished') match.status = 'live';
             }
+            const isScore=currentUser.role==='scoreadmin';
+            const resultFields=['status','homeScore','awayScore','goals','cards'];
+            const scoreMatches=isScore?data.matches.filter(match=>{
+                const prior=base.matches.find(m=>m.id===match.id);
+                return prior&&resultFields.some(k=>JSON.stringify(match[k])!==JSON.stringify(prior[k]));
+            }):[];
+            if(isScore&&scoreMatches.length!==1){
+                showToast('Нэг удаад нэг тоглолтын өөрчлөлт хадгална уу.','warning');return;
+            }
+            const scoreMatch=scoreMatches[0];
+            const scoreBase=isScore&&draftRawState?.revision===draftBaseRevision?draftRawState.matches.find(m=>m.id===scoreMatch.id):null;
+            if(isScore&&!scoreBase){showToast('Эх мэдээллийг дахин татаж засна уу.','warning');return;}
             const signature = JSON.stringify([draftBaseRevision, data, finishMatchId, ftCorrectionMatchIds]);
             if (lastConflictSignature === signature) {
                 showToast("Энэ хувилбар архивлагдсан. Самбараа хааж дахин нээгээд шинэ мэдээлэл дээр засна уу.", "warning"); return;
@@ -938,8 +963,11 @@
             workspace.inert = true; tabs.inert = true;
             saveBtn.disabled = true; saveBtn.innerHTML = "⏳ Google Sheets-д хадгалж байна...";
             try {
-                const r = await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, matchBackfillVersion:Number(serverBackfill), publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {}), ...(ftCorrectionMatchIds.length ? {ftCorrectionMatchIds} : {})});
-                if (!r.ok && r.code === "CONFLICT") {
+                const r = isScore?await apiRequest('abScoreSave',{baseRevision:draftBaseRevision,baseMatch:scoreBase,
+                    matchId:scoreMatch.id,requestId:pendingSave.id,finish:finishMatchId===scoreMatch.id,
+                    patch:Object.fromEntries(resultFields.map(k=>[k,scoreMatch[k]]))}):
+                    await apiRequest("save", {baseRevision: draftBaseRevision, base, saveId: pendingSave.id, data, matchStatusVersion:1, assistVersion:1, matchClockVersion:1, goalTypeVersion:serverGoalTypeVersion, matchBackfillVersion:Number(serverBackfill), publicMenuVisibilityVersion:serverMenuVisibility ? 1 : 0, ...(finishMatchId ? {finishMatchId} : {}), ...(ftCorrectionMatchIds.length ? {ftCorrectionMatchIds} : {})});
+                if (!r.ok && r.code === "CONFLICT" && (!isScore||r.archived)) {
                     if (r.data) applyServerState(r.data);
                     lastConflictSignature = signature;
                     markDraftDirty(true);
@@ -2000,6 +2028,7 @@
             adminDraft = JSON.parse(JSON.stringify(appState));
             draftBaseSnapshot = JSON.parse(JSON.stringify(appState));
             draftBaseRevision = Number(appState.revision || 0);
+            draftRawState=latestRawState;
             markDraftDirty(false);
 
             const isSuper = currentUser.role === "superadmin";
@@ -2007,10 +2036,11 @@
             roleBadge.className = isSuper
                 ? "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/35"
                 : "text-[10px] font-display font-bold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/35";
-            roleBadge.textContent = isSuper ? "SUPER ADMIN" : "ОНООНЫ АДМИН";
+            roleBadge.textContent = {superadmin:'SUPER ADMIN',scoreadmin:'ОНООНЫ АДМИН',captain:'БАГИЙН АХЛАГЧ',mediaadmin:'МЭДЭЭНИЙ АДМИН'}[currentUser.role]||'';
             document.getElementById("adminSubLabel").textContent = `${currentUser.displayName} (@${currentUser.username})`;
 
-            if(targetMatchId || !isSuper)activeAdminSubTab='match';
+            if(!isSuper)activeAdminSubTab={scoreadmin:'match',captain:'captain',mediaadmin:'news'}[currentUser.role]||'dashboard';
+            else if(targetMatchId)activeAdminSubTab='match';
 
             const addRoundBtn = document.getElementById("admAddRoundBtn");
             if (addRoundBtn) addRoundBtn.classList.toggle("hidden", !isSuper);
@@ -2022,7 +2052,7 @@
 
             publishEditorLock(true);
             if (editorLockInterval) clearInterval(editorLockInterval);
-            editorLockInterval = setInterval(() => publishEditorLock(true), 45000);
+            if(isSuper||currentUser.role==='scoreadmin')editorLockInterval = setInterval(() => publishEditorLock(true), 45000);
 
             const modal = document.getElementById("adminModal");
             modal.classList.remove("hidden");
@@ -2060,7 +2090,13 @@
             }
         }
 
-        const scoreAdminTabs=['dashboard','match','schedule'];
+        function adminCanOpen(id) {
+            if(!currentUser)return false;
+            if(id==='captain')return !!currentUser.captainTeam;
+            if(currentUser.role==='superadmin')return true;
+            return currentUser.role==='scoreadmin'&&['dashboard','match'].includes(id)||
+                canManageNews()&&id==='news';
+        }
         function renderAdminDashboard() {
             const summary=document.getElementById('adminDashboardSummary');
             if(!summary || !currentUser)return;
@@ -2074,7 +2110,7 @@
 
         function renderAdminSubTabs() {
             const isSuper = currentUser?.role === "superadmin";
-            const items = ADMIN_NAV.filter(it=>isSuper||scoreAdminTabs.includes(it.id));
+            const items = ADMIN_NAV.filter(it=>adminCanOpen(it.id));
             const settings = isSuper && adminDraft ? adminDraft.settings : appState.settings;
 
             const bar = document.getElementById("adminSubTabs");
@@ -2100,7 +2136,7 @@
         function switchAdminSubTab(subId) {
             if(!currentUser||newsBusy||saving||mediaSaving||timerBusy)return;
             if(!ADMIN_NAV.some(it=>it.id===subId))return;
-            if(currentUser.role!=='superadmin' && !scoreAdminTabs.includes(subId))return;
+            if(!adminCanOpen(subId))return;
             if ((goalEdit || goalForm || cardForm) && subId !== "match") { showToast("Гоолын засвараа баталгаажуулах эсвэл болих товч дарна уу.", "warning"); return; }
             setMobileMenu('admin',false);
             activeAdminSubTab = subId;
@@ -2110,21 +2146,26 @@
             traffic.hidden = currentUser.role !== 'superadmin';
             if (subId === 'dashboard') {
                 renderAdminDashboard();
+                document.getElementById('abConflictNotice').hidden=traffic.hidden;
                 if (!traffic.hidden) {
                     document.getElementById('dashboardTraffic').append(traffic);
                     loadTrafficReport();
+                    void management?.then(ui=>ui.summary());
                 }
             }
             if(subId==='guidelines')loadGuidelines();
             if (subId === "match") { populateAdminMatchSelectors(); }
             if (subId === "schedule") { renderAdminScheduleEditor(); }
             if(subId==='news'){renderNewsAdmin();if(!newsEditorOpen)loadNewsAdmin(true);}
+            if(subId==='captain')void management?.then(ui=>ui.roster());
+            if(subId==='admins')void management?.then(ui=>ui.accounts());
             if(subId==='media'){renderMediaAdmin();loadMediaAdmin();}
             if (subId === 'traffic') {
                 document.getElementById('aview-traffic').append(traffic);
                 loadTrafficReport();
             }
             updateNewsSaveLabel();
+            if(['captain','admins'].includes(subId))document.getElementById('masterSaveBtn').disabled=true;
             if (subId === "texts" && currentUser?.role === "superadmin" && document.getElementById('admConflictArchive')?.open) {
                 loadConflictArchive();
             }
@@ -3905,7 +3946,7 @@ function validateRichBody(input) {
             finally{clearTimeout(timer);newsShareChecking=false;}
         }
         function copySavedNewsShare(){
-            if(currentUser?.role!=='superadmin'||newsDirty||newsBusy){showToast('Эхлээд мэдээг хадгална уу.','warning');return;}
+            if(!canManageNews()||newsDirty||newsBusy){showToast('Эхлээд мэдээг хадгална уу.','warning');return;}
             const a=newsAdminEntries.find(x=>x.id===newsDraft?.id);
             if(a?.status==='published')copyNewsLink(a);else showToast('Нийтэлсэн мэдээний холбоосыг хуулна.','warning');
         }
@@ -3914,7 +3955,7 @@ function validateRichBody(input) {
         function newNewsDraft(){return {id:newsUid('news'),revision:0,title:'',summary:'',body:'',category:NEWS_CATEGORIES[0],round:0,includeResults:true,status:'draft',images:[]};}
         function newsWorkspaceTop(){const w=document.getElementById('adminWorkspace');if(w)w.scrollTop=0;}
         async function loadNewsAdmin(force=false){
-            if(currentUser?.role!=='superadmin'||!adminDraft||newsAdminLoading||newsBusy||newsEditorOpen||(!force&&newsAdminLoaded))return;
+            if(!canManageNews()||!adminDraft||newsAdminLoading||newsBusy||newsEditorOpen||(!force&&newsAdminLoaded))return;
             const token=currentUser.token,request=++newsAdminRequest;
             const valid=()=>request===newsAdminRequest&&currentUser?.token===token&&!!adminDraft;
             newsAdminLoading=true;newsAdminError='';renderNewsAdmin();
@@ -3940,7 +3981,7 @@ function validateRichBody(input) {
             rows.innerHTML=entries.map(a=>`<div class="news-library-row"><div><strong>${esc(a.title||'Гарчиггүй мэдээ')}</strong><div class="news-library-meta"><span>${a.status==='published'?'● Нийтэлсэн':'○ Ноорог'}</span><span>${esc(a.category||'')}</span>${a.round?`<span>${esc(a.round)}-р тойрог</span>`:''}<span>${esc(newsDate(a.updatedAt||a.publishedAt))}</span></div></div><button type="button" class="news-button news-primary" data-news-edit="${esc(a.id)}" aria-label="${esc((a.title||'Мэдээ')+' — Засах')}" ${!newsAdminReady||newsAdminLoading?'disabled':''}>✎ Засах</button></div>`).join('');
         }
         function renderNewsAdmin(){
-            const root=document.getElementById('newsAdminContent');if(!root||currentUser?.role!=='superadmin')return;
+            const root=document.getElementById('newsAdminContent');if(!root||!canManageNews())return;
             if(!newsEditorOpen||!newsDraft||!newsAdminReady){
                 const total=newsAdminEntries.length,published=newsAdminEntries.filter(a=>a.status==='published').length;
                 root.innerHTML=aiExportMarkup()+`<div class="news-box news-admin-list"><div class="news-actions"><h3>Мэдээний сан</h3><button type="button" class="news-button news-primary" onclick="selectNewsDraft('')" ${!newsAdminReady||newsAdminLoading?'disabled':''}>+ Шинэ мэдээ</button></div><p class="news-muted">Нийт ${total} · Нийтэлсэн ${published} · Ноорог ${total-published}</p><div class="news-library-controls"><label>Мэдээ хайх<input id="newsLibrarySearch" class="news-field" type="search" placeholder="Гарчиг, ангиллаар хайх" value="${esc(newsLibrarySearch)}"></label><label>Төлөв<select id="newsLibraryFilter" class="news-field"><option value="all" ${newsLibraryFilter==='all'?'selected':''}>Бүх мэдээ</option><option value="published" ${newsLibraryFilter==='published'?'selected':''}>Нийтэлсэн</option><option value="draft" ${newsLibraryFilter==='draft'?'selected':''}>Ноорог</option></select></label></div><div class="news-actions"><span id="newsLibraryCount" class="news-library-count"></span><button type="button" class="news-button" onclick="loadNewsAdmin(true)" ${newsAdminLoading?'disabled':''}>↻ ${newsAdminLoading?'Ачаалж байна…':'Жагсаалт шинэчлэх'}</button></div>${newsAdminError?`<div role="alert" class="news-library-error">${esc(newsAdminError)}${total?'<p class="news-muted">Өмнө татсан жагсаалт. Дахин холбогдох хүртэл засварлахгүй.</p>':''}</div>`:''}<div id="newsLibraryRows" class="news-library-list" aria-live="polite"></div></div><div class="news-box"><strong>Messenger / Facebook thumbnail</strong><p class="news-muted">${newsShareConfigured?'Нийтэлсэн мэдээний холбоос, нүүр зураг GitHub-д автоматаар үүснэ.':'Зурагтай холбоосын тохиргоог Code.gs V2.5 болон prepareMessengerShare-аар хийнэ.'}</p>${newsShareStatus?`<p class="news-muted">${esc(newsShareStatus)}</p>`:''}</div>`;
@@ -3950,19 +3991,20 @@ function validateRichBody(input) {
             root.innerHTML=`<div class="news-box news-library-editor-head"><button type="button" class="news-button" onclick="backToNewsLibrary()">← Мэдээний жагсаалт</button><span class="news-library-count">${a.revision?'Хадгалсан мэдээ засах':'Шинэ мэдээ бичих'}</span></div>${a.revision&&a.status==='published'?'<div class="news-library-share"><strong>Messenger / Facebook thumbnail</strong><button type="button" class="news-button" onclick="copySavedNewsShare()">Зурагтай холбоос шалгах / хуулах</button></div>':''}
             <div class="news-box news-form"><h3>${a.revision?'Мэдээ засах':'Шинэ мэдээ'}</h3><label>Гарчиг *<input class="news-field" maxlength="180" data-news-field="title" value="${esc(a.title)}" placeholder="Мэдээний гарчиг"></label><label>Товч агуулга<textarea class="news-field" rows="3" maxlength="600" data-news-field="summary" placeholder="Мэдээний товч оршил">${esc(a.summary)}</textarea></label>${richEditorMarkup(a)}<div class="news-form-grid"><label>Ангилал<select class="news-field" data-news-field="category">${NEWS_CATEGORIES.map(c=>`<option ${a.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Холбогдох тойрог<select class="news-field" data-news-field="round"><option value="0">Тойрог сонгохгүй</option>${appState.rounds.map(r=>`<option value="${r.round}" ${a.round===r.round?'selected':''}>${esc(r.title)}</option>`).join('')}${a.round&&!appState.rounds.some(r=>r.round===a.round)?`<option selected value="${a.round}">${a.round}-р тойрог (олдсонгүй)</option>`:''}</select></label></div><label class="news-check"><input type="checkbox" data-news-field="includeResults" ${a.includeResults?'checked':''}> Тойргийн үр дүн, гоолын статистик автоматаар хавсаргах</label><label>Төлөв<select class="news-field" data-news-field="status"><option value="draft" ${a.status==='draft'?'selected':''}>Ноорог — зөвхөн админ</option><option value="published" ${a.status==='published'?'selected':''}>Нийтэлсэн — бүх хэрэглэгч</option></select></label><div><h4>Мэдээний зураг (${a.images.length}/4)</h4><p class="news-muted">Эхний зураг нь нүүр зураг болно. JPG, PNG, WebP файлыг автоматаар жижигрүүлж JPEG болгоно.</p><div class="news-admin-images">${a.images.map((img,i)=>`<div class="news-image-edit">${img.base64?`<div class="news-photo"><img src="data:image/jpeg;base64,${img.base64}" alt="${esc(img.name)}"></div>`:newsImageMarkup(a,img,true)}<div class="news-actions"><span class="news-muted">${i===0?'Нүүр зураг':'Зураг '+(i+1)}</span>${i>0?`<button type="button" class="news-button" data-news-cover="${esc(img.id)}">Нүүр</button>`:''}<button type="button" class="news-button news-danger" data-news-remove="${esc(img.id)}">Устгах</button></div></div>`).join('')}</div><label class="news-file-label">+ Зураг сонгох<input id="newsFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple ${a.images.length>=4?'disabled':''}></label></div><div class="news-actions"><span class="news-muted">${a.revision?'Хадгалсан хувилбар: '+a.revision:'Хадгалаагүй шинэ мэдээ'}</span>${a.revision?'<button type="button" class="news-button news-danger" onclick="deleteCurrentNews()">Мэдээ устгах</button>':''}</div><p class="news-muted">Доорх үндсэн хадгалах товчоор мэдээг хадгална. Тоглолтын засвар өөрийн цэсний мастер товчоор хадгалагдана.</p></div>`;
             mountNewsImages(root);
+            if(currentUser?.role!=='superadmin')root.querySelector('button[onclick="deleteCurrentNews()"]')?.remove();
             initRichEditor();
             updateNewsSaveLabel();
         }
         function updateNewsSaveLabel(){const b=document.getElementById('masterSaveBtn');if(!b||saving)return;if(activeAdminSubTab==='news'){b.disabled=newsBusy||!newsAdminReady||!newsEditorOpen||richEditorInvalid;b.textContent=!newsEditorOpen?'Мэдээ сонгоно уу':newsBusy?'Мэдээ боловсруулж байна…':newsDraft?.status==='published'?'📰 Мэдээг нийтлэх / хадгалах':'💾 Ноорог хадгалах';}else if(activeAdminSubTab==='media'){b.disabled=!mediaEditor||mediaSaving||mediaAdminLoading;b.textContent=mediaSaving?'Хадгалж байна…':'💾 LIVE тохиргоог хадгалах';}else if(activeAdminSubTab==='traffic'&&!hasUnsavedChanges){b.disabled=true;b.textContent='Зөвхөн харах';}else{b.disabled=false;b.textContent='Хадгалах';}}
         function selectNewsDraft(id){
-            if(newsBusy||newsAdminLoading||!newsAdminReady||currentUser?.role!=='superadmin')return;
+            if(newsBusy||newsAdminLoading||!newsAdminReady||!canManageNews())return;
             const item=id?newsAdminEntries.find(a=>a.id===id):null;
             if(id&&!item){showToast('Мэдээ олдсонгүй. Жагсаалтаа шинэчилнэ үү.','warning');return;}
             const change=()=>{newsDraft=item?JSON.parse(JSON.stringify(item)):newNewsDraft();newsEditorOpen=true;newsSaveAttempt=null;newsSetDirty(false);renderNewsAdmin();newsWorkspaceTop();};
             if(newsDirty)askConfirmation('Хадгалаагүй мэдээ байна','Одоогийн мэдээг хадгалалгүй солих уу?','Солих',change);else change();
         }
         function backToNewsLibrary(){
-            if(newsBusy||currentUser?.role!=='superadmin')return;
+            if(newsBusy||!canManageNews())return;
             const change=()=>{newsEditorOpen=false;newsDraft=null;newsSaveAttempt=null;richEditorInvalid=false;newsSetDirty(false);renderNewsAdmin();newsWorkspaceTop();loadNewsAdmin(true);};
             if(newsDirty)askConfirmation('Хадгалаагүй мэдээ байна','Өөрчлөлтөө хадгалалгүй жагсаалт руу буцах уу?','Хадгалахгүй буцах',change);else change();
         }
@@ -3980,7 +4022,7 @@ function validateRichBody(input) {
             }finally{URL.revokeObjectURL(url);}
         }
         async function addNewsPhotos(files){
-            if(!newsDraft||newsBusy||currentUser?.role!=='superadmin')return;
+            if(!newsDraft||newsBusy||!canManageNews())return;
             if(richEditorInvalid){showToast('Эхлээд мэдээний хэмжээг багасгана уу.','warning');return;}
             const allowed=4-newsDraft.images.length;if(files.length>allowed){showToast(`Дээд тал нь 4 зураг. ${allowed} зураг нэмж болно.`,'warning');return;}
             newsBusy=true;updateNewsSaveLabel();const draft=newsDraft;document.getElementById('newsAdminContent').inert=true;
@@ -3988,7 +4030,7 @@ function validateRichBody(input) {
             catch(e){showToast(e.message,'error');}finally{newsBusy=false;document.getElementById('newsAdminContent').inert=false;renderNewsAdmin();}
         }
         async function saveNews(){
-            if(newsBusy||saving||currentUser?.role!=='superadmin'||!newsAdminReady||!newsEditorOpen||!newsDraft)return;
+            if(newsBusy||saving||!canManageNews()||!newsAdminReady||!newsEditorOpen||!newsDraft)return;
             if(!syncRichEditor(false)){showToast('Мэдээний хэмжээ эсвэл формат хэтэрсэн.','warning');return;}
             if(!newsDraft.title.trim()||!newsDraft.body.trim()){showToast('Гарчиг, дэлгэрэнгүй мэдээг бичнэ үү.','warning');return;}
             const article=JSON.parse(JSON.stringify(newsDraft));const signature=JSON.stringify(article);

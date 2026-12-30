@@ -163,6 +163,9 @@
                 <section id="aview-dashboard" class="hidden space-y-4">
                     <h2 class="font-display font-extrabold text-xl">Dashboard</h2>
                     <div id="adminDashboardSummary"></div>
+                    <div id="abConflictNotice" hidden>
+                        <button type="button" id="abConflictCount" class="news-button" onclick="switchAdminSubTab('texts');document.getElementById('abMatchPanel').open=true">Давхардсан хадгалалтууд</button>
+                    </div>
                     <div id="dashboardTraffic"></div>
                     <button type="button" class="news-button news-primary" onclick="switchAdminSubTab('match')">Тоглолт &amp; Гоол</button>
                 </section>
@@ -204,6 +207,15 @@
                     <div id="admExtendSeason" class="hidden fotmob-card rounded-2xl p-3 text-xs space-y-2"></div>
                     <div id="admScheduleList" class="space-y-3.5"></div>
                 </div>
+
+                <section id="aview-admins" class="hidden space-y-4">
+                    <h2 class="font-display font-extrabold text-xl">Админууд</h2>
+                    <div id="abAccounts" aria-live="polite"></div>
+                </section>
+                <section id="aview-captain" class="hidden space-y-4">
+                    <h2 class="font-display font-extrabold text-xl">Миний багийн тоглогчид</h2>
+                    <div id="abCaptainRoster" aria-live="polite"></div>
+                </section>
 
                 <!-- ADMIN VIEW 3: БАГ & ТОГЛОГЧИД УДИРДАХ (Super Admin Only) -->
                 <div id="aview-roster" class="hidden space-y-5">
@@ -330,6 +342,10 @@
                     </div>
                 </div>
 
+                <details id="abMatchPanel" class="news-box">
+                    <summary>Тоглолтын давхардсан хадгалалт</summary>
+                    <div id="abMatchConflicts" aria-live="polite"></div>
+                </details>
                 <details id="admConflictArchive" class="news-box" ontoggle="if(this.open)loadConflictArchive()">
                     <summary>Архив</summary>
                     <!-- Concurrent Edit Conflict Archive -->
@@ -394,7 +410,7 @@
     </div>
     <div class="admin-landing"><strong>SUU FC · Удирдлагын самбар</strong><a class="news-button" href="/">Нийтийн сайт →</a></div>
     <script src="/v51-stats.js?v=5.3.1-dev023"></script>
-    <script type="module" src="/app.js?v=5.3.7-dev023"></script>
+    <script type="module" src="/app.js?v=5.3.8-dev019-b-roles"></script>
     <script type="module" src="/auth/google.js?v=dev019"></script>
 </body>
 </html>
